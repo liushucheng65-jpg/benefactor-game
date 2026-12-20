@@ -41,6 +41,7 @@ const network=(()=>{
   function reset() {
     clearTimeout(timer);clearTimeout(poll);epoch++;
     if(modal.open)closeDialog();
+    effects.reset();
     auth=room=game=null;
     store('seat',null);mySeat=0;lastIds.clear();
     waiting=false;lost=false;
@@ -97,12 +98,13 @@ const network=(()=>{
     room=next;mySeat=room.self;
     if(!next.game) {
       if(game&&modal.open)closeDialog();
-      game=null;lastIds.clear();
+      game=null;effects.reset();lastIds.clear();
       lobby();return;
     }
     const fresh=!game||prev?.match!==room.match;
     const changed=fresh||game.eventCount!==next.game.eventCount||game.phase!==next.game.phase;
     if(fresh) {
+      effects.reset(prev?0:next.game.eventCount);
       lastIds.clear();
       layout('play');tableSeats(next.players.length);
     }

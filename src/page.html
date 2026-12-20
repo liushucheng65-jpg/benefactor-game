@@ -5,13 +5,15 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>恩人来了！ · 炉石主播局 v0.5.0</title>
   <style>/*STYLE*/
-/*LOBBY*/</style>
+/*LOBBY*/
+/*EFFECTS*/</style>
 </head>
 <body>
   <header class="nav">
     <div class="brand"><i class="sound"><b></b><b></b><b></b><b></b><b></b></i>恩人来了！<small>炉石主播局</small></div>
     <div id="round"></div>
     <div class="tools">
+      <button id="audio" aria-pressed="true" title="切换游戏音效">音效开</button>
       <button id="speed" title="调整电脑与连翻速度">1× 速度</button>
       <button id="help">规则书</button>
       <button id="home" hidden>回大厅</button>
@@ -39,6 +41,8 @@
   <script>/*RULEBOOK*/</script>
   <script>/*TABLE*/</script>
   <script>/*BOTS*/</script>
+  <div id="fx" popover="manual" aria-hidden="true" hidden></div>
+  <script>/*FX*/</script>
   <script>/*UI*/</script>
   <script>/*ONLINE*/</script>
 </body>

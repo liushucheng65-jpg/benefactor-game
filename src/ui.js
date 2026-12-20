@@ -215,6 +215,7 @@ function update() {
   render();
   if(['round','over'].includes(game.phase)) review();
   else schedule();
+  effects.read(game);
 }
 function play(move) {
   if(room)return network.send('move',{move});
@@ -226,6 +227,7 @@ function newGame() {
   if(room)return;
   clearTimeout(timer);lastIds.clear();
   if(modal.open)closeDialog();
+  effects.reset();
   game=new Table();
   update();
 }

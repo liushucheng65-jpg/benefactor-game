@@ -78,8 +78,8 @@ class Table {
     this.phase='round';
     this.begin();
   }
-  log(text,seat=-1) {
-    this.events.push({text,seat,round:this.round});
+  log(text,seat=-1,fx) {
+    this.events.push({text,seat,round:this.round,fx});
   }
   begin() {
     if(this.phase!=='round') throw Error('本轮尚未结束');
@@ -158,11 +158,14 @@ class Table {
     if(cause) {
       this.trash.push(c);
       const pos=p.row.findIndex(x=>x.kind==='chance');
+      const meeting=cause==='恩人相遇';
+      const prior=actors(p.row).find(x=>meeting?(c.value===13?PATRONS.includes(x.value):x.value===13):x.value===c.value);
+      const fx={kind:meeting?'meeting':'repeat',first:prior.value,second:c.value,saved:pos>=0};
       if(pos>=0) {
         this.trash.push(p.row.splice(pos,1)[0]);
-        this.log(p.name+'触发'+cause+'，用第二次机会弃掉'+c.name+'。',p.i);
+        this.log(p.name+'触发'+cause+'，用第二次机会弃掉'+c.name+'。',p.i,fx);
       } else {
-        this.log(p.name+'遇到'+c.name+'，'+cause+'！',p.i);
+        this.log(p.name+'遇到'+c.name+'，'+cause+'！',p.i,fx);
         this.lock(p,'bust');
       }
       return;
@@ -215,7 +218,7 @@ class Table {
   resolve(c,source) {
     const p=this.people[this.turn];
     this.last={seat:p.i,card:c,source};
-    this.log(p.name+(source==='pick'?'选择了':'翻到')+describe(c)+'。',p.i);
+    this.log(p.name+(source==='pick'?'选择了':'翻到')+describe(c)+'。',p.i,{kind:'draw'});
     if(c.kind==='cast') {
       this.receive(p,c);
     } else if(c.kind==='discover') {
@@ -282,7 +285,7 @@ class Table {
     if(!this.people.some(live)) {
       this.history.push(this.people.map(score));
       this.phase=this.totals().some(n=>n>=GOAL)?'over':'round';
-      this.log('第 '+this.round+' 轮结算完成。');
+      this.log('第 '+this.round+' 轮结算完成。',-1,this.phase==='over'?{kind:'win'}:undefined);
       return;
     }
     this.turn=this.nextSeat;
