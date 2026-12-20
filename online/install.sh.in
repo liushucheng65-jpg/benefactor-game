@@ -1,0 +1,134 @@
+#!/usr/bin/env bash
+# Enren 0.5.0 | Ubuntu + systemd + Caddy | run as ubuntu (not root)
+set -Eeuo pipefail
+umask 077
+domain=enren.gamexliu.top
+unit=enren-game.service
+service=/etc/systemd/system/$unit
+cfg=/etc/caddy/Caddyfile
+mode=${1:---install}
+fail(){ echo "STOP: $*" >&2; exit 1; }
+[[ "$mode" == --install || "$mode" == --check ]] || fail 'Use --install or --check'
+nodebin=$(command -v node) || fail 'Node 22+ is required'
+node -e 'if(Number(process.versions.node.split(".")[0])<22)process.exit(1)' || fail 'Node 22+ is required'
+if [[ "$mode" == --check ]]; then
+  work=$(mktemp -d ./enren-check-XXXXXXXX)
+else
+  [[ $(id -un) == ubuntu && "$HOME" == /home/ubuntu ]] || fail 'Run bash as ubuntu, without sudo'
+  [[ "$nodebin" =~ ^/[a-zA-Z0-9./_-]+$ ]] || fail 'Check node executable path'
+  for cmd in systemctl curl ss sudo caddy flock; do command -v "$cmd" >/dev/null || fail "Missing $cmd"; done
+  exec 9>"$HOME/.enren-install.lock"
+  flock -n 9 || fail 'Installer already running'
+  work=$(mktemp -d "$HOME/enren-release-XXXXXXXX")
+fi
+cd "$work"
+echo "Files: $PWD"
+node -e '
+const fs=require("node:fs"),crypto=require("node:crypto"),z=require("node:zlib");
+const packed=Buffer.from(fs.readFileSync(0,"ascii"),"base64");
+if(crypto.createHash("sha256").update(packed).digest("hex")!=="@@HASH@@")throw Error("Corrupt archive");
+const files=JSON.parse(z.gunzipSync(packed));
+for(const [name,content] of Object.entries(files)){
+  if(!/^(?:(?:online|src|tests)\/)?[\p{L}\p{N}_-]+\.(?:js|cjs|html)$/u.test(name))throw Error("Invalid name");
+  fs.mkdirSync(require("node:path").dirname(name),{recursive:true});
+  fs.writeFileSync(name,content,{flag:"wx"});
+}' <<'ENREN_FILES'
+@@PAYLOAD@@
+ENREN_FILES
+node --check online/server.cjs
+node tests/table.cjs
+node tests/rooms.cjs
+if [[ "$mode" == --check ]]; then echo "CHECK_OK"; exit 0; fi
+
+sudo -v
+systemctl is-active --quiet caddy || fail 'Caddy is not running'
+systemctl show -p ExecStart --value caddy | grep -Fq "$cfg" || fail 'Check active Caddyfile path'
+sudo test -f "$cfg"
+sudo test ! -L "$cfg" || fail 'Manual review required for symlinked Caddyfile'
+prev=0
+marker='# Managed by enren-game installer'
+if sudo test -f "$service"; then
+  sudo grep -Fxq "$marker" "$service" || fail 'Unmanaged enren-game service'
+  [[ $(systemctl show -p FragmentPath --value "$unit") == "$service" ]] || fail 'Unexpected systemd unit'
+  [[ $(systemctl show -p User --value "$unit") == ubuntu ]] || fail 'Unexpected owner'
+  systemctl is-active --quiet "$unit" || fail 'Inspect existing service first'
+  prev=1
+else
+  [[ $(systemctl show -p LoadState --value "$unit") == not-found ]] || fail 'Conflicting service'
+  listening=$(ss -H -lnt 'sport = :3217')
+  [[ -z "$listening" ]] || fail 'Port 3217 already in use'
+fi
+backup=$(sudo mktemp -d /var/backups/enren-XXXXXXXX)
+echo "Backup: $backup"
+sudo cp -p "$cfg" "$backup/Caddyfile.before"
+if ((prev)); then sudo cp -p "$service" "$backup/service.before"; fi
+add=1
+if sudo grep -Fiq "$domain" "$cfg"; then
+  sudo grep -F -x -A2 "$domain {" "$cfg" | grep -Fxq '    reverse_proxy 127.0.0.1:3217' || fail 'Existing domain has a different target. No changes made.'
+  add=0
+else
+  sudo cp -p "$cfg" "$backup/Caddyfile.next"
+  printf '\n%s {\n    reverse_proxy 127.0.0.1:3217\n}\n' "$domain" | sudo tee -a "$backup/Caddyfile.next" >/dev/null
+  sudo caddy validate --adapter caddyfile --config "$backup/Caddyfile.next"
+fi
+cat > "$unit" <<UNIT
+$marker
+[Unit]
+Description=Enren online card table
+After=network.target
+[Service]
+Type=simple
+User=ubuntu
+WorkingDirectory=$PWD
+ExecStart=$nodebin $PWD/online/server.cjs
+Environment=HOST=127.0.0.1 PORT=3217 NODE_ENV=production
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+UMask=0077
+[Install]
+WantedBy=multi-user.target
+UNIT
+edited=0
+rollback(){
+  trap - ERR INT TERM
+  set +e
+  echo "Rolling back. Inspect $backup"
+  if ((edited)); then
+    if sudo cmp -s "$cfg" "$backup/Caddyfile.next"; then
+      sudo cp -p "$backup/Caddyfile.before" "$cfg" && sudo systemctl reload caddy
+    else
+      echo 'Caddyfile changed unexpectedly. Inspect manually.'
+    fi
+  fi
+  if ((prev)); then
+    sudo cp -p "$backup/service.before" "$service"
+    sudo systemctl daemon-reload
+    sudo systemctl restart "$unit"
+  elif sudo cmp -s "$unit" "$service"; then
+    sudo systemctl disable --now "$unit"
+    sudo mv "$service" "$backup/service.failed"
+    sudo systemctl daemon-reload
+  fi
+  exit 1
+}
+trap rollback ERR INT TERM
+sudo install -o root -g root -m 644 "$unit" "$service"
+sudo systemctl daemon-reload
+sudo systemctl enable "$unit"
+sudo systemctl restart "$unit"
+curl -fsS --retry 8 --retry-connrefused --retry-delay 1 http://127.0.0.1:3217/health | grep -F '"app":"enren","version":"0.5.0"'
+systemctl is-active --quiet "$unit"
+if ((add)); then
+  sudo cmp "$cfg" "$backup/Caddyfile.before"
+  edited=1
+  sudo cp -p "$backup/Caddyfile.next" "$cfg"
+  sudo caddy validate --adapter caddyfile --config "$cfg"
+  sudo systemctl reload caddy
+fi
+trap - ERR INT TERM
+echo "INSTALL_OK https://$domain/"
+echo "Check DNS and HTTPS: curl -fsS https://$domain/health"
