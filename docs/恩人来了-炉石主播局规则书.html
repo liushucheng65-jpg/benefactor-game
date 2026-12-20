@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>恩人来了！ · 炉石主播局新手规则书 v0.3</title>
+<title>恩人来了！ · 炉石主播局新手规则书 v0.4</title>
 <style>
 @page { size: A4; margin: 0 }
 * { box-sizing: border-box }
@@ -122,24 +122,21 @@ small {font-weight:600}
   .flow,.back .flow { grid-template-columns:21mm 1fr; column-gap:2mm }
 }
 @media screen and (max-width:800px){.acts td {padding:1.8mm 1mm;font-size:10pt} .flow>div{overflow-wrap:anywhere} .chain b{width:10vw} .acts th{font-size:9pt}}
-.scorepad td {border:1px solid var(--rule);height:9mm}
-.scorepad th:first-child {width:21%}
-.scorepad th:last-child {width:15%}
-.scorepad td:last-child {background:var(--sea)}
+.scores4 td {font: 11pt var(--sans)}
 </style>
 </head>
 <body>
 <article class="sheet">
   <header>
     <span class="brand"><span class="signal"><i></i><i></i><i></i><i></i><i></i></span>炉石主播局</span>
-    <span>三人试玩规则　 /　 v0.3</span>
+    <span>三人混合牌堆规则　 /　 v0.4</span>
   </header>
   <main>
     <section class="hero">
       <div>
         <h1>恩人来了！</h1>
-        <div class="facts">3 人同桌　 /　 6 轮比总分　 /　 117 张牌</div>
-        <p>你有两张戴佳伟，已经值 26 分。<br>现在停牌，还是拿张翻倍牌，再冒两次险？</p>
+        <div class="facts">3 人同桌　 /　 200 分决胜　 /　 117 张牌</div>
+        <p>你有两张戴佳伟，已经值 26 分。<br>再翻一张，是翻倍，还是遇到恩人？</p>
       </div>
       <figure class="pair">
         <div class="card"><b>13</b>戴佳伟</div><span>+</span><div class="card"><b>13</b>戴佳伟</div>
@@ -147,36 +144,34 @@ small {font-weight:600}
       </figure>
     </section>
     <section>
-      <h2>第一次玩？先记住翻牌和收手</h2>
-      <p>《翻转 7》基础版里，大家轮流要牌或停牌。数字越大，牌堆里同点的牌越多。再翻到已有的数字通常会爆炸，本轮得零分。停牌能保住分数。凑齐七个不同数字会让全桌结束本轮，并给凑齐的人加 15 分。轮末有人达到 200 分时，总分最高者赢。</p>
-      <p>这桌用主播代替数字。<b>辅助牌另摆，凑七只结束自己的本轮，打满六轮比总分。</b>下面是这桌的完整玩法。</p>
+      <h2>第一次玩，先记住这两件事</h2>
+      <p>轮到你就选<b>翻一张</b>或<b>停牌</b>。主播牌上的数字就是分数。再翻能多拿分，也可能翻到已在自己面前的主播，触发爆炸。停牌就能把当前分数保住。</p>
+      <p>这桌借鉴《翻转 7》的翻牌和收手机制。<b>凑齐七位不同主播后，所有人仍能继续翻牌。</b>想冲单轮高分，就要决定什么时候收手。</p>
     </section>
     <section>
-      <h2><small>01</small> 摆好两叠牌</h2>
-      <p>把 85 张主播牌和 32 张辅助牌分开洗匀，背面朝上。每人发 1 张主播牌，正面朝上放在自己面前。桌中央翻开 2 张辅助牌供大家挑选。所有人面前的牌都公开。</p>
-      <p>第一轮任选一人先手，网页由你先手。向左依次行动，跳过已离场的人。轮到你时，三选一。</p>
+      <h2><small>01</small> 洗一副牌，轮流开局</h2>
+      <p>把 <b>85 张主播牌和 32 张辅助牌混洗</b>，背面朝上放在桌中央。第一轮任选一人先手，网页由你先手。每轮开始，从先手起向左给仍在场的每人翻 1 张。翻一张，处理完效果再发下一张。</p>
+      <p>发完后，从先手起向左依次行动，跳过已离场的玩家。各自面前的牌全部公开。即使只剩你一人，你也可以一张接一张地翻。</p>
     </section>
     <section class="notes">
-      <h2><small>02</small> 这次想怎么翻？</h2>
+      <h2><small>02</small> 每次轮到你，二选一</h2>
       <div class="flow">
-        <b>单翻</b><div>从主播堆翻 1 张，加入自己面前的牌列。</div>
-        <b>加播</b><div>选 1 张公开辅助牌，先用它，再连续翻 2 张主播。每张都要判定，中间不能主动停。用过的辅助牌空位补上一张。</div>
-        <b>停牌</b><div>锁定当前得分，退出本轮。别人不能再动你的牌。</div>
+        <b>翻一张</b><div>从同一牌堆顶翻 1 张。主播放到自己面前，立刻检查同名和恩人冲突。辅助牌按牌面执行。处理完轮到下一人。</div>
+        <b>停牌</b><div>锁定自己的本轮分数并离场，不能再翻牌，别人也不能再动你的牌。被冻结等同于立即停牌。</div>
       </div>
     </section>
     <section>
-      <h2><small>03</small> 每来一位主播，先看会不会爆</h2>
-      <p><b>同名通常会爆。</b>戴佳伟是例外，重复也能得分。但他碰到神棍老师、狗贼或王师傅就会爆。有「第二次机会」可救，具体看第 2 页。</p>
-      <p>没爆就把牌留下。安全凑齐 <b>7 位不同主播</b>，额外加 15 分并自动停牌。停牌、凑七或爆炸出局都叫离场，立刻停止后续翻牌，剩下的人继续玩。</p>
-      <p>全员离场后记分，下一轮先手向左换一位。收齐两堆牌分别重洗。六轮总分最高者胜，同分并列。</p>
+      <h2><small>03</small> 七位起加 15 分，轮末比总分</h2>
+      <p>锁分时有<b>至少 7 位不同主播</b>，本轮额外加 15 分。无论有几位，都只奖励一次。没有翻牌张数上限。若爆炸且没有「第二次机会」，你立刻离场，本轮连同奖励归零。</p>
+      <p>所有人离场后，才把本轮实得分加进总分。<b>有人累计达到或超过 200 分</b>，整局结束，总分最高者胜，同分并列。否则先手向左换一位，收齐全部牌重新洗牌，继续下一轮。</p>
     </section>
   </main>
-  <footer><span>基础玩法参考 <a target="_blank" rel="noopener" href="https://cdn.svc.asmodee.net/production-asmodeeca/uploads/2025/12/FLIP_7-RULES.pdf">《Flip 7》规则书</a>　 ·　 主播表在第 2 页，辅助牌在第 3 页，实例在第 4 页</span><span class="folio">01 / 04</span></footer>
+  <footer><span>玩法参考 <a target="_blank" rel="noopener" href="https://cdn.svc.asmodee.net/production-asmodeeca/uploads/2025/12/FLIP_7-RULES.pdf">《Flip 7》基础规则</a>　 ·　 主播表在第 2 页，辅助牌在第 3 页，冲分实例在第 4 页</span><span class="folio">01 / 04</span></footer>
 </article>
 <article class="sheet back">
   <header>
     <span class="brand"><span class="signal"><i></i><i></i><i></i><i></i><i></i></span>炉石主播局</span>
-    <span>主播牌与爆炸判定　 /　 v0.3</span>
+    <span>主播牌与爆炸判定　 /　 v0.4</span>
   </header>
   <main>
     <section>
@@ -221,12 +216,12 @@ small {font-weight:600}
 <article class="sheet back">
   <header>
     <span class="brand"><span class="signal"><i></i><i></i><i></i><i></i><i></i></span>炉石主播局</span>
-    <span>辅助牌速查　 /　 v0.3</span>
+    <span>辅助牌速查　 /　 v0.4</span>
   </header>
   <main>
     <section>
       <div class="spread"><h1>辅助牌怎么用？</h1><span class="legend">20 张功能牌　 /　 12 张算术牌</span></div>
-      <p style="margin-top:3mm">加播时挑一张有合法目标的明牌。只能选仍在场的玩家。先把效果处理完，<b>你若仍在场，就要翻两张主播</b>。只有「发现」改变第一张的翻法。没有可用的辅助牌时仍能单翻或停牌。</p>
+      <p style="margin-top:3mm"><b>翻到就执行</b>，由翻到牌的人选目标。只能选仍在场的玩家。没有合法目标时弃掉这张牌，不补抽。连翻中遇到新效果，先处理完新效果再继续原来的连翻。离场就停止自己的连翻。</p>
     </section>
     <section>
       <h2>功能牌</h2>
@@ -236,15 +231,15 @@ small {font-weight:600}
         <tbody>
           <tr><td>第二次机会</td><td>3</td><td>留在自己面前。自动挡一次爆炸，弃掉它和引爆的那张新牌。</td></tr>
           <tr><td>冻结</td><td>2</td><td>指定一名对手立即停牌，锁定其当前得分。</td></tr>
-          <tr><td>连翻三张</td><td>2</td><td>指定一名对手连续翻 3 张主播，逐张判定，离场即停。</td></tr>
+          <tr><td>连翻三张</td><td>2</td><td>指定一名对手从混合牌堆连翻 3 张，主播和辅助牌都算。</td></tr>
           <tr><td>窃取</td><td>3</td><td>从一名对手面前拿走 1 张牌，放入自己面前。</td></tr>
           <tr><td>交换</td><td>3</td><td>选两名不同玩家，各拿 1 张牌互换。可以交换两名对手的牌。</td></tr>
           <tr><td>弃牌</td><td>3</td><td>弃掉任意玩家面前的 1 张牌，也可以去掉自己的减分牌。</td></tr>
           <tr><td>转赠</td><td>2</td><td>把自己面前的 1 张牌交给一名对手。</td></tr>
-          <tr><td>发现</td><td>2</td><td>翻开 2 张主播，选 1 张收下，另一张弃掉。这算加播的第一张，仍在场就再翻 1 张。</td></tr>
+          <tr><td>发现</td><td>2</td><td>翻开牌顶 2 张，选 1 张照常执行，另一张弃掉。</td></tr>
         </tbody>
       </table>
-      <p style="margin-top:2mm">「第二次机会」可以积累。其他功能牌用完即弃。窃取、交换、弃牌和转赠可以指定玩家面前的主播、算术牌或机会牌，不能动公共区的牌。</p>
+      <p style="margin-top:2mm">「第二次机会」可以积累。其他功能牌用完即弃。窃取、交换、弃牌和转赠可以指定玩家面前的主播、算术牌或机会牌，交换时先同时移出，再各自检查新收到的牌。</p>
     </section>
     <section class="notes">
       <h2>算术牌 · 每种只有 1 张</h2>
@@ -256,7 +251,7 @@ small {font-weight:600}
     </section>
     <section>
       <h2>先算主播分，再加奖励</h2>
-      <p>把主播点数相加，先乘除，再加减。×2 和 ÷2 同时在场时互相抵消。单独除不尽就向下取整。算完最低为 0 分，最后再加凑七的 15 分。爆炸离场一律 0 分。</p>
+      <p>把主播点数相加，先乘除，再加减。×2 和 ÷2 同时在场时互相抵消。单独除不尽就向下取整。算完最低为 0 分，最后按锁分时的不同主播数加一次七人奖励（满 7 位加 15 分）。爆炸离场一律 0 分。</p>
       <div class="total"><span>例　主播合计 25 分，持有 ÷2、+6 和 −4</span><b>12 + 6 − 4 = 14 分</b></div>
     </section>
   </main>
@@ -265,40 +260,36 @@ small {font-weight:600}
 <article class="sheet back">
   <header>
     <span class="brand"><span class="signal"><i></i><i></i><i></i><i></i><i></i></span>炉石主播局</span>
-    <span>实战与记分　 /　 v0.3</span>
+    <span>冲分与结算　 /　 v0.4</span>
   </header>
   <main>
     <section>
-      <h1>跟着走一轮</h1>
-      <p style="margin-top:3mm">你和小麦、阿焰同桌。你的起手牌是衣锦夜行（12），桌上有「第二次机会」和「×2」。</p>
+      <h1>第七位来了，停不停？</h1>
+      <p style="margin-top:3mm">你有两张戴佳伟、一张衣锦夜行、一张驴哥，再加安德罗妮、啦啦啦和春哥。虽然有七张牌，却只有六个名字。</p>
+      <div class="chain"><b class="highlight">13</b><b class="highlight">13</b><b>12</b><b>11</b><b>9</b><b>8</b><b>4</b><strong>7 张牌　 /　 6 位主播　 /　 70 分</strong></div>
     </section>
     <section>
-      <h2><small>01</small> 先拿机会，还是直接翻倍？</h2>
-      <p>你选加播，拿「第二次机会」。先翻到春哥（4），再翻到衣锦夜行（12）。同名触发爆炸，机会牌自动挡下，弃掉新来的 12。你还剩 12 和 4，共 16 分。</p>
-      <p>假如你选了「×2」，同样的牌序就会让你爆炸，本轮得 0 分。翻倍牌救不了你。</p>
-    </section>
-    <section>
-      <h2><small>02</small> 对手动了你的牌</h2>
-      <p>小麦选「窃取」拿走你的 12。她原有 9，现在是 21 分。小麦还要翻两张，翻到 6 和 1 后共 28 分。阿焰选「冻结」让小麦锁定 28 分，随后自己连翻两张。</p>
-      <p>轮到你时只剩春哥。你可以停牌保住 4 分，也可以单翻或加播。小麦已离场，你不能再把 12 偷回来。</p>
+      <h2><small>01</small> 谭涛只有 0 分，却能让你多拿 15 分</h2>
+      <p>你翻到谭涛，凑齐第七位不同主播。当前暂计 <b>70 + 15 = 85 分</b>。对手照常行动，下次轮到你时可以停牌，也可以继续翻。假设期间没有人动你的牌。</p>
+      <div class="example">
+        <div><h3>继续翻到墨衣（6）</h3><p>八位不同主播，暂计 <b>76 + 15 = 91 分</b>。奖励不会再加一次。若再翻到 ×2，则暂计 76 × 2 + 15 = 167 分。</p></div>
+        <div><h3>继续翻到狗贼（7）</h3><p>狗贼遇到戴佳伟，触发爆炸。有机会牌就弃掉机会牌和狗贼，仍有 85 分。否则本轮 <b>0 分</b>，不能用刚才的 85 分冲榜。</p></div>
+      </div>
+      <p>如果停牌前谭涛被人偷走，你又只剩六位，暂计分回到 70。重新凑够七位就能再次满足奖励条件。</p>
     </section>
     <section class="notes">
-      <h2>交换时，先把两张牌都拿出来</h2>
-      <p>你有 13 和 5，对手有 7 和 8。若交换 5 和 8，两家都安全。若交换 5 和 7，你新拿到的狗贼会碰上戴佳伟。双方按各自换入后的牌判定，救场只弃新牌，不撤销交换。</p>
+      <h2>连翻时也可能翻到辅助牌</h2>
+      <p>小麦让你连翻三张。第一张是「第二次机会」，第二张是「发现」。你从两张候选中选了 +6，弃掉另一张。处理完发现后，还要翻第三张。哪怕中途已到七位，也不能主动打断连翻。</p>
     </section>
     <section>
-      <h2>七张牌不一定是七个人</h2>
-      <div class="chain"><b class="highlight">13</b><b class="highlight">13</b><b>12</b><b>11</b><b>9</b><b>8</b><b>4</b><strong>7 张牌　 /　 6 位主播　 /　 70 分</strong></div>
-      <p>此时再翻到谭涛（0），刚好凑齐七位。没有算术牌时，你锁定 <b>70 + 15 = 85 分</b>。就算正在连翻，也不必再拿剩下的牌。对手继续玩到各自离场。</p>
-    </section>
-    <section>
-      <h2>六轮记分表</h2>
-      <table class="scorepad"><thead><tr><th>玩家</th><th>一</th><th>二</th><th>三</th><th>四</th><th>五</th><th>六</th><th>总分</th></tr></thead>
-        <tbody><tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr></tbody>
+      <h2><small>02</small> 总分冠军和单轮最高可以是不同的人</h2>
+      <p>你先停牌，累计可得 205 分。阿焰还在翻，等他也结束后才结算。看下面这一轮，小麦拿到最高单轮分，整局则由阿焰获胜。</p>
+      <table class="scores4" style="margin-top:3mm"><thead><tr><th>玩家</th><th>此前累计</th><th>本轮实得</th><th>结算总分</th></tr></thead>
+        <tbody><tr><td>你</td><td>180</td><td>25</td><td>205</td></tr><tr><td>小麦</td><td>101</td><td><b>91</b></td><td>192</td></tr><tr><td>阿焰</td><td>174</td><td>38</td><td><b>212</b></td></tr></tbody>
       </table>
     </section>
   </main>
-  <footer><span>每轮只记离场时的得分。六轮后总分最高者胜，最高分相同则并列。</span><span class="folio">04 / 04</span></footer>
+  <footer><span>本局单轮最高只看每轮实得分。若牌堆用尽，只把弃牌洗回，玩家面前的牌保留。</span><span class="folio">04 / 04</span></footer>
 </article>
 </body>
 </html>
