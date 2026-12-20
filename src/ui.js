@@ -116,7 +116,7 @@ function openDialog(title,body,required=false,type='') {
   if(!modal.open)modal.showModal();
   modal.scrollTop=0;
 }
-function closeDialog() {modal.close();modal.replaceChildren()}
+function closeDialog() {if(modal.classList.contains('tutorial'))effects.endSample();modal.close();modal.replaceChildren()}
 function inspect(i) {
   const p=game.people[i];
   const summary=actors(p.row).reduce((v,c)=>v+c.value,0);
@@ -248,6 +248,7 @@ document.addEventListener('click',e=>{
   const [cmd,val]=btn.dataset.action.split(':');
   if(modal.open&&!modal.contains(btn))return;
   switch(cmd) {
+    case 'lesson':lesson(+val);break;
     case 'stop':case 'single':if(human())play({kind:cmd});break;
     case 'inspect':inspect(+val);break;
     case 'pause':deferred=true;closeDialog();break;
@@ -268,6 +269,30 @@ document.addEventListener('click',e=>{
 document.addEventListener('keydown',e=>{
   if(e.target.classList.contains('row')&&['Enter',' '].includes(e.key)){e.preventDefault();e.target.click()}
 });
+// 教程只用例牌，不调用实际对局的翻牌或结算。
+function lesson(step=0) {
+  effects.endSample();
+  const examples=[
+    [[13],'翻一张，还是停牌？','轮到你时，翻一张有机会多得分。停牌能保住本轮分数。现在你有戴佳伟，试试再翻到一张。','翻一张'],
+    [[13,13],'两张 13，得到 26 分','通常同名就会爆炸，本轮归零。戴佳伟是例外，每张都得 13 分，凑七只算一位。现在试试碰上狗贼。','翻到狗贼'],
+    [[13,13,7],'恩人相遇，本轮 0 分','戴佳伟和神棍老师（10）、狗贼（7）、王师傅（2）不能同场，谁先到都会爆。上一轮的分数还在。','试试第二次机会'],
+    [[8,'chance'],'有机会牌时再翻','假设你已有啦啦啦和第二次机会。再翻到啦啦啦会触发同名爆炸，看看机会牌怎么保护你。','再翻一张 8'],
+    [[8],'救场成功，保住 8 分','自动弃掉第二次机会和刚收到的牌，原来的牌还在。恩人相遇也能这样救。再来一次就没有保护了。','再翻一张 8'],
+    [[8,8],'同名爆炸，本轮 0 分','没有机会牌，第二张啦啦啦让你退出本轮。其他人继续翻，等大家都离场再结算。','试试凑七'],
+    [[12,11,9,8,6,4,0],'七位不同主播，额外加 15 分','谭涛虽然是 0 分，也算一位。现在是 50 + 15 = 65 分。还可以继续翻，奖励只加一次。这次先停牌。','停牌锁定 65 分'],
+    [[12,11,9,8,6,4,0],'你以 205 分获胜！','假设此前你有 140 分，本轮拿到 65 分，排在第一。全桌结算后有人达到 200 分，最高分获胜，同分并列。新一轮接着抽余牌，抽完再洗弃牌。','完成教程']
+  ];
+  if(step===examples.length){dismiss();return}
+  const [cards,headline,copy,button]=examples[step];
+  const pack=cards.map(v=>v==='chance'?{kind:v,name:'第二次机会'}:{kind:'cast',value:v,name:CAST[v]});
+  openDialog('新手教程　'+(step+1)+' / '+examples.length,
+    '<div class="example '+(cards.length>4?'many':'')+'">'+pack.map(face).join('')+'</div><h3>'+headline+'</h3><p>'+copy+
+    '</p><div class="footer">'+(step?action('lesson:0','重学','minor'):'')+action('lesson:'+(step+1),button)+'</div>',false,'tutorial');
+  if(step===2)effects.sample({kind:'meeting',first:13,second:7});
+  if(step===4||step===5)effects.sample({kind:'repeat',first:8,second:8,saved:step===4});
+  if(step===7)effects.sample({kind:'win'});
+}
+$('learn').onclick=()=>lesson();
 $('help').onclick=()=>{
   openDialog('玩法与牌表','<iframe title="规则书"></iframe>',false,'book');
   modal.querySelector('iframe').srcdoc=BOOK;

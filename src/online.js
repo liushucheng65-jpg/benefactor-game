@@ -26,6 +26,7 @@ const network=(()=>{
     main.hidden=!local&&!playing;
     hall.hidden=!main.hidden;
     $('round').hidden=main.hidden;
+    $('learn').hidden=playing;
     $('reset').hidden=main.hidden;
     $('reset').textContent=playing?'离开房间':'重新开局';
     $('speed').hidden=$('home').hidden=!local;

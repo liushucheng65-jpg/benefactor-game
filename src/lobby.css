@@ -81,9 +81,15 @@ body:is([data-mode=home],[data-mode=lobby]){background:radial-gradient(ellipse a
   [data-mode=play] .rivals .name{font-size:12px;max-width:65%}
   [data-mode=play] .rivals .label{font-size:10px}
   [data-mode=play] .rivals .badge{display:none}
-  :is([data-seats="4"],[data-seats="6"]) .rivals section:last-child{grid-column:1/-1}
+  [data-seats="4"] .rivals section:last-child{grid-column:1/-1}
   :is([data-seats="4"],[data-seats="5"],[data-seats="6"]) .rivals [id^=seat]{--w:46px}
-  [data-seats="6"] .game{min-height:790px}
+  [data-seats="6"] .rivals{grid-template-columns:repeat(6,minmax(0,1fr))}
+  [data-seats="6"] .rivals section:nth-child(-n+3){grid-column:span 2}
+  [data-seats="6"] .rivals section:nth-last-child(-n+2){grid-column:span 3}
+  [data-seats="6"] .game{min-height:675px}
+  [data-seats="6"] .rivals .name{max-width:58%}
+  [data-seats="6"] .rivals .stat{gap:1px;font-size:10px}
+  [data-seats="6"] .rivals .stat strong{font-size:15px}
   :is([data-seats="4"],[data-seats="5"]) .game{min-height:695px}
   [data-mode=play] .felt{grid-template-rows:auto 1fr 1fr}
   [data-mode=play] .center{padding:8px 2px}

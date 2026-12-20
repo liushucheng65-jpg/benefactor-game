@@ -131,8 +131,8 @@ const effects=(()=>{
     run();
   }
   function sample(fx) {
-    if(busy)return;
+    if(busy){if(!document.querySelector('.tutorial[open]'))return;reset(cursor)}
     queue.push({...fx,who:'你'});run();
   }
-  return {reset,read,sample};
+  return {reset,read,sample,endSample:()=>reset(cursor)};
 })();

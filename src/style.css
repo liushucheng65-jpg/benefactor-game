@@ -176,3 +176,18 @@ dialog .reward{font-size:25px;color:var(--gold);font-weight:800}
   aside{display:flex}.journal{height:240px;flex:none}dialog{padding:16px}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.tutorial .example{display:flex;justify-content:center;align-items:center;min-height:140px;background:radial-gradient(ellipse,#1a6256,#103b36);border:1px solid var(--line);border-radius:13px;--w:76px}
+.tutorial .many{--w:clamp(32px,10vw,56px);--shift:clamp(1px,.8vw,7px)}
+.tutorial .many .card span{font-size:clamp(7px,2vw,11px);max-width:92%;white-space:normal;text-align:center}
+.tutorial h3{font-size:19px}
+.tutorial .footer{gap:14px}
+@media(max-width:700px){
+  .nav:has(#speed:not([hidden])){height:108px;display:block}
+  .nav:has(#speed:not([hidden])) #round{top:13px;left:auto;right:12px}
+  .nav:has(#speed:not([hidden])) .tools{justify-content:space-between;margin-top:12px}
+  .nav:has(#speed:not([hidden])) .tools button{flex:1;padding:8px 2px;white-space:nowrap}
+  .nav:has(#speed:not([hidden]))+div~main .game{height:calc(100dvh - 118px)}
+  [data-mode=play] .nav{height:79px}
+  [data-mode=play] .nav .tools button{padding-inline:6px}
+  :is([data-mode=home],[data-mode=lobby]) .nav{height:60px}
+}

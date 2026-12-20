@@ -19,6 +19,18 @@ const click=(p,id)=>p.locator('[data-net="'+id+'"]').click();
 const snap=async(p,name)=>{if(process.env.PREVIEW)await p.screenshot({path:'tmp/pdfs/'+name+'.png',fullPage:true})};
 await a.goto(url);
 await snap(a,'home');
+await a.click('#help');await a.frameLocator('iframe').locator('.ranks').waitFor({state:'attached'});
+await a.click('[data-action="close"]');
+const mobile=pages[5];
+await mobile.goto(url);
+await snap(mobile,'mobileHome');
+await mobile.click('#learn');
+for(let i=1;i<=8;i++){
+  if(i===7)await snap(mobile,'tutorial');
+  await mobile.locator('[data-action="lesson:'+i+'"]').click();
+}
+assert.equal(await mobile.locator('dialog').isVisible(),false);
+assert.equal(await mobile.evaluate(()=>!!game),false);
 await a.fill('#nickname','老朋友');
 await click(a,'create');
 await a.waitForSelector('.roomHead');
@@ -46,6 +58,10 @@ assert.equal(await pages[2].evaluate(()=>mySeat),before);
 await snap(pages[5],'sixmobile');await snap(a,'six');
 for(const p of pages) {
   assert.equal(await p.locator('.rivals section').count(),5);
+  assert.ok(await p.evaluate(()=>{
+    const seats=[...document.querySelectorAll('.rivals section')].map(el=>el.getBoundingClientRect().left);
+    return new Set(seats).size>=3&&document.querySelector('.felt>section:last-child').getBoundingClientRect().bottom<=document.querySelector('.felt').getBoundingClientRect().bottom+1;
+  }));
   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth===innerWidth));
   assert.equal(await p.locator('.felt>section:last-child').getAttribute('id'),'seat'+await p.evaluate(()=>mySeat));
 }

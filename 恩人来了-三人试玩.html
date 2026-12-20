@@ -182,6 +182,21 @@ dialog .reward{font-size:25px;color:var(--gold);font-weight:800}
   aside{display:flex}.journal{height:240px;flex:none}dialog{padding:16px}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.tutorial .example{display:flex;justify-content:center;align-items:center;min-height:140px;background:radial-gradient(ellipse,#1a6256,#103b36);border:1px solid var(--line);border-radius:13px;--w:76px}
+.tutorial .many{--w:clamp(32px,10vw,56px);--shift:clamp(1px,.8vw,7px)}
+.tutorial .many .card span{font-size:clamp(7px,2vw,11px);max-width:92%;white-space:normal;text-align:center}
+.tutorial h3{font-size:19px}
+.tutorial .footer{gap:14px}
+@media(max-width:700px){
+  .nav:has(#speed:not([hidden])){height:108px;display:block}
+  .nav:has(#speed:not([hidden])) #round{top:13px;left:auto;right:12px}
+  .nav:has(#speed:not([hidden])) .tools{justify-content:space-between;margin-top:12px}
+  .nav:has(#speed:not([hidden])) .tools button{flex:1;padding:8px 2px;white-space:nowrap}
+  .nav:has(#speed:not([hidden]))+div~main .game{height:calc(100dvh - 118px)}
+  [data-mode=play] .nav{height:79px}
+  [data-mode=play] .nav .tools button{padding-inline:6px}
+  :is([data-mode=home],[data-mode=lobby]) .nav{height:60px}
+}
 [hidden]{display:none!important}
 #toast{position:fixed;left:50%;bottom:7vh;transform:translateX(-50%);z-index:10;background:#ffdfa2;color:#3a2e11;border-radius:12px;padding:12px 20px;box-shadow:0 8px 40px #0006;font-weight:700;text-align:center;max-width:95vw;width:max-content}
 body:is([data-mode=home],[data-mode=lobby]){background:radial-gradient(ellipse at 26% 45%,#16524a88,transparent 65%),#0b2021}
@@ -265,9 +280,15 @@ body:is([data-mode=home],[data-mode=lobby]){background:radial-gradient(ellipse a
   [data-mode=play] .rivals .name{font-size:12px;max-width:65%}
   [data-mode=play] .rivals .label{font-size:10px}
   [data-mode=play] .rivals .badge{display:none}
-  :is([data-seats="4"],[data-seats="6"]) .rivals section:last-child{grid-column:1/-1}
+  [data-seats="4"] .rivals section:last-child{grid-column:1/-1}
   :is([data-seats="4"],[data-seats="5"],[data-seats="6"]) .rivals [id^=seat]{--w:46px}
-  [data-seats="6"] .game{min-height:790px}
+  [data-seats="6"] .rivals{grid-template-columns:repeat(6,minmax(0,1fr))}
+  [data-seats="6"] .rivals section:nth-child(-n+3){grid-column:span 2}
+  [data-seats="6"] .rivals section:nth-last-child(-n+2){grid-column:span 3}
+  [data-seats="6"] .game{min-height:675px}
+  [data-seats="6"] .rivals .name{max-width:58%}
+  [data-seats="6"] .rivals .stat{gap:1px;font-size:10px}
+  [data-seats="6"] .rivals .stat strong{font-size:15px}
   :is([data-seats="4"],[data-seats="5"]) .game{min-height:695px}
   [data-mode=play] .felt{grid-template-rows:auto 1fr 1fr}
   [data-mode=play] .center{padding:8px 2px}
@@ -326,6 +347,7 @@ dialog .champion:before{content:"♛";font:34px Georgia;display:inline-block;mar
     <div class="tools">
       <button id="audio" aria-pressed="true" title="切换游戏音效">音效开</button>
       <button id="speed" title="调整电脑与连翻速度">1× 速度</button>
+      <button id="learn">新手教程</button>
       <button id="help">规则书</button>
       <button id="home" hidden>回大厅</button>
       <button id="reset">重新开局</button>
@@ -853,10 +875,10 @@ const effects=(()=>{
     run();
   }
   function sample(fx) {
-    if(busy)return;
+    if(busy){if(!document.querySelector('.tutorial[open]'))return;reset(cursor)}
     queue.push({...fx,who:'你'});run();
   }
-  return {reset,read,sample};
+  return {reset,read,sample,endSample:()=>reset(cursor)};
 })();</script>
   <script>'use strict';
 const $=id=>document.getElementById(id);
@@ -976,7 +998,7 @@ function openDialog(title,body,required=false,type='') {
   if(!modal.open)modal.showModal();
   modal.scrollTop=0;
 }
-function closeDialog() {modal.close();modal.replaceChildren()}
+function closeDialog() {if(modal.classList.contains('tutorial'))effects.endSample();modal.close();modal.replaceChildren()}
 function inspect(i) {
   const p=game.people[i];
   const summary=actors(p.row).reduce((v,c)=>v+c.value,0);
@@ -1108,6 +1130,7 @@ document.addEventListener('click',e=>{
   const [cmd,val]=btn.dataset.action.split(':');
   if(modal.open&&!modal.contains(btn))return;
   switch(cmd) {
+    case 'lesson':lesson(+val);break;
     case 'stop':case 'single':if(human())play({kind:cmd});break;
     case 'inspect':inspect(+val);break;
     case 'pause':deferred=true;closeDialog();break;
@@ -1128,6 +1151,30 @@ document.addEventListener('click',e=>{
 document.addEventListener('keydown',e=>{
   if(e.target.classList.contains('row')&&['Enter',' '].includes(e.key)){e.preventDefault();e.target.click()}
 });
+// 教程只用例牌，不调用实际对局的翻牌或结算。
+function lesson(step=0) {
+  effects.endSample();
+  const examples=[
+    [[13],'翻一张，还是停牌？','轮到你时，翻一张有机会多得分。停牌能保住本轮分数。现在你有戴佳伟，试试再翻到一张。','翻一张'],
+    [[13,13],'两张 13，得到 26 分','通常同名就会爆炸，本轮归零。戴佳伟是例外，每张都得 13 分，凑七只算一位。现在试试碰上狗贼。','翻到狗贼'],
+    [[13,13,7],'恩人相遇，本轮 0 分','戴佳伟和神棍老师（10）、狗贼（7）、王师傅（2）不能同场，谁先到都会爆。上一轮的分数还在。','试试第二次机会'],
+    [[8,'chance'],'有机会牌时再翻','假设你已有啦啦啦和第二次机会。再翻到啦啦啦会触发同名爆炸，看看机会牌怎么保护你。','再翻一张 8'],
+    [[8],'救场成功，保住 8 分','自动弃掉第二次机会和刚收到的牌，原来的牌还在。恩人相遇也能这样救。再来一次就没有保护了。','再翻一张 8'],
+    [[8,8],'同名爆炸，本轮 0 分','没有机会牌，第二张啦啦啦让你退出本轮。其他人继续翻，等大家都离场再结算。','试试凑七'],
+    [[12,11,9,8,6,4,0],'七位不同主播，额外加 15 分','谭涛虽然是 0 分，也算一位。现在是 50 + 15 = 65 分。还可以继续翻，奖励只加一次。这次先停牌。','停牌锁定 65 分'],
+    [[12,11,9,8,6,4,0],'你以 205 分获胜！','假设此前你有 140 分，本轮拿到 65 分，排在第一。全桌结算后有人达到 200 分，最高分获胜，同分并列。新一轮接着抽余牌，抽完再洗弃牌。','完成教程']
+  ];
+  if(step===examples.length){dismiss();return}
+  const [cards,headline,copy,button]=examples[step];
+  const pack=cards.map(v=>v==='chance'?{kind:v,name:'第二次机会'}:{kind:'cast',value:v,name:CAST[v]});
+  openDialog('新手教程　'+(step+1)+' / '+examples.length,
+    '<div class="example '+(cards.length>4?'many':'')+'">'+pack.map(face).join('')+'</div><h3>'+headline+'</h3><p>'+copy+
+    '</p><div class="footer">'+(step?action('lesson:0','重学','minor'):'')+action('lesson:'+(step+1),button)+'</div>',false,'tutorial');
+  if(step===2)effects.sample({kind:'meeting',first:13,second:7});
+  if(step===4||step===5)effects.sample({kind:'repeat',first:8,second:8,saved:step===4});
+  if(step===7)effects.sample({kind:'win'});
+}
+$('learn').onclick=()=>lesson();
 $('help').onclick=()=>{
   openDialog('玩法与牌表','<iframe title="规则书"></iframe>',false,'book');
   modal.querySelector('iframe').srcdoc=BOOK;
@@ -1169,6 +1216,7 @@ const network=(()=>{
     main.hidden=!local&&!playing;
     hall.hidden=!main.hidden;
     $('round').hidden=main.hidden;
+    $('learn').hidden=playing;
     $('reset').hidden=main.hidden;
     $('reset').textContent=playing?'离开房间':'重新开局';
     $('speed').hidden=$('home').hidden=!local;
