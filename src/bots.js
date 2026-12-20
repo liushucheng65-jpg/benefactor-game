@@ -2,7 +2,7 @@
 const botRules=typeof module!=='undefined'?require('./table.js'):Rules;
 // 两种风格使用同一份公开信息。只在发现已经翻开时才查看候选。
 function decide(game,random=Math.random) {
-  const {points,clash,score,distinct,live}=botRules;
+  const {GOAL,points,clash,score,distinct,live}=botRules;
   const {turn,people,market,options}=game;
   const self=people[turn];
   const careful=turn===1;
@@ -23,10 +23,10 @@ function decide(game,random=Math.random) {
   const totals=game.totals();
   const bank=score(self);
   const protectedNow=self.row.some(c=>c.kind==='chance');
-  const last=game.round===6;
-  const gap=Math.max(...people.filter(p=>p!==self).map(p=>totals[p.i]+score(p)))-totals[turn]-bank;
-  const chase=last && gap>0;
-  const lead=last && gap<0 && people.filter(live).length===1;
+  const rivals=people.filter(p=>p!==self);
+  const chasing=Math.max(...rivals.map(p=>totals[p.i]+score(p)));
+  const chase=chasing>=GOAL && chasing>totals[turn]+bank;
+  const lead=totals[turn]+bank>=GOAL && !chase;
   const danger=distinct(self.row)+(self.row.some(c=>c.kind==='cast'&&c.value===13)?1.3:0);
   const risk=protectedNow?0.1:Math.min(.72,danger*.09);
   function utility(m) {

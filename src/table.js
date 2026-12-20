@@ -2,6 +2,7 @@
 // 三人主播局。纯逻辑与网页共用相同的结算函数。
 const NAMES = ['你', '小麦', '阿焰'];
 const CAST = ["谭涛","赤小兔","王师傅","瓦莉拉","春哥","方丈","墨衣","狗贼","啦啦啦","安德罗妮","神棍老师","驴哥","衣锦夜行","戴佳伟"];
+const GOAL=200;
 const PATRONS = [10, 7, 2];
 const ACTIONS = [
   ['chance', '第二次机会', 3, '留在自己面前。自动挡一次爆炸，弃掉它和引爆的那张新牌。'],
@@ -94,6 +95,17 @@ class Table {
   totals() {
     return NAMES.map((_,i)=>this.history.reduce((n,h)=>n+h[i],0));
   }
+  // 只在全桌结算后更新本局单轮纪录。并列时保留每次达成的玩家和轮次。
+  bestRounds() {
+    let best=0;
+    const result=[];
+    this.history.forEach((scores,r)=>scores.forEach((points,i)=>{
+      if(points<=0||points<best) return;
+      if(points>best) {best=points;result.length=0}
+      result.push({round:r+1,seat:i,points});
+    }));
+    return result;
+  }
   // 只有在场者能成为目标。用 p + 座位或 c + 实体牌号区分同名牌。
   targets(card) {
     const players=this.people.filter(live);
@@ -128,7 +140,7 @@ class Table {
   }
   lock(p,state) {
     p.state=state;
-    const why={bust:'爆炸',stop:'停牌',freeze:'被冻结',seven:'凑齐七位，奖励 15 分'}[state];
+    const why={bust:'爆炸',stop:'停牌',freeze:'被冻结'}[state];
     this.log(p.name+why+'，本轮 '+score(p)+' 分。',p.i);
   }
   receive(p,c) {
@@ -145,8 +157,9 @@ class Table {
       }
       return;
     }
+    const before=distinct(p.row);
     p.row.push(c);
-    if(distinct(p.row)>=7) this.lock(p,'seven');
+    if(before<7 && distinct(p.row)>=7) this.log(p.name+'集齐七位，暂加 15 分，可继续翻牌。',p.i);
   }
   applyAid(slot,args) {
     const me=this.people[this.turn], c=this.market[slot];
@@ -231,7 +244,7 @@ class Table {
     }
     if(!this.people.some(live)) {
       this.history.push(this.people.map(score));
-      this.phase=this.round===6?'over':'round';
+      this.phase=this.totals().some(n=>n>=GOAL)?'over':'round';
       this.log('第 '+this.round+' 轮结算完成。');
       return;
     }
@@ -239,5 +252,5 @@ class Table {
     this.phase='turn';
   }
 }
-const Rules={NAMES,CAST,PATRONS,ACTIONS,decks,actors,distinct,describe,clash,points,live,score,Table};
+const Rules={GOAL,NAMES,CAST,PATRONS,ACTIONS,decks,actors,distinct,describe,clash,points,live,score,Table};
 if(typeof module!=='undefined') module.exports=Rules;

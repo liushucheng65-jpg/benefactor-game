@@ -30,12 +30,13 @@ for(let seed=1;seed<=games;seed++) {
     assert.ok(++n<1000);
     for(const p of g.people) {
       assert.ok(Number.isInteger(score(p))&&score(p)>=0);
-      assert.equal(distinct(p.row)===7,p.state==='seven');
+      if(distinct(p.row)>=7)assert.notEqual(p.state,'seven');
       p.row.forEach((c,i)=>assert.equal(clash(p.row.slice(0,i),c),''));
     }
     if(['turn','discover'].includes(g.phase)) assert.ok(live(g.people[g.turn]));
   }
-  assert.equal(g.history.length,6);
+  assert.ok(Math.max(...g.totals())>=200);
+  assert.ok(g.totals().every((s,i)=>s-g.history.at(-1)[i]<200));
   assert.ok(!g.people.some(live));
 }
 if(games>=100)assert.equal(Object.keys(played).length,14);
