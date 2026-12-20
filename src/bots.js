@@ -2,8 +2,8 @@
 const botRules=typeof module!=='undefined'?require('./table.js'):Rules;
 // 两种风格使用同一份公开信息。只在发现已经翻开时才查看候选。
 function decide(game,random=Math.random) {
-  const {GOAL,points,clash,score,distinct,live}=botRules;
-  const {turn,people,market,options}=game;
+  const {GOAL,points,clash,score,distinct}=botRules;
+  const {turn,people,pending,options}=game;
   const self=people[turn];
   const careful=turn===1;
   const stopAt=careful?22:29;
@@ -30,14 +30,19 @@ function decide(game,random=Math.random) {
   const danger=distinct(self.row)+(self.row.some(c=>c.kind==='cast'&&c.value===13)?1.3:0);
   const risk=protectedNow?0.1:Math.min(.72,danger*.09);
   function utility(m) {
-    if(m.kind==='pick') return benefit(self,options[m.index]);
+    if(m.kind==='pick') {
+      const card=options[m.index];
+      if(['chance','cast','double'].includes(card.kind) || (card.kind==='add'&&card.value>0)) return benefit(self,card);
+      if(!game.targets(card).length) return 0;
+      return {discover:6,freeze:4,steal:8,triple:5,swap:5,drop:4,give:3,half:7}[card.kind]||4;
+    }
     if(m.kind==='stop') {
       if(lead) return 1000;
       if(chase) return -1000;
       return bank>=stopAt ? 11+(bank-stopAt)*1.4:bank>12?0:-100;
     }
-    if(m.kind==='single') return 7-risk*bank;
-    const c=market[m.slot];
+    if(m.kind==='single') return 7-risk*bank+(careful?0:3);
+    const c=pending;
     const [a,b]=m.args.map(k=>game.ref(k));
     let u=0;
     switch(c.kind) {
@@ -55,7 +60,7 @@ function decide(game,random=Math.random) {
         if(c.kind==='double') u+=8;
       }
     }
-    return u+7-risk*(bank+6)*(careful?2.15:1.55);
+    return u;
   }
   let best=-Infinity,action;
   for(const m of game.moves()) {

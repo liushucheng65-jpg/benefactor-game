@@ -7,12 +7,12 @@ const PATRONS = [10, 7, 2];
 const ACTIONS = [
   ['chance', '第二次机会', 3, '留在自己面前。自动挡一次爆炸，弃掉它和引爆的那张新牌。'],
   ['freeze', '冻结', 2, '指定一名对手立即停牌，锁定其当前得分。'],
-  ['triple', '连翻三张', 2, '指定一名对手连续翻 3 张主播，逐张判定，离场即停。'],
+  ['triple', '连翻三张', 2, '指定一名对手从混合牌堆连翻 3 张，主播和辅助牌都算。'],
   ['steal', '窃取', 3, '从一名对手面前拿走 1 张牌，放入自己面前。'],
   ['swap', '交换', 3, '选两名不同玩家，各拿 1 张牌互换。可以交换两名对手的牌。'],
   ['drop', '弃牌', 3, '弃掉任意玩家面前的 1 张牌，也可以去掉自己的减分牌。'],
   ['give', '转赠', 2, '把自己面前的 1 张牌交给一名对手。'],
-  ['discover', '发现', 2, '翻开 2 张主播，选 1 张收下，另一张弃掉。这算加播的第一张，仍在场就再翻 1 张。'],
+  ['discover', '发现', 2, '翻开牌顶 2 张，选 1 张照常执行，另一张弃掉。'],
 ];
 function shuffle(cards, random) {
   for (let i=cards.length-1; i>0; --i) {
@@ -21,26 +21,26 @@ function shuffle(cards, random) {
   }
   return cards;
 }
-function decks(random=Math.random) {
-  const cast=[], aids=[];
+function makeDeck(random=Math.random) {
+  const cards=[];
   let id=0;
   CAST.forEach((name,value)=>{
     const count=value===13?6:(value||1);
-    for (let i=0;i<count;i++) cast.push({id:id++,kind:'cast',name,value});
+    for (let i=0;i<count;i++) cards.push({id:id++,kind:'cast',name,value});
   });
   for (const [kind,name,count,desc] of ACTIONS) {
-    for(let i=0;i<count;i++) aids.push({id:id++,kind,name,desc});
+    for(let i=0;i<count;i++) cards.push({id:id++,kind,name,desc});
   }
   for (const sign of [1,-1]) {
     for(const n of [2,4,6,8,10]) {
       const name=(sign===1?'+':'−')+n;
-      aids.push({id:id++,kind:'add',value:sign*n,name,
+      cards.push({id:id++,kind:'add',value:sign*n,name,
         desc:sign===1?'给自己加 '+n+' 分。':'给一名对手减 '+n+' 分。'});
     }
   }
-  aids.push({id:id++,kind:'double',name:'×2',desc:'自己的主播点数翻倍。'},
+  cards.push({id:id++,kind:'double',name:'×2',desc:'自己的主播点数翻倍。'},
             {id:id++,kind:'half',name:'÷2',desc:'一名对手的主播点数减半，向下取整。'});
-  return {cast:shuffle(cast, random),aids:shuffle(aids, random)};
+  return shuffle(cards,random);
 }
 const actors = row => row.filter(c=>c.kind==='cast');
 const distinct = row => new Set(actors(row).map(c=>c.value)).size;
@@ -79,18 +79,23 @@ class Table {
   begin() {
     if(this.phase!=='round') throw Error('本轮尚未结束');
     this.round=this.history.length+1;
-    this.turn=(this.round-1)%3;
-    this.tasks=[];
-    this.options=[];
+    this.nextSeat=(this.round-1)%3;
+    this.tasks=NAMES.map((_,i)=>({seat:(this.nextSeat+i)%3,source:'deal'}));
+    this.deck=makeDeck(this.random);
     this.trash=[];
-    this.phase='turn';
-    const {cast,aids}=decks(this.random);
-    this.cast=cast;
-    this.aids=aids;
-    this.market=[aids.pop(),aids.pop()];
+    this.options=[];
+    this.pending=null;
+    this.last=null;
     this.people=NAMES.map((name,i)=>({name,i,row:[],state:'live'}));
-    for(let k=0;k<3;k++) this.people[(this.turn+k)%3].row.push(cast.pop());
-    this.log('第 '+this.round+' 轮开局，'+NAMES[this.turn]+'先手。');
+    this.log('第 '+this.round+' 轮开局，'+NAMES[this.nextSeat]+'先手。');
+    this.advance();
+  }
+  take() {
+    if(!this.deck.length && this.trash.length) {
+      this.deck=shuffle(this.trash.splice(0),this.random);
+      this.log('牌堆已用完，弃牌洗回。');
+    }
+    return this.deck.pop();
   }
   totals() {
     return NAMES.map((_,i)=>this.history.reduce((n,h)=>n+h[i],0));
@@ -133,10 +138,10 @@ class Table {
     throw Error('牌不在场上');
   }
   moves() {
-    if (this.phase==='discover') return [{kind:'pick',index:0},{kind:'pick',index:1}];
-    if (this.phase!=='turn') return [];
-    return [{kind:'single'},{kind:'stop'},...this.market.flatMap((c,slot)=>
-      c?this.targets(c).map(args=>({kind:'aid',slot,args})):[])];
+    if(this.phase==='discover') return this.options.map((_,index)=>({kind:'pick',index}));
+    if(this.phase==='target') return this.targets(this.pending).map(args=>({kind:'aid',args}));
+    if(this.phase==='turn') return [{kind:'single'},{kind:'stop'}];
+    return [];
   }
   lock(p,state) {
     p.state=state;
@@ -161,13 +166,12 @@ class Table {
     p.row.push(c);
     if(before<7 && distinct(p.row)>=7) this.log(p.name+'集齐七位，暂加 15 分，可继续翻牌。',p.i);
   }
-  applyAid(slot,args) {
-    const me=this.people[this.turn], c=this.market[slot];
+  applyAid(c,args) {
+    const me=this.people[this.turn];
     const [a,b]=args.map(t=>this.ref(t));
     const remove=({p,c})=>p.row.splice(p.row.indexOf(c),1)[0];
     const label=t=>t.p.name+'的'+describe(t.c);
     const log=msg=>this.log(me.name+msg,me.i);
-    this.market[slot]=this.aids.pop()||null;
     if(!['chance','add','half','double'].includes(c.kind)) this.trash.push(c);
     switch(c.kind) {
       case 'freeze':
@@ -176,7 +180,7 @@ class Table {
         break;
       case 'triple':
         log('让'+a.p.name+'连翻三张。');
-        this.tasks.push(a.p.i,a.p.i,a.p.i);
+        this.tasks.unshift(...Array.from({length:3},()=>({seat:a.p.i,source:'triple'})));
         break;
       case 'steal':
         log('窃取了'+label(a)+'。');
@@ -197,48 +201,76 @@ class Table {
         log('把'+describe(a.c)+'送给'+b.p.name+'。');
         this.receive(b.p,remove(a));
         break;
-      case 'discover':
-        this.options=[this.cast.pop(),this.cast.pop()];
-        this.phase='discover';
-        log('发动发现，二选一。');
-        this.tasks.push(me.i);
-        return;
       default:
-        log(a?'给'+a.p.name+'一张 '+c.name+'。':'拿到'+c.name+'。');
+        if(a) log('给'+a.p.name+'一张 '+c.name+'。');
         this.receive(a?a.p:me,c);
     }
-    this.tasks.push(me.i,me.i);
   }
-  play(move) {
-    const ok=this.moves().some(m=>m.kind===move.kind && m.slot===move.slot &&
-      m.index===move.index && JSON.stringify(m.args)===JSON.stringify(move.args));
-    if(!ok) throw Error('当前不能执行此操作');
-    const me=this.people[this.turn];
-    if(move.kind==='pick') {
-      const chosen=this.options[move.index];
-      this.trash.push(this.options[1-move.index]);
-      this.options=[];
-      this.log(me.name+'选了'+describe(chosen)+'。',me.i);
-      this.receive(me,chosen);
-    } else if(move.kind==='stop') this.lock(me,'stop');
-    else if(move.kind==='single') this.tasks.push(this.turn);
-    else {
-      this.applyAid(move.slot,move.args);
-      if(this.phase==='discover') return;
+  // 初始发牌、主动翻牌、连翻和发现选中的牌用同一条结算路径。
+  resolve(c,source) {
+    const p=this.people[this.turn];
+    this.last={seat:p.i,card:c,source};
+    this.log(p.name+(source==='pick'?'选择了':'翻到')+describe(c)+'。',p.i);
+    if(c.kind==='cast') {
+      this.receive(p,c);
+    } else if(c.kind==='discover') {
+      // 先取候选，再弃置发现，避免洗回刚翻出的发现牌。
+      this.options=[this.take(),this.take()].filter(Boolean);
+      this.trash.push(c);
+      if(this.options.length) {
+        this.phase='discover';
+        return;
+      }
+    } else {
+      const choices=this.targets(c);
+      if(choices.length===0) {
+        this.log(c.name+'没有可选目标，直接弃掉。',p.i);
+        this.trash.push(c);
+      } else if(choices[0].length) {
+        this.pending=c;
+        this.phase='target';
+        return;
+      } else this.applyAid(c,[]);
     }
     this.advance();
   }
-  // 网页逐张展示强制翻牌。每翻一张都先处理救场、爆炸和凑七。
-  draw() {
-    if(this.phase!=='draw') throw Error('当前无需翻牌');
-    const p=this.people[this.tasks.shift()],c=this.cast.pop();
-    this.log(p.name+'翻到'+describe(c)+'。',p.i);
-    this.receive(p,c);
+  play(move) {
+    const ok=this.moves().some(m=>m.kind===move.kind && m.index===move.index &&
+      JSON.stringify(m.args)===JSON.stringify(move.args));
+    if(!ok) throw Error('当前不能执行此操作');
+    if(move.kind==='pick') {
+      const [chosen]=this.options.splice(move.index,1);
+      this.trash.push(...this.options.splice(0));
+      this.resolve(chosen,'pick');
+      return;
+    }
+    if(move.kind==='aid') {
+      const card=this.pending;
+      this.pending=null;
+      this.applyAid(card,move.args);
+    } else {
+      // 被连翻的玩家可以选目标，但不能改变原本的行动顺序。
+      this.nextSeat=(this.turn+1)%3;
+      if(move.kind==='stop') this.lock(this.people[this.turn],'stop');
+      else this.tasks.push({seat:this.turn,source:'single'});
+    }
     this.advance();
   }
+  draw() {
+    if(this.phase!=='draw') throw Error('当前无需翻牌');
+    const task=this.tasks.shift();
+    const c=this.take();
+    if(c) this.resolve(c,task.source);
+    else {
+      this.log('没有可翻的牌，结算剩余玩家。');
+      this.people.filter(live).forEach(p=>this.lock(p,'stop'));
+      this.advance();
+    }
+  }
   advance() {
-    this.tasks=this.tasks.filter(i=>live(this.people[i]));
+    this.tasks=this.tasks.filter(t=>live(this.people[t.seat]));
     if(this.tasks.length) {
+      this.turn=this.tasks[0].seat;
       this.phase='draw';
       return;
     }
@@ -248,9 +280,10 @@ class Table {
       this.log('第 '+this.round+' 轮结算完成。');
       return;
     }
-    do { this.turn=(this.turn+1)%3; } while(!live(this.people[this.turn]));
+    this.turn=this.nextSeat;
+    while(!live(this.people[this.turn])) this.turn=(this.turn+1)%3;
     this.phase='turn';
   }
 }
-const Rules={GOAL,NAMES,CAST,PATRONS,ACTIONS,decks,actors,distinct,describe,clash,points,live,score,Table};
+const Rules={GOAL,NAMES,CAST,PATRONS,ACTIONS,makeDeck,actors,distinct,describe,clash,points,live,score,Table};
 if(typeof module!=='undefined') module.exports=Rules;
