@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>恩人来了！ · 炉石主播局</title>
+  <title>恩人来了！ · 炉石主播局 v0.4</title>
   <style>*{box-sizing:border-box}
 :root{--ink:#102729;--bg:#0c2021;--green:#62dbc0;--gold:#ffcf7a;--sub:#a7c3bd;--line:#ffffff20;--paper:#fff7e5;--sans:"Source Han Sans CN","Microsoft YaHei",system-ui,sans-serif;color-scheme:dark}
 body{margin:0;background:var(--bg);color:#f8f3e6;font:14px/1.5 var(--sans);min-width:320px}
@@ -13,7 +13,7 @@ button:not(:disabled):hover{filter:brightness(1.09);transform:translateY(-2px)}
 button:disabled{cursor:default}
 h2,h3,p{margin:0}
 .nav,main{max-width:1580px;margin:auto;width:100%;padding-inline:clamp(14px,2.1vw,40px)}
-.nav,.brand,.tools,#round,.who,.stat,.center,.belt,.row,.msg,.buttons,.name,.scores,.top,.logline,.choice,.titlebar,.footer,.rivals,.status,.stand h2,.journal h2{display:flex;align-items:center}
+.nav,.brand,.tools,#round,.who,.stat,.center,.row,.msg,.buttons,.name,.scores,.top,.logline,.choice,.titlebar,.footer,.rivals,.status,.stand h2,.journal h2{display:flex;align-items:center}
 .nav{height:76px;justify-content:space-between;gap:20px}
 .brand{font-size:26px;font-weight:950;letter-spacing:-1px;color:var(--paper);white-space:nowrap}
 .brand small{font-size:13px;color:#a8c7bc;letter-spacing:2px;padding-left:14px;border-left:1px solid #52736c;margin-left:8px;font-weight:600}
@@ -21,9 +21,7 @@ h2,h3,p{margin:0}
 .sound b{width:4px;height:10px;background:var(--gold);border-radius:4px}
 .sound b:nth-child(even){height:20px}.sound b:nth-child(3){height:31px}
 #round{gap:12px;font-size:15px;font-weight:700}
-.pips{display:inline-flex;gap:5px;align-items:center}
-.pips i{height:5px;width:14px;border-radius:2px;background:#9dc9b738}
-.pips i.on{background:var(--gold)}
+#round span{color:var(--gold);font-size:13px;border-left:1px solid #ffffff38;padding-left:13px}
 .tools{gap:8px}
 .tools button,.minor,.pick,.close{border:1px solid #b9d4c541;padding:8px 14px;border-radius:8px;color:#d5e5dd;font-size:13px}
 .tools button:hover,.minor:hover,.pick:hover,.close:hover{background:#ffffff0c}
@@ -49,7 +47,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) clamp(252px,22vw,325px);ga
 .current .name{color:var(--gold)}
 .label.stopped,.label.boom,.label.playing{border-radius:20px;background:#06292380;color:#99f1d3;padding:4px 9px}
 .label.boom{color:#ffc1a8;background:#5f241eaa}.label.playing{color:var(--gold)}
-.row{justify-content:center;min-height:calc(var(--w)*1.31);padding:0 2px}
+.row{cursor:pointer;justify-content:center;min-height:calc(var(--w)*1.31);padding:0 2px}
 .card{width:var(--w);height:calc(var(--w)*1.31);border-radius:calc(var(--w)*.11);background:linear-gradient(145deg,#fffcf4,#f6eed9);color:#214842;flex-shrink:0;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4%;box-shadow:0 4px 8px #061c2352,0 2px 0 #d5cdb9;border:1px solid #fff9e7;line-height:1.12;isolation:isolate}
 .card:before{content:"";position:absolute;inset:4px;border:1px solid currentColor;opacity:.24;border-radius:calc(var(--w)*.065);z-index:-1}
 .card b{font:900 calc(var(--w)*.53)/.99 Arial,sans-serif;letter-spacing:-.045em}
@@ -61,31 +59,38 @@ main{display:grid;grid-template-columns:minmax(0,1fr) clamp(252px,22vw,325px);ga
 .card.bad{background:#eddcf7;color:#62377c}
 .card.mod b,.card.bad b{font-size:calc(var(--w)*.39)}
 .card.chance b{font-size:calc(var(--w)*.28)}
-.card+.card{margin-left:clamp(-80px,var(--shift,7px),9px)}
+.card+.card{margin-left:min(var(--shift,7px),9px)}
 .card:hover{z-index:5;transform:translateY(-4px)}
 .card.fresh{animation:deal .35s ease-out}
 @keyframes deal{0%{transform:translateY(-10px) scale(.85);opacity:.3}100%{transform:none;opacity:1}}
 .dim .row{opacity:.64;filter:saturate(.45)}
 .empty{font-size:13px;color:#bfd8cf;border:1px dashed #accfb446;border-radius:9px;padding:12px}
 .center{justify-content:center;gap:clamp(13px,2vw,34px);border-block:1px solid #e8ffeb2b;position:relative;padding:10px 0;min-width:0;background:linear-gradient(90deg,transparent,#052d2d40,transparent)}
-.pile{display:grid;place-items:center;gap:9px;color:#bde1d7;font-size:12px}
 .back{position:relative;width:clamp(62px,6vw,92px);height:clamp(78px,10.8vh,119px);border-radius:8px;display:grid;place-items:center;background:repeating-linear-gradient(45deg,transparent 0 7px,#ddc68b24 7px 8px),repeating-linear-gradient(-45deg,transparent 0 7px,#ddc68b24 7px 8px),#123436;border:2px solid #fae8bd;box-shadow:0 2px #112525,0 4px #e4deca,0 6px #20403e,0 8px #c2bca3,0 10px 8px #09221f99}
 .back:before{content:"";position:absolute;inset:5px;border:1px solid #b3a678;border-radius:4px}
 .back .sound{margin:0;background:#103235;padding:4px;border-radius:50%}
 .back .sound b{width:3px}
-.market{width:min(70%,550px)}
-.market h3{font-size:13px;color:#ebf3df;text-align:center;font-weight:600;margin:0 0 7px}
-.market h3 span{font-size:12px;color:#b3d8ce;margin-left:12px}
-.belt{gap:12px}
-.aid{width:50%;min-height:clamp(88px,12.5vh,135px);padding:10px 14px;border:1px solid #d3efe280;border-radius:12px;text-align:left;background:linear-gradient(115deg,#164846,#0e3439);box-shadow:0 3px 5px #0726294a;color:#f6f2dd}
-.aid.neg{background:linear-gradient(115deg,#4d3b50,#302e4a);border-color:#dbb8e08a}
-.aid.ok{background:linear-gradient(115deg,#2d5c47,#133931)}
-.aid:not(:disabled):hover{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
-.aid.unavailable{opacity:.58}
-.top{justify-content:space-between;gap:2px}
-.top strong{font-size:clamp(16px,1.4vw,23px);color:#fff5cf;line-height:1.2}
-.top span{font-size:11px;color:#ffe0a3;font-weight:600}
-.aid p{font-size:13px;color:#dfebe6;margin-top:6px;font-weight:500}
+.center{--w:clamp(70px,min(7vw,12vh),110px);gap:clamp(16px,2.5vw,42px)}
+.deck,.revealed{display:flex;align-items:center;flex:1;gap:20px;padding:0}
+.deck{justify-content:flex-end;text-align:right}
+.deck .back,.slot{width:var(--w);height:calc(var(--w)*1.31);flex-shrink:0}
+.deck:not(:disabled) .back{border-color:var(--gold);box-shadow:0 2px #142c2c,0 4px #f2dca6,0 6px #21403c,0 8px #ead8ad,0 12px 12px #09221f99,0 0 22px #ffce743d}
+.deck .back .sound{outline:1px solid #b39954;padding:8px}
+.divider{width:1px;height:72%;background:linear-gradient(transparent,#b3ac79,transparent)}
+.slot{border:1px dashed #ffffff40;border-radius:10px;color:#ffffff5c;display:grid;place-items:center;font:700 30px Arial}
+.deckText{display:grid;gap:5px;font-weight:600}
+.deckText small{font-size:13px;line-height:1.45;color:#c4dfd6}
+.deckText b{font-size:clamp(17px,1.4vw,22px);line-height:1.3;color:var(--paper)}
+.deck:not(:disabled) .deckText small:last-child{color:var(--gold)}
+.card.function{background:#e7dcff;color:#523575}
+.card.function b,.card.chance span{font:bold calc(var(--w)*.21)/1.25 var(--sans);text-align:center;width:75%;white-space:normal}
+.card.chance span{font-size:calc(var(--w)*.16)}
+.bonus{font:bold 13px Arial;background:var(--gold);color:#553f22;padding:3px 6px;border-radius:6px}
+#peak{width:100%;display:flex;gap:5px;align-items:center;justify-content:space-between;background:#ffce7910;color:var(--gold);border-radius:8px;padding:8px 10px;margin-top:11px;font-size:13px}
+#peak small{font-size:12px;font-weight:500}
+#peak:hover{background:#ffce7920}
+.scrollTable{max-height:40dvh;overflow-y:auto;scrollbar-width:thin}
+.scrollTable tr:nth-child(2){background:#ffffff0b}
 #bar,aside section{border-radius:15px;border:1px solid var(--line);background:#112d2e}
 #bar{padding:14px 19px;display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:84px}
 .msg{gap:13px}
@@ -138,7 +143,6 @@ dialog .reward{font-size:25px;color:var(--gold);font-weight:800}
   .felt{padding:11px 18px}.center{padding:6px 0}
   aside section{padding:12px 14px}
   [id^=seat]{gap:7px}#seat0{--w:clamp(64px,10.4vh,80px)}
-  .aid{min-height:80px;padding:8px 12px}
 }
 @media(max-width:1050px){
   .brand small{display:none}
@@ -163,10 +167,13 @@ dialog .reward{font-size:25px;color:var(--gold);font-weight:800}
   .who .ai,.rivals .label.count{display:none}
   .label,.label.playing,.label.boom,.label.stopped{font-size:10.5px;padding:3px 4px}
   .card span{font-size:clamp(9px,2.5vw,12px)}
-  .center{gap:0;padding:11px 6px}.market{width:100%}.pile{display:none}
-  .market h3,.market h3 span{font-size:11px}
-  .aid{padding:9px;min-height:98px}.belt{gap:7px}
-  .aid p{font-size:12px}.top strong{font-size:15px}.top span{font-size:10px}
+  .center{gap:8px;padding:16px 6px;--w:clamp(56px,15vw,74px)}
+  .center .deck,.center .revealed{gap:8px}
+  .center .deckText{gap:3px}
+  .center .deckText b{font-size:12.5px}
+  .center .deckText small{font-size:10px}
+  .deck .back .sound{padding:4px;transform:scale(.88)}
+  .divider{height:75px}
   #bar{flex-direction:column;align-items:stretch;gap:8px;padding:10px 12px}
   .msg{gap:7px}.msg b{font-size:14px}.msg p{font-size:11.5px;margin:0}
   .msg i{width:6px;height:6px;margin-left:3px}
@@ -196,27 +203,28 @@ dialog .reward{font-size:25px;color:var(--gold);font-weight:800}
       <div id="bar"></div>
     </div>
     <aside>
-      <section class="stand"><h2>总分榜<small id="played"></small></h2><div id="totals"></div></section>
+      <section class="stand"><h2>总分榜<small id="played"></small></h2><div id="totals"></div><button id="peak" title="查看本局逐轮得分" data-action="ledger"></button></section>
       <section class="journal"><h2>对局记录<small>最新在上</small></h2><div id="log" tabindex="0" aria-label="对局记录"></div></section>
       <section class="tip"><h2>恩人相遇</h2><p>戴佳伟 <b>13</b> 遇到神棍老师 <b>10</b>、狗贼 <b>7</b> 或王师傅 <b>2</b> 就会爆炸。戴佳伟同名不爆。</p></section>
     </aside>
   </main>
   <dialog id="modal" aria-labelledby="title"></dialog>
-  <script>const BOOK="\u003c!doctype html>\n\u003chtml lang=\"zh-CN\">\n\u003chead>\n\u003cmeta charset=\"utf-8\">\n\u003cmeta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n\u003ctitle>恩人来了！ · 炉石主播局新手规则书 v0.3\u003c/title>\n\u003cstyle>\n@page { size: A4; margin: 0 }\n* { box-sizing: border-box }\n:root {\n  --ink: #132f32;\n  --green: #00665f;\n  --sea: #e6f3ee;\n  --red: #bc3828;\n  --rose: #fff0e9;\n  --gold: #ffcf65;\n  --rule: #bdcdc9;\n  --muted: #45605e;\n  --paper: #fffefa;\n  --sans: \"Source Han Sans CN\",\"Noto Sans SC\",\"Microsoft YaHei\",\"PingFang SC\",sans-serif;\n  --number: \"Arial\",\"Source Han Sans CN\",\"Microsoft YaHei\",sans-serif;\n}\nhtml,body,h1,h2,h3,p,figure,ol { margin: 0; padding: 0 }\nbody { background: #dae4e2; color: var(--ink); font: 11.3pt/1.62 var(--sans);\n       -webkit-print-color-adjust: exact; print-color-adjust: exact; line-break: strict }\n.sheet { width: 210mm; height: 296.8mm; padding: 11mm 14mm 9mm; margin: 8mm auto;\n         background: var(--paper); display: flex; flex-direction: column; break-after: page;\n         box-shadow: 0 3px 20px #132f321a }\n.sheet:last-child { break-after: auto }\nheader,footer,.spread { display: flex; align-items: center; justify-content: space-between }\nheader,footer { font-size: 9pt; font-weight: 600; color: var(--muted) }\nheader { border-bottom: 1.5pt solid var(--ink); padding-bottom: 2.3mm }\n.brand { display: flex; align-items: center; gap: 2.5mm; font-weight: 900; font-size: 11pt;\n         letter-spacing: .08em; color: var(--ink) }\n.signal { display: inline-flex; gap: 1mm; align-items: center; height: 5mm }\n.signal i { height: 2.1mm; width: 1.1mm; border-radius: 2mm; background: var(--red) }\n.signal i:nth-child(even) { height: 3.9mm }\n.signal i:nth-child(3) { height: 5.8mm }\nfooter { padding-top: 2.4mm; border-top: .8pt solid var(--rule) }\n.folio { font: 900 10pt var(--number); letter-spacing: .08em; color: var(--green) }\nmain { flex: 1; display: flex; flex-direction: column; justify-content: space-evenly; gap: 3.4mm; padding: 2mm 0 }\nh1,h2,h3 { font-weight: 900; line-height: 1.28 }\nh1 { font-size: 39pt; letter-spacing: -.045em }\nh2 { font-size: 16.3pt; display: flex; align-items: center; gap: 2.2mm; margin-bottom: 2mm }\nh2 small { font: 900 11pt var(--number); color: var(--green); border-bottom: 2.5pt solid var(--gold); padding: 0 0 .5mm }\nb,strong { font-weight: 800 }\nem { font-style: normal; color: var(--red); font-weight: 900 }\n.hero { display: grid; grid-template-columns: minmax(0,1fr) 67mm; gap: 3mm; align-items: center }\n.hero p { font-size: 11.6pt; margin-top: 2mm; font-weight: 500 }\n.facts { font-size: 10.4pt; color: var(--green); font-weight: 800; margin: 2.8mm 0 0 }\n.pair { height: 37mm; display: flex; align-items: center; justify-content: center; gap: 4.2mm;\n        position: relative; padding-bottom: 2mm }\n.card { border: 1.55pt solid currentColor; border-radius: 2.4mm; text-align: center; color: var(--red);\n        width: 22mm; height: 30mm; background: white; display:flex; flex-direction:column; justify-content:center;\n        transform: rotate(9deg); box-shadow: 1mm 1mm 0 var(--rose); font-size: 10.6pt; font-weight: 800; line-height: 1.2 }\n.card:first-child { transform: rotate(-9deg); color: var(--red); box-shadow: -1mm 1mm 0 var(--rose) }\n.card b { font: 900 31pt/1.1 var(--number) }\n.pair span { font: 900 19pt var(--number); color: var(--ink) }\n.pair strong { background: var(--gold); transform: rotate(-4deg); padding: .7mm 3.4mm;\n               position: absolute; bottom: -.6mm; font-size: 10pt }\n.callout { padding: 3.6mm 5mm; background: var(--rose); border-left: 1.3mm solid var(--red) }\n.callout h2 { color: var(--red); font-size: 14pt; margin-bottom: 1.4mm }\n.callout p + p { margin-top: 1mm }\na { color: var(--green); text-underline-offset: .2em }\n.seven { color: var(--green); font-weight: 800 }\n.notes { background:var(--sea); padding: 3.6mm 5mm; border-left:1.3mm solid var(--green) }\n.notes h2 { font-size: 14pt; color: var(--green) }\n.flow { display: grid; grid-template-columns: 24mm auto; column-gap: 3mm; row-gap: 1.7mm }\n.flow b { color: var(--green) }\n.flow div { min-width: 0 }\n.flow strong { color: var(--red) }\n.example { display:grid; grid-template-columns:1fr 1fr; border-block:.7pt solid var(--rule); margin: 2.8mm 0 2mm; padding: 2.8mm 0; gap: 4.4mm }\n.example div+div { padding-left: 4.4mm; border-left:.7pt solid var(--rule) }\n.example p { font-size:10.8pt; line-height:1.58 }\n.example h3 { font-size: 12.4pt; color: var(--green); margin-bottom:1.6mm }\n.example p+p { margin-top:1mm }\n.example b { font-weight: 800 }\n.back h1 { font-size: 26pt }\n.legend { font-size: 10.5pt; color:var(--muted); font-weight: 600 }\ntable { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 11.1pt; text-align: left }\nth { font-size: 10.1pt; height: 8.8mm; background: var(--ink); color: white; font-weight: 700 }\ntd,th { padding: 0 3mm; border-bottom: .6pt solid var(--rule) }\ntd { height: 8.3mm }\ntd:nth-child(1),td:nth-child(3) { font: bold 12pt var(--number) }\ntd:nth-child(2) { font-weight: 700 }\ntd:last-child { font-size: 10.5pt; color:var(--muted) }\ntr.special td { background: var(--sea); color: #00554f; font-weight: bold }\ntr.patron td { background: var(--rose); color: #a42d20; font-weight: bold }\n.chain { display:flex; align-items: center; gap:1.6mm; flex-wrap: wrap; margin:3mm 0 3.2mm }\n.chain b { display:grid; place-items:center; background:var(--paper); border: .9pt solid var(--rule); border-radius:1.3mm;\n           font: 900 16pt var(--number); width:10.5mm; height:14mm }\n.chain .highlight { background:var(--sea); color:var(--green); border-color: var(--green) }\n.chain strong { flex:1; text-align:center; font-size:12.4pt; color:var(--green); padding-left:2mm }\n.back .flow { grid-template-columns:25mm 1fr }\n.total { display:flex; align-items:center; justify-content:space-between; margin: 2.8mm 0 0; background:var(--ink);\n         color:white; padding: 2.8mm 4mm; font-size:10.6pt; gap:3mm }\n.total b { color:var(--gold); font-size: 12.3pt }\n.acts td { padding:2mm 2.5mm; font: 10.6pt/1.45 var(--sans); color:var(--ink) }\n.acts td:first-child,.acts td:nth-child(2) {font-weight:800;color:var(--green)}\nsection>p+p {margin-top:1.5mm}\nsmall {font-weight:600}\n.calc {font-weight:800;color:var(--green)}\n@media print { body { background:white } .sheet { margin:0; box-shadow:none } }\n@media screen and (max-width: 800px) {\n  .sheet { width:100%; height:auto; padding:5vw; margin:0 auto 4vw; gap:5mm }\n  main { gap:6mm }\n  .hero, .example { grid-template-columns:1fr }\n  .example div+div { padding: 3mm 0 0; border-left:0; border-top:.7pt solid var(--rule) }\n  h1 { font-size:32pt }\n  h2 { font-size:15pt }\n  .hero br { display:none }\n  .spread,.total { flex-wrap:wrap }\n  .chain strong { flex-basis:100%; margin-top:2mm }\n  .chain b { width: 10.4vw; height: 14vw }\n  .chain { justify-content:space-between; gap:1vw }\n  header,footer { gap: 3mm }\n  header > span:last-child,footer { font-size: 8pt }\n  th,td { padding:1.1mm 1.2mm }\n  td:last-child { font-size:9.6pt }\n  th,td:nth-child(2) { font-size:10pt }\n  .folio, .brand { flex-shrink:0 }\n  .flow,.back .flow { grid-template-columns:21mm 1fr; column-gap:2mm }\n}\n@media screen and (max-width:800px){.acts td {padding:1.8mm 1mm;font-size:10pt} .flow>div{overflow-wrap:anywhere} .chain b{width:10vw} .acts th{font-size:9pt}}\n.scorepad td {border:1px solid var(--rule);height:9mm}\n.scorepad th:first-child {width:21%}\n.scorepad th:last-child {width:15%}\n.scorepad td:last-child {background:var(--sea)}\n\u003c/style>\n\u003c/head>\n\u003cbody>\n\u003carticle class=\"sheet\">\n  \u003cheader>\n    \u003cspan class=\"brand\">\u003cspan class=\"signal\">\u003ci>\u003c/i>\u003ci>\u003c/i>\u003ci>\u003c/i>\u003ci>\u003c/i>\u003ci>\u003c/i>\u003c/span>炉石主播局\u003c/span>\n    \u003cspan>三人试玩规则　 /　 v0.3\u003c/span>\n  \u003c/header>\n  \u003cmain>\n    \u003csection class=\"hero\">\n      \u003cdiv>\n        \u003ch1>恩人来了！\u003c/h1>\n        \u003cdiv class=\"facts\">3 人同桌　 /　 6 轮比总分　 /　 117 张牌\u003c/div>\n        \u003cp>你有两张戴佳伟，已经值 26 分。\u003cbr>现在停牌，还是拿张翻倍牌，再冒两次险？\u003c/p>\n      \u003c/div>\n      \u003cfigure class=\"pair\">\n        \u003cdiv class=\"card\">\u003cb>13\u003c/b>戴佳伟\u003c/div>\u003cspan>+\u003c/span>\u003cdiv class=\"card\">\u003cb>13\u003c/b>戴佳伟\u003c/div>\n        \u003cstrong>26 分，算 1 位\u003c/strong>\n      \u003c/figure>\n    \u003c/section>\n    \u003csection>\n      \u003ch2>第一次玩？先记住翻牌和收手\u003c/h2>\n      \u003cp>《翻转 7》基础版里，大家轮流要牌或停牌。数字越大，牌堆里同点的牌越多。再翻到已有的数字通常会爆炸，本轮得零分。停牌能保住分数。凑齐七个不同数字会让全桌结束本轮，并给凑齐的人加 15 分。轮末有人达到 200 分时，总分最高者赢。\u003c/p>\n      \u003cp>这桌用主播代替数字。\u003cb>辅助牌另摆，凑七只结束自己的本轮，打满六轮比总分。\u003c/b>下面是这桌的完整玩法。\u003c/p>\n    \u003c/section>\n    \u003csection>\n      \u003ch2>\u003csmall>01\u003c/small> 摆好两叠牌\u003c/h2>\n      \u003cp>把 85 张主播牌和 32 张辅助牌分开洗匀，背面朝上。每人发 1 张主播牌，正面朝上放在自己面前。桌中央翻开 2 张辅助牌供大家挑选。所有人面前的牌都公开。\u003c/p>\n      \u003cp>第一轮任选一人先手，网页由你先手。向左依次行动，跳过已离场的人。轮到你时，三选一。\u003c/p>\n    \u003c/section>\n    \u003csection class=\"notes\">\n      \u003ch2>\u003csmall>02\u003c/small> 这次想怎么翻？\u003c/h2>\n      \u003cdiv class=\"flow\">\n        \u003cb>单翻\u003c/b>\u003cdiv>从主播堆翻 1 张，加入自己面前的牌列。\u003c/div>\n        \u003cb>加播\u003c/b>\u003cdiv>选 1 张公开辅助牌，先用它，再连续翻 2 张主播。每张都要判定，中间不能主动停。用过的辅助牌空位补上一张。\u003c/div>\n        \u003cb>停牌\u003c/b>\u003cdiv>锁定当前得分，退出本轮。别人不能再动你的牌。\u003c/div>\n      \u003c/div>\n    \u003c/section>\n    \u003csection>\n      \u003ch2>\u003csmall>03\u003c/small> 每来一位主播，先看会不会爆\u003c/h2>\n      \u003cp>\u003cb>同名通常会爆。\u003c/b>戴佳伟是例外，重复也能得分。但他碰到神棍老师、狗贼或王师傅就会爆。有「第二次机会」可救，具体看第 2 页。\u003c/p>\n      \u003cp>没爆就把牌留下。安全凑齐 \u003cb>7 位不同主播\u003c/b>，额外加 15 分并自动停牌。停牌、凑七或爆炸出局都叫离场，立刻停止后续翻牌，剩下的人继续玩。\u003c/p>\n      \u003cp>全员离场后记分，下一轮先手向左换一位。收齐两堆牌分别重洗。六轮总分最高者胜，同分并列。\u003c/p>\n    \u003c/section>\n  \u003c/main>\n  \u003cfooter>\u003cspan>基础玩法参考 \u003ca target=\"_blank\" rel=\"noopener\" href=\"https://cdn.svc.asmodee.net/production-asmodeeca/uploads/2025/12/FLIP_7-RULES.pdf\">《Flip 7》规则书\u003c/a>　 ·　 主播表在第 2 页，辅助牌在第 3 页，实例在第 4 页\u003c/span>\u003cspan class=\"folio\">01 / 04\u003c/span>\u003c/footer>\n\u003c/article>\n\u003carticle class=\"sheet back\">\n  \u003cheader>\n    \u003cspan class=\"brand\">\u003cspan class=\"signal\">\u003ci>\u003c/i>\u003ci>\u003c/i>\u003ci>\u003c/i>\u003ci>\u003c/i>\u003ci>\u003c/i>\u003c/span>炉石主播局\u003c/span>\n    \u003cspan>主播牌与爆炸判定　 /　 v0.3\u003c/span>\n  \u003c/header>\n  \u003cmain>\n    \u003csection>\n      \u003cdiv class=\"spread\" style=\"margin-bottom:3.2mm\">\u003ch1>主播牌表\u003c/h1>\u003cspan class=\"legend\">14 位主播，共 85 张　 /　 其中恩人牌 19 张\u003c/span>\u003c/div>\n      \u003ctable class=\"ranks\" aria-label=\"主播牌表\">\n        \u003ccolgroup>\u003ccol style=\"width:15%\">\u003ccol style=\"width:26%\">\u003ccol style=\"width:15%\">\u003ccol>\u003c/colgroup>\n        \u003cthead>\u003ctr>\u003cth>点数\u003c/th>\u003cth>主播\u003c/th>\u003cth>张数\u003c/th>\u003cth>牌面提示\u003c/th>\u003c/tr>\u003c/thead>\n        \u003ctbody>\n          \u003ctr class=\"special\">\u003ctd>13\u003c/td>\u003ctd>戴佳伟\u003c/td>\u003ctd>6\u003c/td>\u003ctd>同名不爆，每张计 13 分\u003c/td>\u003c/tr>\n          \u003ctr>\u003ctd>12\u003c/td>\u003ctd>衣锦夜行\u003c/td>\u003ctd>12\u003c/td>\u003ctd>同名触发爆炸\u003c/td>\u003c/tr>\n          \u003ctr>\u003ctd>11\u003c/td>\u003ctd>驴哥\u003c/td>\u003ctd>11\u003c/td>\u003ctd>同名触发爆炸\u003c/td>\u003c/tr>\n          \u003ctr class=\"patron\">\u003ctd>10\u003c/td>\u003ctd>神棍老师\u003c/td>\u003ctd>10\u003c/td>\u003ctd>恩人，遇戴佳伟触发爆炸\u003c/td>\u003c/tr>\n          \u003ctr>\u003ctd>9\u003c/td>\u003ctd>安德罗妮\u003c/td>\u003ctd>9\u003c/td>\u003ctd>同名触发爆炸\u003c/td>\u003c/tr>\n          \u003ctr>\u003ctd>8\u003c/td>\u003ctd>啦啦啦\u003c/td>\u003ctd>8\u003c/td>\u003ctd>同名触发爆炸\u003c/td>\u003c/tr>\n          \u003ctr class=\"patron\">\u003ctd>7\u003c/td>\u003ctd>狗贼\u003c/td>\u003ctd>7\u003c/td>\u003ctd>恩人，遇戴佳伟触发爆炸\u003c/td>\u003c/tr>\n          \u003ctr>\u003ctd>6\u003c/td>\u003ctd>墨衣\u003c/td>\u003ctd>6\u003c/td>\u003ctd>同名触发爆炸\u003c/td>\u003c/tr>\n          \u003ctr>\u003ctd>5\u003c/td>\u003ctd>方丈\u003c/td>\u003ctd>5\u003c/td>\u003ctd>同名触发爆炸\u003c/td>\u003c/tr>\n          \u003ctr>\u003ctd>4\u003c/td>\u003ctd>春哥\u003c/td>\u003ctd>4\u003c/td>\u003ctd>同名触发爆炸\u003c/td>\u003c/tr>\n          \u003ctr>\u003ctd>3\u003c/td>\u003ctd>瓦莉拉\u003c/td>\u003ctd>3\u003c/td>\u003ctd>同名触发爆炸\u003c/td>\u003c/tr>\n          \u003ctr class=\"patron\">\u003ctd>2\u003c/td>\u003ctd>王师傅\u003c/td>\u003ctd>2\u003c/td>\u003ctd>恩人，遇戴佳伟触发爆炸\u003c/td>\u003c/tr>\n          \u003ctr>\u003ctd>1\u003c/td>\u003ctd>赤小兔\u003c/td>\u003ctd>1\u003c/td>\u003ctd>只有 1 张\u003c/td>\u003c/tr>\n          \u003ctr>\u003ctd>0\u003c/td>\u003ctd>谭涛\u003c/td>\u003ctd>1\u003c/td>\u003ctd>0 分，凑七算 1 位\u003c/td>\u003c/tr>\n        \u003c/tbody>\n      \u003c/table>\n    \u003c/section>\n    \u003csection class=\"callout\">\n      \u003ch2>只检查收牌的人，先后顺序无关\u003c/h2>\n      \u003cp>\u003cb>同名爆炸\u003c/b>　同一玩家面前出现两个相同名字就爆，只有戴佳伟不受这条限制。每张戴佳伟都得 13 分，凑七时合起来只算 1 位。谭涛是 0 分，也能帮你凑七。\u003c/p>\n      \u003cp>\u003cb>恩人爆炸\u003c/b>　戴佳伟与神棍老师、狗贼、王师傅中的任意一位同场就爆。三位恩人彼此可以共存。驴哥和春哥都能与戴佳伟同场。\u003c/p>\n    \u003c/section>\n    \u003csection>\n      \u003ch2>如何用「第二次机会」救场？\u003c/h2>\n      \u003cp>没有机会牌就当场出局，本轮 0 分，之前各轮得分保留。有机会牌时，自动消耗 1 张并弃掉刚收到的主播。旧牌全部保留，若还有未翻的牌就接着翻。\u003c/p>\n      \u003cdiv class=\"example\">\n        \u003cdiv>\u003ch3>两张戴佳伟，再来狗贼\u003c/h3>\u003cp>重复的戴佳伟不消耗机会。狗贼来了才消耗，弃掉狗贼，留下 \u003cb>26 分、1 位主播\u003c/b>。\u003c/p>\u003c/div>\n        \u003cdiv>\u003ch3>神棍老师和王师傅，再来戴佳伟\u003c/h3>\u003cp>虽然同时碰到两位恩人，也只消耗一次机会。弃掉戴佳伟，留下 \u003cb>12 分、2 位主播\u003c/b>。\u003c/p>\u003c/div>\n      \u003c/div>\n    \u003c/section>\n  \u003c/main>\n  \u003cfooter>\u003cspan>恩人牌合计 19 张，已计入 85 张主播牌。拿到别人场上的主播也要判爆。\u003c/span>\u003cspan class=\"folio\">02 / 04\u003c/span>\u003c/footer>\n\u003c/article>\n\u003carticle class=\"sheet back\">\n  \u003cheader>\n    \u003cspan class=\"brand\">\u003cspan class=\"signal\">\u003ci>\u003c/i>\u003ci>\u003c/i>\u003ci>\u003c/i>\u003ci>\u003c/i>\u003ci>\u003c/i>\u003c/span>炉石主播局\u003c/span>\n    \u003cspan>辅助牌速查　 /　 v0.3\u003c/span>\n  \u003c/header>\n  \u003cmain>\n    \u003csection>\n      \u003cdiv class=\"spread\">\u003ch1>辅助牌怎么用？\u003c/h1>\u003cspan class=\"legend\">20 张功能牌　 /　 12 张算术牌\u003c/span>\u003c/div>\n      \u003cp style=\"margin-top:3mm\">加播时挑一张有合法目标的明牌。只能选仍在场的玩家。先把效果处理完，\u003cb>你若仍在场，就要翻两张主播\u003c/b>。只有「发现」改变第一张的翻法。没有可用的辅助牌时仍能单翻或停牌。\u003c/p>\n    \u003c/section>\n    \u003csection>\n      \u003ch2>功能牌\u003c/h2>\n      \u003ctable class=\"acts\">\n        \u003ccolgroup>\u003ccol style=\"width:24%\">\u003ccol style=\"width:13%\">\u003ccol>\u003c/colgroup>\n        \u003cthead>\u003ctr>\u003cth>牌名\u003c/th>\u003cth>张数\u003c/th>\u003cth>立即执行的效果\u003c/th>\u003c/tr>\u003c/thead>\n        \u003ctbody>\n          \u003ctr>\u003ctd>第二次机会\u003c/td>\u003ctd>3\u003c/td>\u003ctd>留在自己面前。自动挡一次爆炸，弃掉它和引爆的那张新牌。\u003c/td>\u003c/tr>\n          \u003ctr>\u003ctd>冻结\u003c/td>\u003ctd>2\u003c/td>\u003ctd>指定一名对手立即停牌，锁定其当前得分。\u003c/td>\u003c/tr>\n          \u003ctr>\u003ctd>连翻三张\u003c/td>\u003ctd>2\u003c/td>\u003ctd>指定一名对手连续翻 3 张主播，逐张判定，离场即停。\u003c/td>\u003c/tr>\n          \u003ctr>\u003ctd>窃取\u003c/td>\u003ctd>3\u003c/td>\u003ctd>从一名对手面前拿走 1 张牌，放入自己面前。\u003c/td>\u003c/tr>\n          \u003ctr>\u003ctd>交换\u003c/td>\u003ctd>3\u003c/td>\u003ctd>选两名不同玩家，各拿 1 张牌互换。可以交换两名对手的牌。\u003c/td>\u003c/tr>\n          \u003ctr>\u003ctd>弃牌\u003c/td>\u003ctd>3\u003c/td>\u003ctd>弃掉任意玩家面前的 1 张牌，也可以去掉自己的减分牌。\u003c/td>\u003c/tr>\n          \u003ctr>\u003ctd>转赠\u003c/td>\u003ctd>2\u003c/td>\u003ctd>把自己面前的 1 张牌交给一名对手。\u003c/td>\u003c/tr>\n          \u003ctr>\u003ctd>发现\u003c/td>\u003ctd>2\u003c/td>\u003ctd>翻开 2 张主播，选 1 张收下，另一张弃掉。这算加播的第一张，仍在场就再翻 1 张。\u003c/td>\u003c/tr>\n        \u003c/tbody>\n      \u003c/table>\n      \u003cp style=\"margin-top:2mm\">「第二次机会」可以积累。其他功能牌用完即弃。窃取、交换、弃牌和转赠可以指定玩家面前的主播、算术牌或机会牌，不能动公共区的牌。\u003c/p>\n    \u003c/section>\n    \u003csection class=\"notes\">\n      \u003ch2>算术牌 · 每种只有 1 张\u003c/h2>\n      \u003cdiv class=\"flow\">\n        \u003cb>给自己\u003c/b>\u003cdiv>+2、+4、+6、+8、+10、×2\u003c/div>\n        \u003cb>给对手\u003c/b>\u003cdiv>−2、−4、−6、−8、−10、÷2，选一名在场对手收下。\u003c/div>\n      \u003c/div>\n      \u003cp style=\"margin-top:1.6mm\">算术牌留在面前，谁持有就影响谁，被移走后重新算分。所有辅助牌都不占凑七名额。\u003c/p>\n    \u003c/section>\n    \u003csection>\n      \u003ch2>先算主播分，再加奖励\u003c/h2>\n      \u003cp>把主播点数相加，先乘除，再加减。×2 和 ÷2 同时在场时互相抵消。单独除不尽就向下取整。算完最低为 0 分，最后再加凑七的 15 分。爆炸离场一律 0 分。\u003c/p>\n      \u003cdiv class=\"total\">\u003cspan>例　主播合计 25 分，持有 ÷2、+6 和 −4\u003c/span>\u003cb>12 + 6 − 4 = 14 分\u003c/b>\u003c/div>\n    \u003c/section>\n  \u003c/main>\n  \u003cfooter>\u003cspan>互动效果参考 \u003ca target=\"_blank\" rel=\"noopener\" href=\"https://cdn.shopify.com/s/files/1/0611/3958/3198/files/26_FLIP_7_VENGEANCE_RULES_C.pdf?v=1770853610\">《Flip 7: With a Vengeance》规则书\u003c/a>　 ·　 本桌按上表执行\u003c/span>\u003cspan class=\"folio\">03 / 04\u003c/span>\u003c/footer>\n\u003c/article>\n\u003carticle class=\"sheet back\">\n  \u003cheader>\n    \u003cspan class=\"brand\">\u003cspan class=\"signal\">\u003ci>\u003c/i>\u003ci>\u003c/i>\u003ci>\u003c/i>\u003ci>\u003c/i>\u003ci>\u003c/i>\u003c/span>炉石主播局\u003c/span>\n    \u003cspan>实战与记分　 /　 v0.3\u003c/span>\n  \u003c/header>\n  \u003cmain>\n    \u003csection>\n      \u003ch1>跟着走一轮\u003c/h1>\n      \u003cp style=\"margin-top:3mm\">你和小麦、阿焰同桌。你的起手牌是衣锦夜行（12），桌上有「第二次机会」和「×2」。\u003c/p>\n    \u003c/section>\n    \u003csection>\n      \u003ch2>\u003csmall>01\u003c/small> 先拿机会，还是直接翻倍？\u003c/h2>\n      \u003cp>你选加播，拿「第二次机会」。先翻到春哥（4），再翻到衣锦夜行（12）。同名触发爆炸，机会牌自动挡下，弃掉新来的 12。你还剩 12 和 4，共 16 分。\u003c/p>\n      \u003cp>假如你选了「×2」，同样的牌序就会让你爆炸，本轮得 0 分。翻倍牌救不了你。\u003c/p>\n    \u003c/section>\n    \u003csection>\n      \u003ch2>\u003csmall>02\u003c/small> 对手动了你的牌\u003c/h2>\n      \u003cp>小麦选「窃取」拿走你的 12。她原有 9，现在是 21 分。小麦还要翻两张，翻到 6 和 1 后共 28 分。阿焰选「冻结」让小麦锁定 28 分，随后自己连翻两张。\u003c/p>\n      \u003cp>轮到你时只剩春哥。你可以停牌保住 4 分，也可以单翻或加播。小麦已离场，你不能再把 12 偷回来。\u003c/p>\n    \u003c/section>\n    \u003csection class=\"notes\">\n      \u003ch2>交换时，先把两张牌都拿出来\u003c/h2>\n      \u003cp>你有 13 和 5，对手有 7 和 8。若交换 5 和 8，两家都安全。若交换 5 和 7，你新拿到的狗贼会碰上戴佳伟。双方按各自换入后的牌判定，救场只弃新牌，不撤销交换。\u003c/p>\n    \u003c/section>\n    \u003csection>\n      \u003ch2>七张牌不一定是七个人\u003c/h2>\n      \u003cdiv class=\"chain\">\u003cb class=\"highlight\">13\u003c/b>\u003cb class=\"highlight\">13\u003c/b>\u003cb>12\u003c/b>\u003cb>11\u003c/b>\u003cb>9\u003c/b>\u003cb>8\u003c/b>\u003cb>4\u003c/b>\u003cstrong>7 张牌　 /　 6 位主播　 /　 70 分\u003c/strong>\u003c/div>\n      \u003cp>此时再翻到谭涛（0），刚好凑齐七位。没有算术牌时，你锁定 \u003cb>70 + 15 = 85 分\u003c/b>。就算正在连翻，也不必再拿剩下的牌。对手继续玩到各自离场。\u003c/p>\n    \u003c/section>\n    \u003csection>\n      \u003ch2>六轮记分表\u003c/h2>\n      \u003ctable class=\"scorepad\">\u003cthead>\u003ctr>\u003cth>玩家\u003c/th>\u003cth>一\u003c/th>\u003cth>二\u003c/th>\u003cth>三\u003c/th>\u003cth>四\u003c/th>\u003cth>五\u003c/th>\u003cth>六\u003c/th>\u003cth>总分\u003c/th>\u003c/tr>\u003c/thead>\n        \u003ctbody>\u003ctr>\u003ctd>\u003c/td>\u003ctd>\u003c/td>\u003ctd>\u003c/td>\u003ctd>\u003c/td>\u003ctd>\u003c/td>\u003ctd>\u003c/td>\u003ctd>\u003c/td>\u003ctd>\u003c/td>\u003c/tr>\u003ctr>\u003ctd>\u003c/td>\u003ctd>\u003c/td>\u003ctd>\u003c/td>\u003ctd>\u003c/td>\u003ctd>\u003c/td>\u003ctd>\u003c/td>\u003ctd>\u003c/td>\u003ctd>\u003c/td>\u003c/tr>\u003ctr>\u003ctd>\u003c/td>\u003ctd>\u003c/td>\u003ctd>\u003c/td>\u003ctd>\u003c/td>\u003ctd>\u003c/td>\u003ctd>\u003c/td>\u003ctd>\u003c/td>\u003ctd>\u003c/td>\u003c/tr>\u003c/tbody>\n      \u003c/table>\n    \u003c/section>\n  \u003c/main>\n  \u003cfooter>\u003cspan>每轮只记离场时的得分。六轮后总分最高者胜，最高分相同则并列。\u003c/span>\u003cspan class=\"folio\">04 / 04\u003c/span>\u003c/footer>\n\u003c/article>\n\u003c/body>\n\u003c/html>";</script>
+  <script>const BOOK="\u003c!doctype html>\n\u003chtml lang=\"zh-CN\">\n\u003chead>\n\u003cmeta charset=\"utf-8\">\n\u003cmeta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n\u003ctitle>恩人来了！ · 炉石主播局新手规则书 v0.4\u003c/title>\n\u003cstyle>\n@page { size: A4; margin: 0 }\n* { box-sizing: border-box }\n:root {\n  --ink: #132f32;\n  --green: #00665f;\n  --sea: #e6f3ee;\n  --red: #bc3828;\n  --rose: #fff0e9;\n  --gold: #ffcf65;\n  --rule: #bdcdc9;\n  --muted: #45605e;\n  --paper: #fffefa;\n  --sans: \"Source Han Sans CN\",\"Noto Sans SC\",\"Microsoft YaHei\",\"PingFang SC\",sans-serif;\n  --number: \"Arial\",\"Source Han Sans CN\",\"Microsoft YaHei\",sans-serif;\n}\nhtml,body,h1,h2,h3,p,figure,ol { margin: 0; padding: 0 }\nbody { background: #dae4e2; color: var(--ink); font: 11.3pt/1.62 var(--sans);\n       -webkit-print-color-adjust: exact; print-color-adjust: exact; line-break: strict }\n.sheet { width: 210mm; height: 296.8mm; padding: 11mm 14mm 9mm; margin: 8mm auto;\n         background: var(--paper); display: flex; flex-direction: column; break-after: page;\n         box-shadow: 0 3px 20px #132f321a }\n.sheet:last-child { break-after: auto }\nheader,footer,.spread { display: flex; align-items: center; justify-content: space-between }\nheader,footer { font-size: 9pt; font-weight: 600; color: var(--muted) }\nheader { border-bottom: 1.5pt solid var(--ink); padding-bottom: 2.3mm }\n.brand { display: flex; align-items: center; gap: 2.5mm; font-weight: 900; font-size: 11pt;\n         letter-spacing: .08em; color: var(--ink) }\n.signal { display: inline-flex; gap: 1mm; align-items: center; height: 5mm }\n.signal i { height: 2.1mm; width: 1.1mm; border-radius: 2mm; background: var(--red) }\n.signal i:nth-child(even) { height: 3.9mm }\n.signal i:nth-child(3) { height: 5.8mm }\nfooter { padding-top: 2.4mm; border-top: .8pt solid var(--rule) }\n.folio { font: 900 10pt var(--number); letter-spacing: .08em; color: var(--green) }\nmain { flex: 1; display: flex; flex-direction: column; justify-content: space-evenly; gap: 3.4mm; padding: 2mm 0 }\nh1,h2,h3 { font-weight: 900; line-height: 1.28 }\nh1 { font-size: 39pt; letter-spacing: -.045em }\nh2 { font-size: 16.3pt; display: flex; align-items: center; gap: 2.2mm; margin-bottom: 2mm }\nh2 small { font: 900 11pt var(--number); color: var(--green); border-bottom: 2.5pt solid var(--gold); padding: 0 0 .5mm }\nb,strong { font-weight: 800 }\nem { font-style: normal; color: var(--red); font-weight: 900 }\n.hero { display: grid; grid-template-columns: minmax(0,1fr) 67mm; gap: 3mm; align-items: center }\n.hero p { font-size: 11.6pt; margin-top: 2mm; font-weight: 500 }\n.facts { font-size: 10.4pt; color: var(--green); font-weight: 800; margin: 2.8mm 0 0 }\n.pair { height: 37mm; display: flex; align-items: center; justify-content: center; gap: 4.2mm;\n        position: relative; padding-bottom: 2mm }\n.card { border: 1.55pt solid currentColor; border-radius: 2.4mm; text-align: center; color: var(--red);\n        width: 22mm; height: 30mm; background: white; display:flex; flex-direction:column; justify-content:center;\n        transform: rotate(9deg); box-shadow: 1mm 1mm 0 var(--rose); font-size: 10.6pt; font-weight: 800; line-height: 1.2 }\n.card:first-child { transform: rotate(-9deg); color: var(--red); box-shadow: -1mm 1mm 0 var(--rose) }\n.card b { font: 900 31pt/1.1 var(--number) }\n.pair span { font: 900 19pt var(--number); color: var(--ink) }\n.pair strong { background: var(--gold); transform: rotate(-4deg); padding: .7mm 3.4mm;\n               position: absolute; bottom: -.6mm; font-size: 10pt }\n.callout { padding: 3.6mm 5mm; background: var(--rose); border-left: 1.3mm solid var(--red) }\n.callout h2 { color: var(--red); font-size: 14pt; margin-bottom: 1.4mm }\n.callout p + p { margin-top: 1mm }\na { color: var(--green); text-underline-offset: .2em }\n.seven { color: var(--green); font-weight: 800 }\n.notes { background:var(--sea); padding: 3.6mm 5mm; border-left:1.3mm solid var(--green) }\n.notes h2 { font-size: 14pt; color: var(--green) }\n.flow { display: grid; grid-template-columns: 24mm auto; column-gap: 3mm; row-gap: 1.7mm }\n.flow b { color: var(--green) }\n.flow div { min-width: 0 }\n.flow strong { color: var(--red) }\n.example { display:grid; grid-template-columns:1fr 1fr; border-block:.7pt solid var(--rule); margin: 2.8mm 0 2mm; padding: 2.8mm 0; gap: 4.4mm }\n.example div+div { padding-left: 4.4mm; border-left:.7pt solid var(--rule) }\n.example p { font-size:10.8pt; line-height:1.58 }\n.example h3 { font-size: 12.4pt; color: var(--green); margin-bottom:1.6mm }\n.example p+p { margin-top:1mm }\n.example b { font-weight: 800 }\n.back h1 { font-size: 26pt }\n.legend { font-size: 10.5pt; color:var(--muted); font-weight: 600 }\ntable { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 11.1pt; text-align: left }\nth { font-size: 10.1pt; height: 8.8mm; background: var(--ink); color: white; font-weight: 700 }\ntd,th { padding: 0 3mm; border-bottom: .6pt solid var(--rule) }\ntd { height: 8.3mm }\ntd:nth-child(1),td:nth-child(3) { font: bold 12pt var(--number) }\ntd:nth-child(2) { font-weight: 700 }\ntd:last-child { font-size: 10.5pt; color:var(--muted) }\ntr.special td { background: var(--sea); color: #00554f; font-weight: bold }\ntr.patron td { background: var(--rose); color: #a42d20; font-weight: bold }\n.chain { display:flex; align-items: center; gap:1.6mm; flex-wrap: wrap; margin:3mm 0 3.2mm }\n.chain b { display:grid; place-items:center; background:var(--paper); border: .9pt solid var(--rule); border-radius:1.3mm;\n           font: 900 16pt var(--number); width:10.5mm; height:14mm }\n.chain .highlight { background:var(--sea); color:var(--green); border-color: var(--green) }\n.chain strong { flex:1; text-align:center; font-size:12.4pt; color:var(--green); padding-left:2mm }\n.back .flow { grid-template-columns:25mm 1fr }\n.total { display:flex; align-items:center; justify-content:space-between; margin: 2.8mm 0 0; background:var(--ink);\n         color:white; padding: 2.8mm 4mm; font-size:10.6pt; gap:3mm }\n.total b { color:var(--gold); font-size: 12.3pt }\n.acts td { padding:2mm 2.5mm; font: 10.6pt/1.45 var(--sans); color:var(--ink) }\n.acts td:first-child,.acts td:nth-child(2) {font-weight:800;color:var(--green)}\nsection>p+p {margin-top:1.5mm}\nsmall {font-weight:600}\n.calc {font-weight:800;color:var(--green)}\n@media print { body { background:white } .sheet { margin:0; box-shadow:none } }\n@media screen and (max-width: 800px) {\n  .sheet { width:100%; height:auto; padding:5vw; margin:0 auto 4vw; gap:5mm }\n  main { gap:6mm }\n  .hero, .example { grid-template-columns:1fr }\n  .example div+div { padding: 3mm 0 0; border-left:0; border-top:.7pt solid var(--rule) }\n  h1 { font-size:32pt }\n  h2 { font-size:15pt }\n  .hero br { display:none }\n  .spread,.total { flex-wrap:wrap }\n  .chain strong { flex-basis:100%; margin-top:2mm }\n  .chain b { width: 10.4vw; height: 14vw }\n  .chain { justify-content:space-between; gap:1vw }\n  header,footer { gap: 3mm }\n  header > span:last-child,footer { font-size: 8pt }\n  th,td { padding:1.1mm 1.2mm }\n  td:last-child { font-size:9.6pt }\n  th,td:nth-child(2) { font-size:10pt }\n  .folio, .brand { flex-shrink:0 }\n  .flow,.back .flow { grid-template-columns:21mm 1fr; column-gap:2mm }\n}\n@media screen and (max-width:800px){.acts td {padding:1.8mm 1mm;font-size:10pt} .flow>div{overflow-wrap:anywhere} .chain b{width:10vw} .acts th{font-size:9pt}}\n.scores4 td {font: 11pt var(--sans)}\n\u003c/style>\n\u003c/head>\n\u003cbody>\n\u003carticle class=\"sheet\">\n  \u003cheader>\n    \u003cspan class=\"brand\">\u003cspan class=\"signal\">\u003ci>\u003c/i>\u003ci>\u003c/i>\u003ci>\u003c/i>\u003ci>\u003c/i>\u003ci>\u003c/i>\u003c/span>炉石主播局\u003c/span>\n    \u003cspan>三人混合牌堆规则　 /　 v0.4\u003c/span>\n  \u003c/header>\n  \u003cmain>\n    \u003csection class=\"hero\">\n      \u003cdiv>\n        \u003ch1>恩人来了！\u003c/h1>\n        \u003cdiv class=\"facts\">3 人同桌　 /　 200 分决胜　 /　 117 张牌\u003c/div>\n        \u003cp>你有两张戴佳伟，已经值 26 分。\u003cbr>再翻一张，是翻倍，还是遇到恩人？\u003c/p>\n      \u003c/div>\n      \u003cfigure class=\"pair\">\n        \u003cdiv class=\"card\">\u003cb>13\u003c/b>戴佳伟\u003c/div>\u003cspan>+\u003c/span>\u003cdiv class=\"card\">\u003cb>13\u003c/b>戴佳伟\u003c/div>\n        \u003cstrong>26 分，算 1 位\u003c/strong>\n      \u003c/figure>\n    \u003c/section>\n    \u003csection>\n      \u003ch2>第一次玩，先记住这两件事\u003c/h2>\n      \u003cp>轮到你就选\u003cb>翻一张\u003c/b>或\u003cb>停牌\u003c/b>。主播牌上的数字就是分数。再翻能多拿分，也可能翻到已在自己面前的主播，触发爆炸。停牌就能把当前分数保住。\u003c/p>\n      \u003cp>这桌借鉴《翻转 7》的翻牌和收手机制。\u003cb>凑齐七位不同主播后，所有人仍能继续翻牌。\u003c/b>想冲单轮高分，就要决定什么时候收手。\u003c/p>\n    \u003c/section>\n    \u003csection>\n      \u003ch2>\u003csmall>01\u003c/small> 洗一副牌，轮流开局\u003c/h2>\n      \u003cp>把 \u003cb>85 张主播牌和 32 张辅助牌混洗\u003c/b>，背面朝上放在桌中央。第一轮任选一人先手，网页由你先手。每轮开始，从先手起向左给仍在场的每人翻 1 张。翻一张，处理完效果再发下一张。\u003c/p>\n      \u003cp>发完后，从先手起向左依次行动，跳过已离场的玩家。各自面前的牌全部公开。即使只剩你一人，你也可以一张接一张地翻。\u003c/p>\n    \u003c/section>\n    \u003csection class=\"notes\">\n      \u003ch2>\u003csmall>02\u003c/small> 每次轮到你，二选一\u003c/h2>\n      \u003cdiv class=\"flow\">\n        \u003cb>翻一张\u003c/b>\u003cdiv>从同一牌堆顶翻 1 张。主播放到自己面前，立刻检查同名和恩人冲突。辅助牌按牌面执行。处理完轮到下一人。\u003c/div>\n        \u003cb>停牌\u003c/b>\u003cdiv>锁定自己的本轮分数并离场，不能再翻牌，别人也不能再动你的牌。被冻结等同于立即停牌。\u003c/div>\n      \u003c/div>\n    \u003c/section>\n    \u003csection>\n      \u003ch2>\u003csmall>03\u003c/small> 七位起加 15 分，轮末比总分\u003c/h2>\n      \u003cp>锁分时有\u003cb>至少 7 位不同主播\u003c/b>，本轮额外加 15 分。无论有几位，都只奖励一次。没有翻牌张数上限。若爆炸且没有「第二次机会」，你立刻离场，本轮连同奖励归零。\u003c/p>\n      \u003cp>所有人离场后，才把本轮实得分加进总分。\u003cb>有人累计达到或超过 200 分\u003c/b>，整局结束，总分最高者胜，同分并列。否则先手向左换一位，收齐全部牌重新洗牌，继续下一轮。\u003c/p>\n    \u003c/section>\n  \u003c/main>\n  \u003cfooter>\u003cspan>玩法参考 \u003ca target=\"_blank\" rel=\"noopener\" href=\"https://cdn.svc.asmodee.net/production-asmodeeca/uploads/2025/12/FLIP_7-RULES.pdf\">《Flip 7》基础规则\u003c/a>　 ·　 主播表在第 2 页，辅助牌在第 3 页，冲分实例在第 4 页\u003c/span>\u003cspan class=\"folio\">01 / 04\u003c/span>\u003c/footer>\n\u003c/article>\n\u003carticle class=\"sheet back\">\n  \u003cheader>\n    \u003cspan class=\"brand\">\u003cspan class=\"signal\">\u003ci>\u003c/i>\u003ci>\u003c/i>\u003ci>\u003c/i>\u003ci>\u003c/i>\u003ci>\u003c/i>\u003c/span>炉石主播局\u003c/span>\n    \u003cspan>主播牌与爆炸判定　 /　 v0.4\u003c/span>\n  \u003c/header>\n  \u003cmain>\n    \u003csection>\n      \u003cdiv class=\"spread\" style=\"margin-bottom:3.2mm\">\u003ch1>主播牌表\u003c/h1>\u003cspan class=\"legend\">14 位主播，共 85 张　 /　 其中恩人牌 19 张\u003c/span>\u003c/div>\n      \u003ctable class=\"ranks\" aria-label=\"主播牌表\">\n        \u003ccolgroup>\u003ccol style=\"width:15%\">\u003ccol style=\"width:26%\">\u003ccol style=\"width:15%\">\u003ccol>\u003c/colgroup>\n        \u003cthead>\u003ctr>\u003cth>点数\u003c/th>\u003cth>主播\u003c/th>\u003cth>张数\u003c/th>\u003cth>牌面提示\u003c/th>\u003c/tr>\u003c/thead>\n        \u003ctbody>\n          \u003ctr class=\"special\">\u003ctd>13\u003c/td>\u003ctd>戴佳伟\u003c/td>\u003ctd>6\u003c/td>\u003ctd>同名不爆，每张计 13 分\u003c/td>\u003c/tr>\n          \u003ctr>\u003ctd>12\u003c/td>\u003ctd>衣锦夜行\u003c/td>\u003ctd>12\u003c/td>\u003ctd>同名触发爆炸\u003c/td>\u003c/tr>\n          \u003ctr>\u003ctd>11\u003c/td>\u003ctd>驴哥\u003c/td>\u003ctd>11\u003c/td>\u003ctd>同名触发爆炸\u003c/td>\u003c/tr>\n          \u003ctr class=\"patron\">\u003ctd>10\u003c/td>\u003ctd>神棍老师\u003c/td>\u003ctd>10\u003c/td>\u003ctd>恩人，遇戴佳伟触发爆炸\u003c/td>\u003c/tr>\n          \u003ctr>\u003ctd>9\u003c/td>\u003ctd>安德罗妮\u003c/td>\u003ctd>9\u003c/td>\u003ctd>同名触发爆炸\u003c/td>\u003c/tr>\n          \u003ctr>\u003ctd>8\u003c/td>\u003ctd>啦啦啦\u003c/td>\u003ctd>8\u003c/td>\u003ctd>同名触发爆炸\u003c/td>\u003c/tr>\n          \u003ctr class=\"patron\">\u003ctd>7\u003c/td>\u003ctd>狗贼\u003c/td>\u003ctd>7\u003c/td>\u003ctd>恩人，遇戴佳伟触发爆炸\u003c/td>\u003c/tr>\n          \u003ctr>\u003ctd>6\u003c/td>\u003ctd>墨衣\u003c/td>\u003ctd>6\u003c/td>\u003ctd>同名触发爆炸\u003c/td>\u003c/tr>\n          \u003ctr>\u003ctd>5\u003c/td>\u003ctd>方丈\u003c/td>\u003ctd>5\u003c/td>\u003ctd>同名触发爆炸\u003c/td>\u003c/tr>\n          \u003ctr>\u003ctd>4\u003c/td>\u003ctd>春哥\u003c/td>\u003ctd>4\u003c/td>\u003ctd>同名触发爆炸\u003c/td>\u003c/tr>\n          \u003ctr>\u003ctd>3\u003c/td>\u003ctd>瓦莉拉\u003c/td>\u003ctd>3\u003c/td>\u003ctd>同名触发爆炸\u003c/td>\u003c/tr>\n          \u003ctr class=\"patron\">\u003ctd>2\u003c/td>\u003ctd>王师傅\u003c/td>\u003ctd>2\u003c/td>\u003ctd>恩人，遇戴佳伟触发爆炸\u003c/td>\u003c/tr>\n          \u003ctr>\u003ctd>1\u003c/td>\u003ctd>赤小兔\u003c/td>\u003ctd>1\u003c/td>\u003ctd>只有 1 张\u003c/td>\u003c/tr>\n          \u003ctr>\u003ctd>0\u003c/td>\u003ctd>谭涛\u003c/td>\u003ctd>1\u003c/td>\u003ctd>0 分，凑七算 1 位\u003c/td>\u003c/tr>\n        \u003c/tbody>\n      \u003c/table>\n    \u003c/section>\n    \u003csection class=\"callout\">\n      \u003ch2>只检查收牌的人，先后顺序无关\u003c/h2>\n      \u003cp>\u003cb>同名爆炸\u003c/b>　同一玩家面前出现两个相同名字就爆，只有戴佳伟不受这条限制。每张戴佳伟都得 13 分，凑七时合起来只算 1 位。谭涛是 0 分，也能帮你凑七。\u003c/p>\n      \u003cp>\u003cb>恩人爆炸\u003c/b>　戴佳伟与神棍老师、狗贼、王师傅中的任意一位同场就爆。三位恩人彼此可以共存。驴哥和春哥都能与戴佳伟同场。\u003c/p>\n    \u003c/section>\n    \u003csection>\n      \u003ch2>如何用「第二次机会」救场？\u003c/h2>\n      \u003cp>没有机会牌就当场出局，本轮 0 分，之前各轮得分保留。有机会牌时，自动消耗 1 张并弃掉刚收到的主播。旧牌全部保留，若还有未翻的牌就接着翻。\u003c/p>\n      \u003cdiv class=\"example\">\n        \u003cdiv>\u003ch3>两张戴佳伟，再来狗贼\u003c/h3>\u003cp>重复的戴佳伟不消耗机会。狗贼来了才消耗，弃掉狗贼，留下 \u003cb>26 分、1 位主播\u003c/b>。\u003c/p>\u003c/div>\n        \u003cdiv>\u003ch3>神棍老师和王师傅，再来戴佳伟\u003c/h3>\u003cp>虽然同时碰到两位恩人，也只消耗一次机会。弃掉戴佳伟，留下 \u003cb>12 分、2 位主播\u003c/b>。\u003c/p>\u003c/div>\n      \u003c/div>\n    \u003c/section>\n  \u003c/main>\n  \u003cfooter>\u003cspan>恩人牌合计 19 张，已计入 85 张主播牌。拿到别人场上的主播也要判爆。\u003c/span>\u003cspan class=\"folio\">02 / 04\u003c/span>\u003c/footer>\n\u003c/article>\n\u003carticle class=\"sheet back\">\n  \u003cheader>\n    \u003cspan class=\"brand\">\u003cspan class=\"signal\">\u003ci>\u003c/i>\u003ci>\u003c/i>\u003ci>\u003c/i>\u003ci>\u003c/i>\u003ci>\u003c/i>\u003c/span>炉石主播局\u003c/span>\n    \u003cspan>辅助牌速查　 /　 v0.4\u003c/span>\n  \u003c/header>\n  \u003cmain>\n    \u003csection>\n      \u003cdiv class=\"spread\">\u003ch1>辅助牌怎么用？\u003c/h1>\u003cspan class=\"legend\">20 张功能牌　 /　 12 张算术牌\u003c/span>\u003c/div>\n      \u003cp style=\"margin-top:3mm\">\u003cb>翻到就执行\u003c/b>，由翻到牌的人选目标。只能选仍在场的玩家。没有合法目标时弃掉这张牌，不补抽。连翻中遇到新效果，先处理完新效果再继续原来的连翻。离场就停止自己的连翻。\u003c/p>\n    \u003c/section>\n    \u003csection>\n      \u003ch2>功能牌\u003c/h2>\n      \u003ctable class=\"acts\">\n        \u003ccolgroup>\u003ccol style=\"width:24%\">\u003ccol style=\"width:13%\">\u003ccol>\u003c/colgroup>\n        \u003cthead>\u003ctr>\u003cth>牌名\u003c/th>\u003cth>张数\u003c/th>\u003cth>立即执行的效果\u003c/th>\u003c/tr>\u003c/thead>\n        \u003ctbody>\n          \u003ctr>\u003ctd>第二次机会\u003c/td>\u003ctd>3\u003c/td>\u003ctd>留在自己面前。自动挡一次爆炸，弃掉它和引爆的那张新牌。\u003c/td>\u003c/tr>\n          \u003ctr>\u003ctd>冻结\u003c/td>\u003ctd>2\u003c/td>\u003ctd>指定一名对手立即停牌，锁定其当前得分。\u003c/td>\u003c/tr>\n          \u003ctr>\u003ctd>连翻三张\u003c/td>\u003ctd>2\u003c/td>\u003ctd>指定一名对手从混合牌堆连翻 3 张，主播和辅助牌都算。\u003c/td>\u003c/tr>\n          \u003ctr>\u003ctd>窃取\u003c/td>\u003ctd>3\u003c/td>\u003ctd>从一名对手面前拿走 1 张牌，放入自己面前。\u003c/td>\u003c/tr>\n          \u003ctr>\u003ctd>交换\u003c/td>\u003ctd>3\u003c/td>\u003ctd>选两名不同玩家，各拿 1 张牌互换。可以交换两名对手的牌。\u003c/td>\u003c/tr>\n          \u003ctr>\u003ctd>弃牌\u003c/td>\u003ctd>3\u003c/td>\u003ctd>弃掉任意玩家面前的 1 张牌，也可以去掉自己的减分牌。\u003c/td>\u003c/tr>\n          \u003ctr>\u003ctd>转赠\u003c/td>\u003ctd>2\u003c/td>\u003ctd>把自己面前的 1 张牌交给一名对手。\u003c/td>\u003c/tr>\n          \u003ctr>\u003ctd>发现\u003c/td>\u003ctd>2\u003c/td>\u003ctd>翻开牌顶 2 张，选 1 张照常执行，另一张弃掉。\u003c/td>\u003c/tr>\n        \u003c/tbody>\n      \u003c/table>\n      \u003cp style=\"margin-top:2mm\">「第二次机会」可以积累。其他功能牌用完即弃。窃取、交换、弃牌和转赠可以指定玩家面前的主播、算术牌或机会牌，交换时先同时移出，再各自检查新收到的牌。\u003c/p>\n    \u003c/section>\n    \u003csection class=\"notes\">\n      \u003ch2>算术牌 · 每种只有 1 张\u003c/h2>\n      \u003cdiv class=\"flow\">\n        \u003cb>给自己\u003c/b>\u003cdiv>+2、+4、+6、+8、+10、×2\u003c/div>\n        \u003cb>给对手\u003c/b>\u003cdiv>−2、−4、−6、−8、−10、÷2，选一名在场对手收下。\u003c/div>\n      \u003c/div>\n      \u003cp style=\"margin-top:1.6mm\">算术牌留在面前，谁持有就影响谁，被移走后重新算分。所有辅助牌都不占凑七名额。\u003c/p>\n    \u003c/section>\n    \u003csection>\n      \u003ch2>先算主播分，再加奖励\u003c/h2>\n      \u003cp>把主播点数相加，先乘除，再加减。×2 和 ÷2 同时在场时互相抵消。单独除不尽就向下取整。算完最低为 0 分，最后按锁分时的不同主播数加一次七人奖励（满 7 位加 15 分）。爆炸离场一律 0 分。\u003c/p>\n      \u003cdiv class=\"total\">\u003cspan>例　主播合计 25 分，持有 ÷2、+6 和 −4\u003c/span>\u003cb>12 + 6 − 4 = 14 分\u003c/b>\u003c/div>\n    \u003c/section>\n  \u003c/main>\n  \u003cfooter>\u003cspan>互动效果参考 \u003ca target=\"_blank\" rel=\"noopener\" href=\"https://cdn.shopify.com/s/files/1/0611/3958/3198/files/26_FLIP_7_VENGEANCE_RULES_C.pdf?v=1770853610\">《Flip 7: With a Vengeance》规则书\u003c/a>　 ·　 本桌按上表执行\u003c/span>\u003cspan class=\"folio\">03 / 04\u003c/span>\u003c/footer>\n\u003c/article>\n\u003carticle class=\"sheet back\">\n  \u003cheader>\n    \u003cspan class=\"brand\">\u003cspan class=\"signal\">\u003ci>\u003c/i>\u003ci>\u003c/i>\u003ci>\u003c/i>\u003ci>\u003c/i>\u003ci>\u003c/i>\u003c/span>炉石主播局\u003c/span>\n    \u003cspan>冲分与结算　 /　 v0.4\u003c/span>\n  \u003c/header>\n  \u003cmain>\n    \u003csection>\n      \u003ch1>第七位来了，停不停？\u003c/h1>\n      \u003cp style=\"margin-top:3mm\">你有两张戴佳伟、一张衣锦夜行、一张驴哥，再加安德罗妮、啦啦啦和春哥。虽然有七张牌，却只有六个名字。\u003c/p>\n      \u003cdiv class=\"chain\">\u003cb class=\"highlight\">13\u003c/b>\u003cb class=\"highlight\">13\u003c/b>\u003cb>12\u003c/b>\u003cb>11\u003c/b>\u003cb>9\u003c/b>\u003cb>8\u003c/b>\u003cb>4\u003c/b>\u003cstrong>7 张牌　 /　 6 位主播　 /　 70 分\u003c/strong>\u003c/div>\n    \u003c/section>\n    \u003csection>\n      \u003ch2>\u003csmall>01\u003c/small> 谭涛只有 0 分，却能让你多拿 15 分\u003c/h2>\n      \u003cp>你翻到谭涛，凑齐第七位不同主播。当前暂计 \u003cb>70 + 15 = 85 分\u003c/b>。对手照常行动，下次轮到你时可以停牌，也可以继续翻。假设期间没有人动你的牌。\u003c/p>\n      \u003cdiv class=\"example\">\n        \u003cdiv>\u003ch3>继续翻到墨衣（6）\u003c/h3>\u003cp>八位不同主播，暂计 \u003cb>76 + 15 = 91 分\u003c/b>。奖励不会再加一次。若再翻到 ×2，则暂计 76 × 2 + 15 = 167 分。\u003c/p>\u003c/div>\n        \u003cdiv>\u003ch3>继续翻到狗贼（7）\u003c/h3>\u003cp>狗贼遇到戴佳伟，触发爆炸。有机会牌就弃掉机会牌和狗贼，仍有 85 分。否则本轮 \u003cb>0 分\u003c/b>，不能用刚才的 85 分冲榜。\u003c/p>\u003c/div>\n      \u003c/div>\n      \u003cp>如果停牌前谭涛被人偷走，你又只剩六位，暂计分回到 70。重新凑够七位就能再次满足奖励条件。\u003c/p>\n    \u003c/section>\n    \u003csection class=\"notes\">\n      \u003ch2>连翻时也可能翻到辅助牌\u003c/h2>\n      \u003cp>小麦让你连翻三张。第一张是「第二次机会」，第二张是「发现」。你从两张候选中选了 +6，弃掉另一张。处理完发现后，还要翻第三张。哪怕中途已到七位，也不能主动打断连翻。\u003c/p>\n    \u003c/section>\n    \u003csection>\n      \u003ch2>\u003csmall>02\u003c/small> 总分冠军和单轮最高可以是不同的人\u003c/h2>\n      \u003cp>你先停牌，累计可得 205 分。阿焰还在翻，等他也结束后才结算。看下面这一轮，小麦拿到最高单轮分，整局则由阿焰获胜。\u003c/p>\n      \u003ctable class=\"scores4\" style=\"margin-top:3mm\">\u003cthead>\u003ctr>\u003cth>玩家\u003c/th>\u003cth>此前累计\u003c/th>\u003cth>本轮实得\u003c/th>\u003cth>结算总分\u003c/th>\u003c/tr>\u003c/thead>\n        \u003ctbody>\u003ctr>\u003ctd>你\u003c/td>\u003ctd>180\u003c/td>\u003ctd>25\u003c/td>\u003ctd>205\u003c/td>\u003c/tr>\u003ctr>\u003ctd>小麦\u003c/td>\u003ctd>101\u003c/td>\u003ctd>\u003cb>91\u003c/b>\u003c/td>\u003ctd>192\u003c/td>\u003c/tr>\u003ctr>\u003ctd>阿焰\u003c/td>\u003ctd>174\u003c/td>\u003ctd>38\u003c/td>\u003ctd>\u003cb>212\u003c/b>\u003c/td>\u003c/tr>\u003c/tbody>\n      \u003c/table>\n    \u003c/section>\n  \u003c/main>\n  \u003cfooter>\u003cspan>本局单轮最高只看每轮实得分。若牌堆用尽，只把弃牌洗回，玩家面前的牌保留。\u003c/span>\u003cspan class=\"folio\">04 / 04\u003c/span>\u003c/footer>\n\u003c/article>\n\u003c/body>\n\u003c/html>";</script>
   <script>'use strict';
 // 三人主播局。纯逻辑与网页共用相同的结算函数。
 const NAMES = ['你', '小麦', '阿焰'];
 const CAST = ["谭涛","赤小兔","王师傅","瓦莉拉","春哥","方丈","墨衣","狗贼","啦啦啦","安德罗妮","神棍老师","驴哥","衣锦夜行","戴佳伟"];
+const GOAL=200;
 const PATRONS = [10, 7, 2];
 const ACTIONS = [
   ['chance', '第二次机会', 3, '留在自己面前。自动挡一次爆炸，弃掉它和引爆的那张新牌。'],
   ['freeze', '冻结', 2, '指定一名对手立即停牌，锁定其当前得分。'],
-  ['triple', '连翻三张', 2, '指定一名对手连续翻 3 张主播，逐张判定，离场即停。'],
+  ['triple', '连翻三张', 2, '指定一名对手从混合牌堆连翻 3 张，主播和辅助牌都算。'],
   ['steal', '窃取', 3, '从一名对手面前拿走 1 张牌，放入自己面前。'],
   ['swap', '交换', 3, '选两名不同玩家，各拿 1 张牌互换。可以交换两名对手的牌。'],
   ['drop', '弃牌', 3, '弃掉任意玩家面前的 1 张牌，也可以去掉自己的减分牌。'],
   ['give', '转赠', 2, '把自己面前的 1 张牌交给一名对手。'],
-  ['discover', '发现', 2, '翻开 2 张主播，选 1 张收下，另一张弃掉。这算加播的第一张，仍在场就再翻 1 张。'],
+  ['discover', '发现', 2, '翻开牌顶 2 张，选 1 张照常执行，另一张弃掉。'],
 ];
 function shuffle(cards, random) {
   for (let i=cards.length-1; i>0; --i) {
@@ -225,26 +233,26 @@ function shuffle(cards, random) {
   }
   return cards;
 }
-function decks(random=Math.random) {
-  const cast=[], aids=[];
+function makeDeck(random=Math.random) {
+  const cards=[];
   let id=0;
   CAST.forEach((name,value)=>{
     const count=value===13?6:(value||1);
-    for (let i=0;i<count;i++) cast.push({id:id++,kind:'cast',name,value});
+    for (let i=0;i<count;i++) cards.push({id:id++,kind:'cast',name,value});
   });
   for (const [kind,name,count,desc] of ACTIONS) {
-    for(let i=0;i<count;i++) aids.push({id:id++,kind,name,desc});
+    for(let i=0;i<count;i++) cards.push({id:id++,kind,name,desc});
   }
   for (const sign of [1,-1]) {
     for(const n of [2,4,6,8,10]) {
       const name=(sign===1?'+':'−')+n;
-      aids.push({id:id++,kind:'add',value:sign*n,name,
+      cards.push({id:id++,kind:'add',value:sign*n,name,
         desc:sign===1?'给自己加 '+n+' 分。':'给一名对手减 '+n+' 分。'});
     }
   }
-  aids.push({id:id++,kind:'double',name:'×2',desc:'自己的主播点数翻倍。'},
+  cards.push({id:id++,kind:'double',name:'×2',desc:'自己的主播点数翻倍。'},
             {id:id++,kind:'half',name:'÷2',desc:'一名对手的主播点数减半，向下取整。'});
-  return {cast:shuffle(cast, random),aids:shuffle(aids, random)};
+  return shuffle(cards,random);
 }
 const actors = row => row.filter(c=>c.kind==='cast');
 const distinct = row => new Set(actors(row).map(c=>c.value)).size;
@@ -283,21 +291,37 @@ class Table {
   begin() {
     if(this.phase!=='round') throw Error('本轮尚未结束');
     this.round=this.history.length+1;
-    this.turn=(this.round-1)%3;
-    this.tasks=[];
-    this.options=[];
+    this.nextSeat=(this.round-1)%3;
+    this.tasks=NAMES.map((_,i)=>({seat:(this.nextSeat+i)%3,source:'deal'}));
+    this.deck=makeDeck(this.random);
     this.trash=[];
-    this.phase='turn';
-    const {cast,aids}=decks(this.random);
-    this.cast=cast;
-    this.aids=aids;
-    this.market=[aids.pop(),aids.pop()];
+    this.options=[];
+    this.pending=null;
+    this.last=null;
     this.people=NAMES.map((name,i)=>({name,i,row:[],state:'live'}));
-    for(let k=0;k<3;k++) this.people[(this.turn+k)%3].row.push(cast.pop());
-    this.log('第 '+this.round+' 轮开局，'+NAMES[this.turn]+'先手。');
+    this.log('第 '+this.round+' 轮开局，'+NAMES[this.nextSeat]+'先手。');
+    this.advance();
+  }
+  take() {
+    if(!this.deck.length && this.trash.length) {
+      this.deck=shuffle(this.trash.splice(0),this.random);
+      this.log('牌堆已用完，弃牌洗回。');
+    }
+    return this.deck.pop();
   }
   totals() {
     return NAMES.map((_,i)=>this.history.reduce((n,h)=>n+h[i],0));
+  }
+  // 只在全桌结算后更新本局单轮纪录。并列时保留每次达成的玩家和轮次。
+  bestRounds() {
+    let best=0;
+    const result=[];
+    this.history.forEach((scores,r)=>scores.forEach((points,i)=>{
+      if(points<=0||points<best) return;
+      if(points>best) {best=points;result.length=0}
+      result.push({round:r+1,seat:i,points});
+    }));
+    return result;
   }
   // 只有在场者能成为目标。用 p + 座位或 c + 实体牌号区分同名牌。
   targets(card) {
@@ -326,14 +350,14 @@ class Table {
     throw Error('牌不在场上');
   }
   moves() {
-    if (this.phase==='discover') return [{kind:'pick',index:0},{kind:'pick',index:1}];
-    if (this.phase!=='turn') return [];
-    return [{kind:'single'},{kind:'stop'},...this.market.flatMap((c,slot)=>
-      c?this.targets(c).map(args=>({kind:'aid',slot,args})):[])];
+    if(this.phase==='discover') return this.options.map((_,index)=>({kind:'pick',index}));
+    if(this.phase==='target') return this.targets(this.pending).map(args=>({kind:'aid',args}));
+    if(this.phase==='turn') return [{kind:'single'},{kind:'stop'}];
+    return [];
   }
   lock(p,state) {
     p.state=state;
-    const why={bust:'爆炸',stop:'停牌',freeze:'被冻结',seven:'凑齐七位，奖励 15 分'}[state];
+    const why={bust:'爆炸',stop:'停牌',freeze:'被冻结'}[state];
     this.log(p.name+why+'，本轮 '+score(p)+' 分。',p.i);
   }
   receive(p,c) {
@@ -350,16 +374,16 @@ class Table {
       }
       return;
     }
+    const before=distinct(p.row);
     p.row.push(c);
-    if(distinct(p.row)>=7) this.lock(p,'seven');
+    if(before<7 && distinct(p.row)>=7) this.log(p.name+'集齐七位，暂加 15 分，可继续翻牌。',p.i);
   }
-  applyAid(slot,args) {
-    const me=this.people[this.turn], c=this.market[slot];
+  applyAid(c,args) {
+    const me=this.people[this.turn];
     const [a,b]=args.map(t=>this.ref(t));
     const remove=({p,c})=>p.row.splice(p.row.indexOf(c),1)[0];
     const label=t=>t.p.name+'的'+describe(t.c);
     const log=msg=>this.log(me.name+msg,me.i);
-    this.market[slot]=this.aids.pop()||null;
     if(!['chance','add','half','double'].includes(c.kind)) this.trash.push(c);
     switch(c.kind) {
       case 'freeze':
@@ -368,7 +392,7 @@ class Table {
         break;
       case 'triple':
         log('让'+a.p.name+'连翻三张。');
-        this.tasks.push(a.p.i,a.p.i,a.p.i);
+        this.tasks.unshift(...Array.from({length:3},()=>({seat:a.p.i,source:'triple'})));
         break;
       case 'steal':
         log('窃取了'+label(a)+'。');
@@ -389,69 +413,98 @@ class Table {
         log('把'+describe(a.c)+'送给'+b.p.name+'。');
         this.receive(b.p,remove(a));
         break;
-      case 'discover':
-        this.options=[this.cast.pop(),this.cast.pop()];
-        this.phase='discover';
-        log('发动发现，二选一。');
-        this.tasks.push(me.i);
-        return;
       default:
-        log(a?'给'+a.p.name+'一张 '+c.name+'。':'拿到'+c.name+'。');
+        if(a) log('给'+a.p.name+'一张 '+c.name+'。');
         this.receive(a?a.p:me,c);
     }
-    this.tasks.push(me.i,me.i);
   }
-  play(move) {
-    const ok=this.moves().some(m=>m.kind===move.kind && m.slot===move.slot &&
-      m.index===move.index && JSON.stringify(m.args)===JSON.stringify(move.args));
-    if(!ok) throw Error('当前不能执行此操作');
-    const me=this.people[this.turn];
-    if(move.kind==='pick') {
-      const chosen=this.options[move.index];
-      this.trash.push(this.options[1-move.index]);
-      this.options=[];
-      this.log(me.name+'选了'+describe(chosen)+'。',me.i);
-      this.receive(me,chosen);
-    } else if(move.kind==='stop') this.lock(me,'stop');
-    else if(move.kind==='single') this.tasks.push(this.turn);
-    else {
-      this.applyAid(move.slot,move.args);
-      if(this.phase==='discover') return;
+  // 初始发牌、主动翻牌、连翻和发现选中的牌用同一条结算路径。
+  resolve(c,source) {
+    const p=this.people[this.turn];
+    this.last={seat:p.i,card:c,source};
+    this.log(p.name+(source==='pick'?'选择了':'翻到')+describe(c)+'。',p.i);
+    if(c.kind==='cast') {
+      this.receive(p,c);
+    } else if(c.kind==='discover') {
+      // 先取候选，再弃置发现，避免洗回刚翻出的发现牌。
+      this.options=[this.take(),this.take()].filter(Boolean);
+      this.trash.push(c);
+      if(this.options.length) {
+        this.phase='discover';
+        return;
+      }
+    } else {
+      const choices=this.targets(c);
+      if(choices.length===0) {
+        this.log(c.name+'没有可选目标，直接弃掉。',p.i);
+        this.trash.push(c);
+      } else if(choices[0].length) {
+        this.pending=c;
+        this.phase='target';
+        return;
+      } else this.applyAid(c,[]);
     }
     this.advance();
   }
-  // 网页逐张展示强制翻牌。每翻一张都先处理救场、爆炸和凑七。
-  draw() {
-    if(this.phase!=='draw') throw Error('当前无需翻牌');
-    const p=this.people[this.tasks.shift()],c=this.cast.pop();
-    this.log(p.name+'翻到'+describe(c)+'。',p.i);
-    this.receive(p,c);
+  play(move) {
+    const ok=this.moves().some(m=>m.kind===move.kind && m.index===move.index &&
+      JSON.stringify(m.args)===JSON.stringify(move.args));
+    if(!ok) throw Error('当前不能执行此操作');
+    if(move.kind==='pick') {
+      const [chosen]=this.options.splice(move.index,1);
+      this.trash.push(...this.options.splice(0));
+      this.resolve(chosen,'pick');
+      return;
+    }
+    if(move.kind==='aid') {
+      const card=this.pending;
+      this.pending=null;
+      this.applyAid(card,move.args);
+    } else {
+      // 被连翻的玩家可以选目标，但不能改变原本的行动顺序。
+      this.nextSeat=(this.turn+1)%3;
+      if(move.kind==='stop') this.lock(this.people[this.turn],'stop');
+      else this.tasks.push({seat:this.turn,source:'single'});
+    }
     this.advance();
   }
+  draw() {
+    if(this.phase!=='draw') throw Error('当前无需翻牌');
+    const task=this.tasks.shift();
+    const c=this.take();
+    if(c) this.resolve(c,task.source);
+    else {
+      this.log('没有可翻的牌，结算剩余玩家。');
+      this.people.filter(live).forEach(p=>this.lock(p,'stop'));
+      this.advance();
+    }
+  }
   advance() {
-    this.tasks=this.tasks.filter(i=>live(this.people[i]));
+    this.tasks=this.tasks.filter(t=>live(this.people[t.seat]));
     if(this.tasks.length) {
+      this.turn=this.tasks[0].seat;
       this.phase='draw';
       return;
     }
     if(!this.people.some(live)) {
       this.history.push(this.people.map(score));
-      this.phase=this.round===6?'over':'round';
+      this.phase=this.totals().some(n=>n>=GOAL)?'over':'round';
       this.log('第 '+this.round+' 轮结算完成。');
       return;
     }
-    do { this.turn=(this.turn+1)%3; } while(!live(this.people[this.turn]));
+    this.turn=this.nextSeat;
+    while(!live(this.people[this.turn])) this.turn=(this.turn+1)%3;
     this.phase='turn';
   }
 }
-const Rules={NAMES,CAST,PATRONS,ACTIONS,decks,actors,distinct,describe,clash,points,live,score,Table};
+const Rules={GOAL,NAMES,CAST,PATRONS,ACTIONS,makeDeck,actors,distinct,describe,clash,points,live,score,Table};
 if(typeof module!=='undefined') module.exports=Rules;</script>
   <script>'use strict';
 const botRules=typeof module!=='undefined'?require('./table.js'):Rules;
 // 两种风格使用同一份公开信息。只在发现已经翻开时才查看候选。
 function decide(game,random=Math.random) {
-  const {points,clash,score,distinct,live}=botRules;
-  const {turn,people,market,options}=game;
+  const {GOAL,points,clash,score,distinct}=botRules;
+  const {turn,people,pending,options}=game;
   const self=people[turn];
   const careful=turn===1;
   const stopAt=careful?22:29;
@@ -471,21 +524,26 @@ function decide(game,random=Math.random) {
   const totals=game.totals();
   const bank=score(self);
   const protectedNow=self.row.some(c=>c.kind==='chance');
-  const last=game.round===6;
-  const gap=Math.max(...people.filter(p=>p!==self).map(p=>totals[p.i]+score(p)))-totals[turn]-bank;
-  const chase=last && gap>0;
-  const lead=last && gap<0 && people.filter(live).length===1;
+  const rivals=people.filter(p=>p!==self);
+  const chasing=Math.max(...rivals.map(p=>totals[p.i]+score(p)));
+  const chase=chasing>=GOAL && chasing>totals[turn]+bank;
+  const lead=totals[turn]+bank>=GOAL && !chase;
   const danger=distinct(self.row)+(self.row.some(c=>c.kind==='cast'&&c.value===13)?1.3:0);
   const risk=protectedNow?0.1:Math.min(.72,danger*.09);
   function utility(m) {
-    if(m.kind==='pick') return benefit(self,options[m.index]);
+    if(m.kind==='pick') {
+      const card=options[m.index];
+      if(['chance','cast','double'].includes(card.kind) || (card.kind==='add'&&card.value>0)) return benefit(self,card);
+      if(!game.targets(card).length) return 0;
+      return {discover:6,freeze:4,steal:8,triple:5,swap:5,drop:4,give:3,half:7}[card.kind]||4;
+    }
     if(m.kind==='stop') {
       if(lead) return 1000;
       if(chase) return -1000;
       return bank>=stopAt ? 11+(bank-stopAt)*1.4:bank>12?0:-100;
     }
-    if(m.kind==='single') return 7-risk*bank;
-    const c=market[m.slot];
+    if(m.kind==='single') return 7-risk*bank+(careful?0:3);
+    const c=pending;
     const [a,b]=m.args.map(k=>game.ref(k));
     let u=0;
     switch(c.kind) {
@@ -503,7 +561,7 @@ function decide(game,random=Math.random) {
         if(c.kind==='double') u+=8;
       }
     }
-    return u+7-risk*(bank+6)*(careful?2.15:1.55);
+    return u;
   }
   let best=-Infinity,action;
   for(const m of game.moves()) {
@@ -520,10 +578,10 @@ const dots=['#68dabb','#aac6f3','#fab497'];
 const tags=['玩家','稳健','冒险'];
 const brief={
   chance:'抵消一次爆炸',freeze:'让对手立即停牌',triple:'让对手连翻 3 张',steal:'拿走对手的 1 张牌',
-  swap:'交换两人各 1 张牌',drop:'弃掉场上 1 张牌',give:'送对手自己的 1 张牌',discover:'第一张可二选一'
+  swap:'交换两人各 1 张牌',drop:'弃掉场上 1 张牌',give:'送对手自己的 1 张牌',discover:'翻开两张，任选一张'
 };
-const states={bust:'爆炸',freeze:'已冻结',stop:'已停牌',seven:'凑七 +15'};
-let game, timer, fast=false, lastIds=new Set();
+const states={bust:'爆炸',freeze:'已冻结',stop:'已停牌'};
+let game, timer, fast=false, deferred=false, lastIds=new Set();
 function action(key,text,style='primary',disabled=false) {
   return '<button class="'+style+'" data-action="'+key+'" '+(disabled?'disabled':'')+'>'+text+'</button>';
 }
@@ -533,14 +591,18 @@ function tone(c) {
   return c.kind==='chance'?'mod chance':'mod';
 }
 function face(c) {
+  if(brief[c.kind] && c.kind!=='chance'){
+    return '<div class="card function"><b>'+c.name+'</b><span>功能牌</span></div>';
+  }
   const main=c.kind==='cast'?c.value:c.kind==='chance'?'救场':c.name;
   const sub=c.kind==='cast'||c.kind==='chance'?c.name:'算术牌';
   const note=c.kind==='cast'?(c.value===13?'同名免爆':PATRONS.includes(c.value)?'恩人':''):'';
   return '<div title="'+describe(c)+'" class="card '+tone(c)+(lastIds.has(c.id)?'':' fresh')+'"><b>'+main+'</b><span>'+sub+'</span>'+(note?'<em>'+note+'</em>':'')+'</div>';
 }
 function moveSeat() {
-  return game.phase==='draw'?game.tasks[0]:game.turn;
+  return game.turn;
 }
+function mustChoose() {return game.turn===0 && ['target','discover'].includes(game.phase)}
 function human() {return game.phase==='turn' && game.turn===0}
 function playerName(p) {
   return '<span class="name"><span class="badge s'+p.i+'">'+['我','麦','焰'][p.i]+'</span>'+p.name+(p.i?'<small class="ai">AI</small>':'')+'</span>';
@@ -551,10 +613,11 @@ function seat(p) {
   const el=$('seat'+p.i);
   el.className=(!live(p)?'dim ':active?'current ':'')+'seat';
   el.innerHTML='<div class="who">'+playerName(p)+'<span class="stat"><strong>'+score(p)+'</strong>分</span>'+
-    '<span class="label count">'+distinct(p.row)+' / 7 位</span>'+
+    '<span class="label count">'+distinct(p.row)+' 位主播</span>'+
+    (distinct(p.row)>=7 && p.state!=='bust'?'<span class="bonus">+15</span>':'')+
     (text?'<span class="label '+(active?'playing':p.state==='bust'?'boom':'stopped')+'">'+text+'</span>':'')+'</div>'+
     '<div role="button" tabindex="0" aria-label="查看'+p.name+'的牌列" class="row" data-action="inspect:'+p.i+'">'+
-    (p.row.map(face).join('')||'<span class="empty">暂无手牌</span>')+'</div>';
+    (p.row.map(face).join('')||'<span class="empty">暂无牌</span>')+'</div>';
 }
 function fit() {
   for(const line of document.querySelectorAll('.row')) {
@@ -566,43 +629,49 @@ function fit() {
     line.style.setProperty('--shift',shift+'px');
   }
 }
-function market() {
+function center() {
   const sound='<i class="sound"><b></b><b></b><b></b><b></b><b></b></i>';
-  const cards=game.market.map((c,slot)=>{
-    if(!c)return '<div class="aid">辅助牌已用完</div>';
-    const yes=game.targets(c).length>0;
-    const theme=tone(c)==='bad'?'neg':c.kind==='cast'||['add','double','chance'].includes(c.kind)?'ok':'';
-    return '<button class="aid '+theme+(yes?'':' unavailable')+'" data-action="aid:'+slot+'" '+(!human()||!yes?'disabled':'')+'>'+
-      '<span class="top"><strong>'+c.name+'</strong><span>'+(yes?'加播 ↗':'无目标')+'</span></span><p>'+(brief[c.kind]||c.desc)+'</p></button>';
-  }).join('');
-  $('center').innerHTML='<div class="pile"><div class="back">'+sound+'</div><span>主播堆 · '+game.cast.length+'</span></div>'+
-    '<div class="market"><h3>公共辅助牌<span>任选 1 张，再翻 2 张主播</span></h3><div class="belt">'+cards+'</div></div>';
+  const last=game.last;
+  const draw='<button class="deck" data-action="single" aria-label="从混合牌堆翻牌" '+(human()?'':'disabled')+'>'+
+    '<span class="deckText"><small>混合牌堆</small><b>余 '+game.deck.length+' 张</b><small>'+(human()?'点击翻牌':'共 117 张')+'</small></span>'+
+    '<span class="back">'+sound+'</span></button>';
+  const shown=last?face(last.card):'<div class="slot">?</div>';
+  const info=last?'<small>上一张 · '+NAMES[last.seat]+'</small><b>'+describe(last.card)+'</b><small>'+
+    (brief[last.card.kind]||last.card.desc||(last.card.value===13?'同名免爆':PATRONS.includes(last.card.value)?'戴佳伟的恩人':'主播牌'))+'</small>':
+    '<small>本轮开局</small><b>正在发牌</b><small>从先手依次翻一张</small>';
+  $('center').innerHTML=draw+'<span class="divider"></span><div class="revealed">'+shown+'<div class="deckText">'+info+'</div></div>';
 }
 function bar() {
   const p=game.people[0];
   const playing=human();
   const finished=['round','over'].includes(game.phase);
   let title=playing?'轮到你了':finished?'本轮已结束':game.phase==='draw'?NAMES[moveSeat()]+'正在翻牌':NAMES[game.turn]+'正在选择';
-  let sub=playing?'点单翻拿一张，或点桌上的辅助牌加播。':game.events.at(-1).text;
+  let sub=playing?'继续翻一张，或者停牌锁定本轮分数。':game.events.at(-1).text;
   if(playing&&p.row.some(c=>c.kind==='chance'))sub='已持有第二次机会，遇到爆炸会自动救场。';
   else if(playing&&p.row.some(c=>c.kind==='cast'&&c.value===13))sub='留意恩人牌 10、7、2。再翻到戴佳伟不会爆炸。';
   else if(playing&&p.row.some(c=>c.kind==='cast'&&PATRONS.includes(c.value)))sub='你已有恩人牌，遇到戴佳伟（13）会触发爆炸。';
   if(playing&&distinct(p.row)===6)sub='还差一位不同主播就能凑七，额外拿 15 分。';
+  if(playing&&distinct(p.row)>=7)sub='已含 15 分奖励，继续翻牌仍有爆炸风险。';
+  if(game.phase==='draw' && game.tasks[0].source==='deal')title='正在发起始牌';
+  if(mustChoose())title='请处理'+(game.pending?.name||'发现');
   if(!live(p)&&!finished)title='你已'+(p.state==='bust'?'爆炸':'锁分')+' · 正在观战';
   const buttons=finished?action('review','本轮结算'):
-    action('single','单翻 1 张','primary',!playing)+action('stop','停牌 · '+score(p)+' 分','secondary',!playing);
+    mustChoose()?action('resume','继续选牌'):action('single','翻一张','primary',!playing)+action('stop','停牌 · '+score(p)+' 分','secondary',!playing);
   $('bar').innerHTML='<div class="msg"><i></i><div><b>'+title+'</b><p>'+sub+'</p></div></div><div class="buttons">'+buttons+'</div>';
 }
 function render() {
-  $('round').innerHTML='第 '+game.round+' / 6 轮 <span class="pips">'+Array.from({length:6},(_,i)=>'<i class="'+(i<game.round?'on':'')+'"></i>').join('')+'</span>';
+  $('round').innerHTML='第 '+game.round+' 轮 <span>目标 '+GOAL+' 分</span>';
   game.people.forEach(seat);
-  market();
+  center();
   bar();
   const totals=game.totals();
   $('played').textContent='已结算 '+game.history.length+' 轮';
   $('totals').innerHTML=game.people.slice().sort((a,b)=>totals[b.i]-totals[a.i]).map(p=>
     '<div class="scores '+(p.i===0?'you':'')+'">'+playerName(p)+'<small>'+tags[p.i]+'</small><b>'+totals[p.i]+'</b></div>').join('');
-  $('log').innerHTML=game.events.slice().reverse().map(e=>'<div class="logline '+(e.seat<0?'notice':'')+'" style="--dot:'+(dots[e.seat]||'#ffce79')+'">'+e.text+'</div>').join('');
+  const top=game.bestRounds();
+  $('peak').innerHTML='<span>单轮最高</span>'+(top.length?
+    '<b>'+NAMES[top[0].seat]+(top.length>1?'等':'')+' · '+top[0].points+' 分</b>':'<small>等待首轮结算</small>');
+  $('log').innerHTML=game.events.slice(-120).reverse().map(e=>'<div class="logline '+(e.seat<0?'notice':'')+'" style="--dot:'+(dots[e.seat]||'#ffce79')+'">'+e.text+'</div>').join('');
   $('log').scrollTop=0;
   lastIds=new Set(game.people.flatMap(p=>p.row.map(c=>c.id)));
   fit();
@@ -628,15 +697,15 @@ function choiceName(key) {
   const {p,c}=game.ref(key);
   return p.name+(c?'的'+describe(c):'');
 }
-function aidMenu(slot,chosen=[]) {
-  const c=game.market[slot];
+function aidMenu(chosen=[]) {
+  const c=game.pending;
   const choices=game.targets(c);
   // 交换时，两张牌的点击顺序不影响结算。
   const variants=c.kind==='swap'?[...choices,...choices.map(x=>x.slice().reverse())]:choices;
   const filtered=variants.filter(v=>chosen.every((k,i)=>v[i]===k));
   const keys=[...new Set(filtered.map(v=>v[chosen.length]).filter(Boolean))];
   const ready=keys.length===0;
-  const foot='<p class="hint">使用后，你还要连翻 2 张主播。离场即停。</p>';
+  const foot='<p class="hint">你已翻到这张牌，选择完成后立即生效。</p>';
   let content='<p>'+c.desc+'</p>';
   if(chosen.length)content+='<h3>已选　'+chosen.map(choiceName).join('　↔　')+'</h3>';
   if(!ready) {
@@ -648,7 +717,7 @@ function aidMenu(slot,chosen=[]) {
       content+='<div class="choice">'+(list[0][0]==='c'?'<b>'+p.name+'</b>':'')+
         list.map(key=>{
           const item=game.ref(key);
-          return action('target:'+key,item.c?describe(item.c):item.p.name,'pick');
+          return action('target:'+key,item.c?describe(item.c):item.p.name+' · '+score(item.p)+' 分','pick');
         }).join('')+'</div>';
     }
   } else {
@@ -663,32 +732,42 @@ function aidMenu(slot,chosen=[]) {
     if(c.kind==='steal')warn(game.people[0],a.c);
     if(c.kind==='give')warn(b.p,a.c);
   }
-  content+=foot+'<div class="footer">'+(chosen.length?action('undo','上一步','minor'):action('close','取消','minor'))+
-    (ready?action('confirm','确认加播'):'')+'</div>';
-  targeting={slot,chosen,move:{kind:'aid',slot,args:choices.find(v=>chosen.length===v.length&&chosen.every(x=>v.includes(x)))}};
-  openDialog('加播 · '+c.name,content);
+  content+=foot+'<div class="footer">'+(chosen.length?action('undo','上一步','minor'):action('pause','查看牌桌','minor'))+
+    (ready?action('confirm','确认使用'):'')+'</div>';
+  targeting={chosen,move:{kind:'aid',args:choices.find(v=>chosen.length===v.length&&chosen.every(x=>v.includes(x)))}};
+  openDialog('翻到「'+c.name+'」',content,true);
 }
 let targeting;
 function discovery() {
-  openDialog('发现 · 留下哪一张？','<p>选择一张作为加播的第一张，另一张弃掉。仍在场就继续翻第二张。</p><div class="choice">'+game.options.map((c,i)=>
-    action('pick:'+i,describe(c)+(clash(game.people[0].row,c)?' · 有冲突':''),'secondary')).join('')+'</div>',true);
+  openDialog('发现 · 留下哪一张？','<p>任选一张，照常执行其效果。另一张弃掉。</p><div class="choice">'+game.options.map((c,i)=>
+    action('pick:'+i,describe(c)+(clash(game.people[0].row,c)?' · 有冲突':''),'secondary')).join('')+'</div><div class="footer">'+action('pause','查看牌桌','minor')+'</div>',true);
 }
-function review() {
+function review(historyOnly=false) {
   const over=game.phase==='over';
   const totals=game.totals();
   const names=NAMES.filter((n,i)=>totals[i]===Math.max(...totals));
-  const title=over?'六轮结束':'第 '+game.round+' 轮结算';
-  const head=over?'<p class="reward">'+names.join('、')+(names.length>1?'并列第一':'获胜')+'</p>':
-    '<p>下一轮由'+NAMES[game.round%3]+'先手，两堆牌重新洗匀。</p>';
+  const title=historyOnly?'本局得分记录':over?'第 '+game.round+' 轮 · 全局结束':'第 '+game.round+' 轮结算';
+  const head=historyOnly?'<p>只统计已结算的轮次，达到 200 分的轮末决胜。</p>':over?'<p class="reward">'+names.join('、')+(names.length>1?'并列第一':'获胜')+'</p>':
+    '<p>下一轮由'+NAMES[game.round%3]+'先手，117 张牌重新洗匀。</p>';
   const line=(label,list,tag='td')=>'<tr><'+tag+'>'+label+'</'+tag+'>'+list.map(x=>'<'+tag+' class="'+(tag==='td'&&x===Math.max(...list)?'wins':'')+'">'+x+'</'+tag+'>').join('')+'</tr>';
-  const board='<table>'+line('轮次',NAMES,'th')+game.history.map((h,i)=>line(i+1,h)).join('')+line('总分',totals)+'</table>';
+  const highs=game.bestRounds();
+  const peak=highs.length?'<p class="hint">本局单轮最高　<b>'+highs[0].points+' 分</b><br>'+
+    highs.map(h=>NAMES[h.seat]+' · 第 '+h.round+' 轮').join('　')+'</p>':'';
+  const board=peak+'<div class="scrollTable"><table>'+line('轮次',NAMES,'th')+line('总分',totals)+
+    game.history.map((h,i)=>line(i+1,h)).reverse().join('')+'</table></div>';
   openDialog(title,head+board+'<div class="footer">'+action('close','查看牌桌','minor')+
-    (over?action('new','再玩一局'):action('next','下一轮'))+'</div>');
+    (historyOnly?'':over?action('new','再玩一局'):action('next','下一轮'))+'</div>');
 }
 function schedule() {
   clearTimeout(timer);
   if(modal.open||human())return;
-  if(game.phase==='discover'&&game.turn===0) {discovery();return}
+  if(mustChoose()) {
+    if(!deferred) {
+      if(game.phase==='discover') discovery();
+      else aidMenu();
+    }
+    return;
+  }
   if(['round','over'].includes(game.phase))return;
   const automatic=game.phase==='draw';
   timer=setTimeout(()=>{
@@ -696,9 +775,10 @@ function schedule() {
     if(game.phase==='draw')game.draw();
     else game.play(decide(game));
     update();
-  },fast?100:automatic?510:900);
+  },fast?80:automatic?(game.tasks[0].source==='deal'?285:420):710);
 }
 function update() {
+  deferred=false;
   render();
   if(['round','over'].includes(game.phase)) review();
   else schedule();
@@ -733,9 +813,11 @@ document.addEventListener('click',e=>{
   switch(cmd) {
     case 'stop':case 'single':if(human())play({kind:cmd});break;
     case 'inspect':inspect(+val);break;
-    case 'aid':if(human())aidMenu(+val);break;
-    case 'target':aidMenu(targeting.slot,[...targeting.chosen,val]);break;
-    case 'undo':aidMenu(targeting.slot,targeting.chosen.slice(0,-1));break;
+    case 'pause':deferred=true;closeDialog();break;
+    case 'resume':deferred=false;schedule();break;
+    case 'ledger':review(true);break;
+    case 'target':aidMenu([...targeting.chosen,val]);break;
+    case 'undo':aidMenu(targeting.chosen.slice(0,-1));break;
     case 'confirm':play(targeting.move);break;
     case 'pick':play({kind:'pick',index:+val});break;
     case 'close':dismiss();break;

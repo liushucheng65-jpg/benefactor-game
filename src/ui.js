@@ -5,10 +5,10 @@ const dots=['#68dabb','#aac6f3','#fab497'];
 const tags=['玩家','稳健','冒险'];
 const brief={
   chance:'抵消一次爆炸',freeze:'让对手立即停牌',triple:'让对手连翻 3 张',steal:'拿走对手的 1 张牌',
-  swap:'交换两人各 1 张牌',drop:'弃掉场上 1 张牌',give:'送对手自己的 1 张牌',discover:'第一张可二选一'
+  swap:'交换两人各 1 张牌',drop:'弃掉场上 1 张牌',give:'送对手自己的 1 张牌',discover:'翻开两张，任选一张'
 };
-const states={bust:'爆炸',freeze:'已冻结',stop:'已停牌',seven:'凑七 +15'};
-let game, timer, fast=false, lastIds=new Set();
+const states={bust:'爆炸',freeze:'已冻结',stop:'已停牌'};
+let game, timer, fast=false, deferred=false, lastIds=new Set();
 function action(key,text,style='primary',disabled=false) {
   return '<button class="'+style+'" data-action="'+key+'" '+(disabled?'disabled':'')+'>'+text+'</button>';
 }
@@ -18,14 +18,18 @@ function tone(c) {
   return c.kind==='chance'?'mod chance':'mod';
 }
 function face(c) {
+  if(brief[c.kind] && c.kind!=='chance'){
+    return '<div class="card function"><b>'+c.name+'</b><span>功能牌</span></div>';
+  }
   const main=c.kind==='cast'?c.value:c.kind==='chance'?'救场':c.name;
   const sub=c.kind==='cast'||c.kind==='chance'?c.name:'算术牌';
   const note=c.kind==='cast'?(c.value===13?'同名免爆':PATRONS.includes(c.value)?'恩人':''):'';
   return '<div title="'+describe(c)+'" class="card '+tone(c)+(lastIds.has(c.id)?'':' fresh')+'"><b>'+main+'</b><span>'+sub+'</span>'+(note?'<em>'+note+'</em>':'')+'</div>';
 }
 function moveSeat() {
-  return game.phase==='draw'?game.tasks[0]:game.turn;
+  return game.turn;
 }
+function mustChoose() {return game.turn===0 && ['target','discover'].includes(game.phase)}
 function human() {return game.phase==='turn' && game.turn===0}
 function playerName(p) {
   return '<span class="name"><span class="badge s'+p.i+'">'+['我','麦','焰'][p.i]+'</span>'+p.name+(p.i?'<small class="ai">AI</small>':'')+'</span>';
@@ -36,10 +40,11 @@ function seat(p) {
   const el=$('seat'+p.i);
   el.className=(!live(p)?'dim ':active?'current ':'')+'seat';
   el.innerHTML='<div class="who">'+playerName(p)+'<span class="stat"><strong>'+score(p)+'</strong>分</span>'+
-    '<span class="label count">'+distinct(p.row)+' / 7 位</span>'+
+    '<span class="label count">'+distinct(p.row)+' 位主播</span>'+
+    (distinct(p.row)>=7 && p.state!=='bust'?'<span class="bonus">+15</span>':'')+
     (text?'<span class="label '+(active?'playing':p.state==='bust'?'boom':'stopped')+'">'+text+'</span>':'')+'</div>'+
     '<div role="button" tabindex="0" aria-label="查看'+p.name+'的牌列" class="row" data-action="inspect:'+p.i+'">'+
-    (p.row.map(face).join('')||'<span class="empty">暂无手牌</span>')+'</div>';
+    (p.row.map(face).join('')||'<span class="empty">暂无牌</span>')+'</div>';
 }
 function fit() {
   for(const line of document.querySelectorAll('.row')) {
@@ -51,43 +56,49 @@ function fit() {
     line.style.setProperty('--shift',shift+'px');
   }
 }
-function market() {
+function center() {
   const sound='<i class="sound"><b></b><b></b><b></b><b></b><b></b></i>';
-  const cards=game.market.map((c,slot)=>{
-    if(!c)return '<div class="aid">辅助牌已用完</div>';
-    const yes=game.targets(c).length>0;
-    const theme=tone(c)==='bad'?'neg':c.kind==='cast'||['add','double','chance'].includes(c.kind)?'ok':'';
-    return '<button class="aid '+theme+(yes?'':' unavailable')+'" data-action="aid:'+slot+'" '+(!human()||!yes?'disabled':'')+'>'+
-      '<span class="top"><strong>'+c.name+'</strong><span>'+(yes?'加播 ↗':'无目标')+'</span></span><p>'+(brief[c.kind]||c.desc)+'</p></button>';
-  }).join('');
-  $('center').innerHTML='<div class="pile"><div class="back">'+sound+'</div><span>主播堆 · '+game.cast.length+'</span></div>'+
-    '<div class="market"><h3>公共辅助牌<span>任选 1 张，再翻 2 张主播</span></h3><div class="belt">'+cards+'</div></div>';
+  const last=game.last;
+  const draw='<button class="deck" data-action="single" aria-label="从混合牌堆翻牌" '+(human()?'':'disabled')+'>'+
+    '<span class="deckText"><small>混合牌堆</small><b>余 '+game.deck.length+' 张</b><small>'+(human()?'点击翻牌':'共 117 张')+'</small></span>'+
+    '<span class="back">'+sound+'</span></button>';
+  const shown=last?face(last.card):'<div class="slot">?</div>';
+  const info=last?'<small>上一张 · '+NAMES[last.seat]+'</small><b>'+describe(last.card)+'</b><small>'+
+    (brief[last.card.kind]||last.card.desc||(last.card.value===13?'同名免爆':PATRONS.includes(last.card.value)?'戴佳伟的恩人':'主播牌'))+'</small>':
+    '<small>本轮开局</small><b>正在发牌</b><small>从先手依次翻一张</small>';
+  $('center').innerHTML=draw+'<span class="divider"></span><div class="revealed">'+shown+'<div class="deckText">'+info+'</div></div>';
 }
 function bar() {
   const p=game.people[0];
   const playing=human();
   const finished=['round','over'].includes(game.phase);
   let title=playing?'轮到你了':finished?'本轮已结束':game.phase==='draw'?NAMES[moveSeat()]+'正在翻牌':NAMES[game.turn]+'正在选择';
-  let sub=playing?'点单翻拿一张，或点桌上的辅助牌加播。':game.events.at(-1).text;
+  let sub=playing?'继续翻一张，或者停牌锁定本轮分数。':game.events.at(-1).text;
   if(playing&&p.row.some(c=>c.kind==='chance'))sub='已持有第二次机会，遇到爆炸会自动救场。';
   else if(playing&&p.row.some(c=>c.kind==='cast'&&c.value===13))sub='留意恩人牌 10、7、2。再翻到戴佳伟不会爆炸。';
   else if(playing&&p.row.some(c=>c.kind==='cast'&&PATRONS.includes(c.value)))sub='你已有恩人牌，遇到戴佳伟（13）会触发爆炸。';
   if(playing&&distinct(p.row)===6)sub='还差一位不同主播就能凑七，额外拿 15 分。';
+  if(playing&&distinct(p.row)>=7)sub='已含 15 分奖励，继续翻牌仍有爆炸风险。';
+  if(game.phase==='draw' && game.tasks[0].source==='deal')title='正在发起始牌';
+  if(mustChoose())title='请处理'+(game.pending?.name||'发现');
   if(!live(p)&&!finished)title='你已'+(p.state==='bust'?'爆炸':'锁分')+' · 正在观战';
   const buttons=finished?action('review','本轮结算'):
-    action('single','单翻 1 张','primary',!playing)+action('stop','停牌 · '+score(p)+' 分','secondary',!playing);
+    mustChoose()?action('resume','继续选牌'):action('single','翻一张','primary',!playing)+action('stop','停牌 · '+score(p)+' 分','secondary',!playing);
   $('bar').innerHTML='<div class="msg"><i></i><div><b>'+title+'</b><p>'+sub+'</p></div></div><div class="buttons">'+buttons+'</div>';
 }
 function render() {
-  $('round').innerHTML='第 '+game.round+' / 6 轮 <span class="pips">'+Array.from({length:6},(_,i)=>'<i class="'+(i<game.round?'on':'')+'"></i>').join('')+'</span>';
+  $('round').innerHTML='第 '+game.round+' 轮 <span>目标 '+GOAL+' 分</span>';
   game.people.forEach(seat);
-  market();
+  center();
   bar();
   const totals=game.totals();
   $('played').textContent='已结算 '+game.history.length+' 轮';
   $('totals').innerHTML=game.people.slice().sort((a,b)=>totals[b.i]-totals[a.i]).map(p=>
     '<div class="scores '+(p.i===0?'you':'')+'">'+playerName(p)+'<small>'+tags[p.i]+'</small><b>'+totals[p.i]+'</b></div>').join('');
-  $('log').innerHTML=game.events.slice().reverse().map(e=>'<div class="logline '+(e.seat<0?'notice':'')+'" style="--dot:'+(dots[e.seat]||'#ffce79')+'">'+e.text+'</div>').join('');
+  const top=game.bestRounds();
+  $('peak').innerHTML='<span>单轮最高</span>'+(top.length?
+    '<b>'+NAMES[top[0].seat]+(top.length>1?'等':'')+' · '+top[0].points+' 分</b>':'<small>等待首轮结算</small>');
+  $('log').innerHTML=game.events.slice(-120).reverse().map(e=>'<div class="logline '+(e.seat<0?'notice':'')+'" style="--dot:'+(dots[e.seat]||'#ffce79')+'">'+e.text+'</div>').join('');
   $('log').scrollTop=0;
   lastIds=new Set(game.people.flatMap(p=>p.row.map(c=>c.id)));
   fit();
@@ -113,15 +124,15 @@ function choiceName(key) {
   const {p,c}=game.ref(key);
   return p.name+(c?'的'+describe(c):'');
 }
-function aidMenu(slot,chosen=[]) {
-  const c=game.market[slot];
+function aidMenu(chosen=[]) {
+  const c=game.pending;
   const choices=game.targets(c);
   // 交换时，两张牌的点击顺序不影响结算。
   const variants=c.kind==='swap'?[...choices,...choices.map(x=>x.slice().reverse())]:choices;
   const filtered=variants.filter(v=>chosen.every((k,i)=>v[i]===k));
   const keys=[...new Set(filtered.map(v=>v[chosen.length]).filter(Boolean))];
   const ready=keys.length===0;
-  const foot='<p class="hint">使用后，你还要连翻 2 张主播。离场即停。</p>';
+  const foot='<p class="hint">你已翻到这张牌，选择完成后立即生效。</p>';
   let content='<p>'+c.desc+'</p>';
   if(chosen.length)content+='<h3>已选　'+chosen.map(choiceName).join('　↔　')+'</h3>';
   if(!ready) {
@@ -133,7 +144,7 @@ function aidMenu(slot,chosen=[]) {
       content+='<div class="choice">'+(list[0][0]==='c'?'<b>'+p.name+'</b>':'')+
         list.map(key=>{
           const item=game.ref(key);
-          return action('target:'+key,item.c?describe(item.c):item.p.name,'pick');
+          return action('target:'+key,item.c?describe(item.c):item.p.name+' · '+score(item.p)+' 分','pick');
         }).join('')+'</div>';
     }
   } else {
@@ -148,32 +159,42 @@ function aidMenu(slot,chosen=[]) {
     if(c.kind==='steal')warn(game.people[0],a.c);
     if(c.kind==='give')warn(b.p,a.c);
   }
-  content+=foot+'<div class="footer">'+(chosen.length?action('undo','上一步','minor'):action('close','取消','minor'))+
-    (ready?action('confirm','确认加播'):'')+'</div>';
-  targeting={slot,chosen,move:{kind:'aid',slot,args:choices.find(v=>chosen.length===v.length&&chosen.every(x=>v.includes(x)))}};
-  openDialog('加播 · '+c.name,content);
+  content+=foot+'<div class="footer">'+(chosen.length?action('undo','上一步','minor'):action('pause','查看牌桌','minor'))+
+    (ready?action('confirm','确认使用'):'')+'</div>';
+  targeting={chosen,move:{kind:'aid',args:choices.find(v=>chosen.length===v.length&&chosen.every(x=>v.includes(x)))}};
+  openDialog('翻到「'+c.name+'」',content,true);
 }
 let targeting;
 function discovery() {
-  openDialog('发现 · 留下哪一张？','<p>选择一张作为加播的第一张，另一张弃掉。仍在场就继续翻第二张。</p><div class="choice">'+game.options.map((c,i)=>
-    action('pick:'+i,describe(c)+(clash(game.people[0].row,c)?' · 有冲突':''),'secondary')).join('')+'</div>',true);
+  openDialog('发现 · 留下哪一张？','<p>任选一张，照常执行其效果。另一张弃掉。</p><div class="choice">'+game.options.map((c,i)=>
+    action('pick:'+i,describe(c)+(clash(game.people[0].row,c)?' · 有冲突':''),'secondary')).join('')+'</div><div class="footer">'+action('pause','查看牌桌','minor')+'</div>',true);
 }
-function review() {
+function review(historyOnly=false) {
   const over=game.phase==='over';
   const totals=game.totals();
   const names=NAMES.filter((n,i)=>totals[i]===Math.max(...totals));
-  const title=over?'六轮结束':'第 '+game.round+' 轮结算';
-  const head=over?'<p class="reward">'+names.join('、')+(names.length>1?'并列第一':'获胜')+'</p>':
-    '<p>下一轮由'+NAMES[game.round%3]+'先手，两堆牌重新洗匀。</p>';
+  const title=historyOnly?'本局得分记录':over?'第 '+game.round+' 轮 · 全局结束':'第 '+game.round+' 轮结算';
+  const head=historyOnly?'<p>只统计已结算的轮次，达到 200 分的轮末决胜。</p>':over?'<p class="reward">'+names.join('、')+(names.length>1?'并列第一':'获胜')+'</p>':
+    '<p>下一轮由'+NAMES[game.round%3]+'先手，117 张牌重新洗匀。</p>';
   const line=(label,list,tag='td')=>'<tr><'+tag+'>'+label+'</'+tag+'>'+list.map(x=>'<'+tag+' class="'+(tag==='td'&&x===Math.max(...list)?'wins':'')+'">'+x+'</'+tag+'>').join('')+'</tr>';
-  const board='<table>'+line('轮次',NAMES,'th')+game.history.map((h,i)=>line(i+1,h)).join('')+line('总分',totals)+'</table>';
+  const highs=game.bestRounds();
+  const peak=highs.length?'<p class="hint">本局单轮最高　<b>'+highs[0].points+' 分</b><br>'+
+    highs.map(h=>NAMES[h.seat]+' · 第 '+h.round+' 轮').join('　')+'</p>':'';
+  const board=peak+'<div class="scrollTable"><table>'+line('轮次',NAMES,'th')+line('总分',totals)+
+    game.history.map((h,i)=>line(i+1,h)).reverse().join('')+'</table></div>';
   openDialog(title,head+board+'<div class="footer">'+action('close','查看牌桌','minor')+
-    (over?action('new','再玩一局'):action('next','下一轮'))+'</div>');
+    (historyOnly?'':over?action('new','再玩一局'):action('next','下一轮'))+'</div>');
 }
 function schedule() {
   clearTimeout(timer);
   if(modal.open||human())return;
-  if(game.phase==='discover'&&game.turn===0) {discovery();return}
+  if(mustChoose()) {
+    if(!deferred) {
+      if(game.phase==='discover') discovery();
+      else aidMenu();
+    }
+    return;
+  }
   if(['round','over'].includes(game.phase))return;
   const automatic=game.phase==='draw';
   timer=setTimeout(()=>{
@@ -181,9 +202,10 @@ function schedule() {
     if(game.phase==='draw')game.draw();
     else game.play(decide(game));
     update();
-  },fast?100:automatic?510:900);
+  },fast?80:automatic?(game.tasks[0].source==='deal'?285:420):710);
 }
 function update() {
+  deferred=false;
   render();
   if(['round','over'].includes(game.phase)) review();
   else schedule();
@@ -218,9 +240,11 @@ document.addEventListener('click',e=>{
   switch(cmd) {
     case 'stop':case 'single':if(human())play({kind:cmd});break;
     case 'inspect':inspect(+val);break;
-    case 'aid':if(human())aidMenu(+val);break;
-    case 'target':aidMenu(targeting.slot,[...targeting.chosen,val]);break;
-    case 'undo':aidMenu(targeting.slot,targeting.chosen.slice(0,-1));break;
+    case 'pause':deferred=true;closeDialog();break;
+    case 'resume':deferred=false;schedule();break;
+    case 'ledger':review(true);break;
+    case 'target':aidMenu([...targeting.chosen,val]);break;
+    case 'undo':aidMenu(targeting.chosen.slice(0,-1));break;
     case 'confirm':play(targeting.move);break;
     case 'pick':play({kind:'pick',index:+val});break;
     case 'close':dismiss();break;
