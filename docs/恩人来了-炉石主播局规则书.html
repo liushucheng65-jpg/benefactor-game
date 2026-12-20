@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>恩人来了！ · 炉石主播局试玩规则 v0.1</title>
+<title>恩人来了！ · 炉石主播局补充规则 v0.2</title>
 <style>
 @page { size: A4; margin: 0 }
 * { box-sizing: border-box }
@@ -50,9 +50,9 @@ em { font-style: normal; color: var(--red); font-weight: 900 }
 .facts { font-size: 10.4pt; color: var(--green); font-weight: 800; margin: 2.8mm 0 0 }
 .pair { height: 37mm; display: flex; align-items: center; justify-content: center; gap: 4.2mm;
         position: relative; padding-bottom: 2mm }
-.card { border: 1.55pt solid currentColor; border-radius: 2.4mm; text-align: center; color: var(--green);
+.card { border: 1.55pt solid currentColor; border-radius: 2.4mm; text-align: center; color: var(--red);
         width: 22mm; height: 30mm; background: white; display:flex; flex-direction:column; justify-content:center;
-        transform: rotate(9deg); box-shadow: 1mm 1mm 0 var(--sea); font-size: 10.6pt; font-weight: 800; line-height: 1.2 }
+        transform: rotate(9deg); box-shadow: 1mm 1mm 0 var(--rose); font-size: 10.6pt; font-weight: 800; line-height: 1.2 }
 .card:first-child { transform: rotate(-9deg); color: var(--red); box-shadow: -1mm 1mm 0 var(--rose) }
 .card b { font: 900 31pt/1.1 var(--number) }
 .pair span { font: 900 19pt var(--number); color: var(--ink) }
@@ -61,62 +61,56 @@ em { font-style: normal; color: var(--red); font-weight: 900 }
 .callout { padding: 3.6mm 5mm; background: var(--rose); border-left: 1.3mm solid var(--red) }
 .callout h2 { color: var(--red); font-size: 14pt; margin-bottom: 1.4mm }
 .callout p + p { margin-top: 1mm }
-.hands { display: grid; grid-template-columns: repeat(3,1fr); gap: 2.7mm; margin: 2.6mm 0 }
-.hand { padding: 3.1mm 3.6mm; background: var(--sea); font-size: 10.6pt }
-.hand h3 { display:flex; gap: 2mm; align-items: center; font-size: 13.5pt; margin-bottom: 1.2mm }
-.hand span { font-size: 10pt; font-weight: 700; color: var(--green); border-right: .6pt solid #8cb7ab; padding-right: 2mm }
-.hand:last-child { background: #ffefc7 }
-.hand:last-child span { color:#795315; border-color: #d2ac64 }
-.note { font-size: 10.4pt; line-height: 1.56; color: var(--muted) }
-.sequence { display: grid; grid-template-columns: 22mm 1fr; gap: 1.3mm 2mm }
-.sequence b { color: var(--green) }
-.sequence .note { grid-column: 1/-1; padding-top: .7mm }
-.reward { background: var(--ink); color: white; display: grid; grid-template-columns: 1fr 1fr;
-          padding: 3mm 4.5mm; gap: 5mm; font-size: 10.7pt; align-items: center; margin: 2.1mm 0 2.2mm }
-.reward b { color: var(--gold); font: 900 17pt var(--number); margin-left: 1mm }
-.reward div { display:flex; align-items: center; justify-content: space-between }
-.reward div + div { border-left: .65pt solid #658584; padding-left: 5mm }
+a { color: var(--green); text-underline-offset: .2em }
+.flow { display: grid; grid-template-columns: 24mm auto; column-gap: 3mm; row-gap: 1.7mm }
+.flow b { color: var(--green) }
+.flow div { min-width: 0 }
+.example { display:grid; grid-template-columns:1fr 1fr; border-block:.7pt solid var(--rule); margin: 2.8mm 0 2mm; padding: 2.8mm 0; gap: 4.4mm }
+.example div+div { padding-left: 4.4mm; border-left:.7pt solid var(--rule) }
+.example p { font-size:10.8pt; line-height:1.58 }
+.example h3 { font-size: 12.4pt; color: var(--green); margin-bottom:1.6mm }
+.example p+p { margin-top:1mm }
+.example b { font-weight: 800; white-space: nowrap }
 .back h1 { font-size: 26pt }
 .legend { font-size: 10.5pt; color:var(--muted); font-weight: 600 }
-table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 11pt; text-align: left }
-th { font-size: 10pt; height: 8.5mm; background: var(--ink); color: white; font-weight: 700 }
+table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 11.1pt; text-align: left }
+th { font-size: 10.1pt; height: 8.8mm; background: var(--ink); color: white; font-weight: 700 }
 td,th { padding: 0 3mm; border-bottom: .6pt solid var(--rule) }
-.ranks td { height: 7.2mm }
-.ranks td:first-child, .ranks td:nth-child(2) { width: 16%; font: bold 12pt var(--number) }
-.ranks tr td:nth-child(3) { font-weight: 700 }
-.ranks tr td:last-child { font-size: 10.2pt }
-.ranks tr.red { background: var(--rose); color: #a42d20 }
-.ranks tr.teal { background: var(--sea); color: #00554f }
-.strip { display:flex; align-items: center; justify-content: space-between; gap: 3mm; padding: 3mm 4mm;
-         background: var(--sea); margin: 2.1mm 0 2.6mm; font-size: 10.6pt }
-.strip strong { background: var(--gold); padding: .8mm 2.5mm; color: var(--ink) }
-.example p { line-height: 1.57; font-size: 10.9pt }
-.example p+p { margin-top: 2.1mm }
-.example b { color: var(--green) }
-.scores td { height: 8mm; border-right: .6pt solid var(--rule) }
-.scores td:first-child { border-left: .6pt solid var(--rule); color: #56716d; font: bold 9pt var(--number) }
-.scores td:last-child { background: var(--sea) }
-.scores th:not(:first-child) { text-align: center }
-.scores th:first-child { width: 24% }
-.scores th:last-child { width: 18% }
-@media print { body { background:white } .sheet { margin: 0; box-shadow: none } }
+td { height: 8.3mm }
+td:nth-child(1),td:nth-child(3) { font: bold 12pt var(--number) }
+td:nth-child(2) { font-weight: 700 }
+td:last-child { font-size: 10.5pt; color:var(--muted) }
+tr.special td { background: var(--sea); color: #00554f; font-weight: bold }
+tr.patron td { background: var(--rose); color: #a42d20; font-weight: bold }
+.chain { display:flex; align-items: center; gap:1.6mm; flex-wrap: wrap; margin:3mm 0 3.2mm }
+.chain b { display:grid; place-items:center; background:var(--paper); border: .9pt solid var(--rule); border-radius:1.3mm;
+           font: 900 16pt var(--number); width:10.5mm; height:14mm }
+.chain .highlight { background:var(--sea); color:var(--green); border-color: var(--green) }
+.chain strong { flex:1; text-align:center; font-size:12.4pt; color:var(--green); padding-left:2mm }
+.back .flow { grid-template-columns:25mm 1fr }
+.total { display:flex; align-items:center; justify-content:space-between; margin: 2.8mm 0 0; background:var(--ink);
+         color:white; padding: 2.8mm 4mm; font-size:10.6pt; gap:3mm }
+.total b { color:var(--gold); font-size: 12.3pt }
+@media print { body { background:white } .sheet { margin:0; box-shadow:none } }
 @media screen and (max-width: 800px) {
-  .sheet { width: 100%; height: auto; padding: 5vw; margin: 0 auto 4vw; gap: 5mm }
-  main { gap: 7mm }
-  .hero { grid-template-columns: 1fr }
-  h1 { font-size: 32pt }
-  .hands, .reward { grid-template-columns: 1fr }
-  .reward div+div { padding: 0; border: none }
-  .reward { gap: 2mm }
-  .strip,.spread { flex-wrap: wrap }
-  .strip { justify-content: flex-start }
-  .strip strong { order: -1; flex-basis: 100%; text-align: center }
+  .sheet { width:100%; height:auto; padding:5vw; margin:0 auto 4vw; gap:5mm }
+  main { gap:6mm }
+  .hero, .example { grid-template-columns:1fr }
+  .example div+div { padding: 3mm 0 0; border-left:0; border-top:.7pt solid var(--rule) }
+  h1 { font-size:32pt }
+  h2 { font-size:15pt }
+  .hero br { display:none }
+  .spread,.total { flex-wrap:wrap }
+  .chain strong { flex-basis:100%; margin-top:2mm }
+  .chain b { width: 10.4vw; height: 14vw }
+  .chain { justify-content:space-between; gap:1vw }
   header,footer { gap: 3mm }
   header > span:last-child,footer { font-size: 8pt }
-  th,td { padding: 0 1.2mm }
-  .ranks tr td:last-child { font-size: 9pt }
-  .scores th { font-size: 8.4pt }
+  th,td { padding:1.1mm 1.2mm }
+  td:last-child { font-size:9.6pt }
+  th,td:nth-child(2) { font-size:10pt }
   .folio, .brand { flex-shrink:0 }
+  .flow,.back .flow { grid-template-columns:21mm 1fr; column-gap:2mm }
 }
 </style>
 </head>
@@ -124,106 +118,102 @@ td,th { padding: 0 3mm; border-bottom: .6pt solid var(--rule) }
 <article class="sheet">
   <header>
     <span class="brand"><span class="signal"><i></i><i></i><i></i><i></i><i></i></span>炉石主播局</span>
-    <span>非官方试玩规则　 /　 v0.1</span>
+    <span>《翻转 7》非官方补充规则　 v0.2</span>
   </header>
   <main>
     <section class="hero">
       <div>
         <h1>恩人来了！</h1>
-        <div class="facts">2 至 6 人　 /　 一副扑克　 /　 4 轮定胜负</div>
-        <p>戴佳伟坐镇，你已拿到全场最大的 13 点。<br>现在，狗贼想跟你连麦。接不接？</p>
+        <div class="facts">14 位主播　 /　 85 张主播牌　 /　 3 位恩人</div>
+        <p>翻到第二张戴佳伟，放心留下，已经有 26 分了。<br>但要是下一张来了狗贼呢？</p>
       </div>
       <figure class="pair">
-        <div class="card"><b>K</b>戴佳伟</div><span>+</span><div class="card"><b>3</b>狗贼</div>
-        <strong>同框就爆！</strong>
+        <div class="card"><b>13</b>戴佳伟</div><span>+</span><div class="card"><b>13</b>戴佳伟</div>
+        <strong>26 分，算 1 位</strong>
       </figure>
     </section>
     <section>
-      <h2><small>01</small> 每人开一个直播间</h2>
-      <p>去掉大小王，洗匀 52 张牌。任选一人发牌，从其左手边起顺时针每人发 1 张明牌，最后发给自己。你面前的一排牌就是你的直播间。花色无关，A 算 1 点，J、Q、K 依次算 11、12、13 点。</p>
+      <h2><small>01</small> 跟基础版一起玩</h2>
+      <p>按背面的牌表把数字对应到主播。照常轮流选择要牌或停牌。发牌、行动牌和整局胜负沿用基础版。每次拿到主播牌，先检查自己本轮的牌列有没有爆炸，别人的牌不参与判定。</p>
+      <p style="margin-top:1.5mm">安全留下 <b>7 位不同的主播</b>，就按基础版的「翻转 7」结算。凑七数人名，计分看每张牌。</p>
+    </section>
+    <section>
+      <h2><small>02</small> 谁和谁会爆炸？</h2>
+      <div class="flow">
+        <b>通常情况</b><div>同一位主播出现两次就爆炸。没有获救的话，你退出本轮，本轮得 0 分。</div>
+        <b>戴佳伟</b><div><b>同名不爆。</b>有几张就加几个 13 分，凑七时合起来只算 1 位主播。哪怕 6 张都翻到，也不用交出「第二次机会」。</div>
+      </div>
     </section>
     <section class="callout">
-      <h2>每进一张牌，先看你的直播间炸没炸</h2>
-      <p><b>同名爆炸</b>　同一位主播出现两次就爆，哪怕花色不同。</p>
-      <p><b>恩人爆炸</b>　戴佳伟（K）碰到神棍老师（4）、狗贼（3）、驴哥（2）、春哥（A）中的<em>任意一位</em>就爆，谁先来都一样。不同恩人可以同框。</p>
-      <p><b>爆炸立刻停抽，本轮记 0 分。</b>之前各轮的分数保留。桌子中央和别人面前的牌都不算。</p>
+      <h2>戴佳伟的三位恩人</h2>
+      <p><em>神棍老师（10）　狗贼（7）　王师傅（2）</em></p>
+      <p>戴佳伟与其中任意一位同场，就触发爆炸。谁先来都一样。三位恩人可以彼此同场，但各自仍怕同名。驴哥和春哥都可以跟戴佳伟同场。</p>
     </section>
     <section>
-      <h2><small>02</small> 翻一位嘉宾，再一起亮手势</h2>
-      <p>发牌人翻开牌堆顶 1 张牌放在桌中央，作为嘉宾。喊“三、二、一”，仍在直播的人同时出手。</p>
-      <div class="hands">
-        <div class="hand"><h3><span>握拳</span>下播</h3>立即锁定本轮得分。<br>本轮不再拿牌或出手。</div>
-        <div class="hand"><h3><span>一指</span>盲抽</h3>从牌堆顶拿 1 张未知牌，<br>翻开加入自己的直播间。</div>
-        <div class="hand"><h3><span>两指</span>抢麦</h3>只有你抢，嘉宾归你。<br>至少两人抢，就撞麦了！</div>
+      <h2><small>03</small> 有「第二次机会」就能救</h2>
+      <p>普通同名和恩人相遇都能救。消耗 1 张「第二次机会」，<b>只丢掉刚翻出的那张主播牌</b>，原有的牌全留下。即使新牌同时撞上多张旧牌，也只消耗一次机会。</p>
+      <div class="example">
+        <div>
+          <h3>先有戴佳伟，后遇狗贼</h3>
+          <p>已有两张戴佳伟，又翻到狗贼。</p>
+          <p>弃掉机会牌和狗贼，留下两张戴佳伟。<br>仍是 <b>26 分、1 位主播</b>。</p>
+        </div>
+        <div>
+          <h3>先有两位恩人，后遇戴佳伟</h3>
+          <p>已有神棍老师和王师傅，又翻到戴佳伟。</p>
+          <p>弃掉机会牌和戴佳伟，留下两位恩人。<br>仍是 <b>12 分、2 位主播</b>。</p>
+        </div>
       </div>
-      <div class="sequence">
-        <b>撞麦</b><div>弃掉嘉宾，<strong>每个抢麦的人各盲抽 2 张</strong>。无人抢也弃掉嘉宾。</div>
-        <b>发牌顺序</b><div>先锁分，再按开局顺序逐人拿牌，每人抽完再换人。每拿一张先判爆。安全凑满 7 张就自动下播，其他人继续。爆炸或下播，立刻停抽。</div>
-        <b>再来一次</b><div>重复翻嘉宾和亮手势。开始翻牌前若只剩一人，就不翻嘉宾，剩下的人只能下播或盲抽。所有人都下播或爆炸后，本轮结束。</div>
-      </div>
-    </section>
-    <section>
-      <h2><small>03</small> 下播算分，四轮比总分</h2>
-      <p>下播时，把自己的点数相加，再算下列奖励。两项能叠加，每项每轮最多拿一次。</p>
-      <div class="reward">
-        <div>至少 3 位不同恩人 <b>+13</b></div><div>安全凑满 7 张牌 <b>+7</b></div>
-      </div>
-      <p>记分后收齐 52 张牌重洗，顺时针换下一位发牌。打完 4 轮，总分最高的人获胜，同分并列。</p>
+      <p>遇到连翻时，逐张判定。获救后继续翻完剩余张数。若爆炸出局或成功凑七，立即停止连翻。</p>
     </section>
   </main>
-  <footer><span>翻到背面查主播点数、看抢麦示例、记下每轮得分</span><span class="folio">01 / 02</span></footer>
+  <footer><span>配合 <a href="https://cdn.svc.asmodee.net/production-asmodeeca/uploads/2025/12/FLIP_7-RULES.pdf">《Flip 7》基础版规则书</a> 使用　 ·　 背面有牌表和凑七示例</span><span class="folio">01 / 02</span></footer>
 </article>
 <article class="sheet back">
   <header>
     <span class="brand"><span class="signal"><i></i><i></i><i></i><i></i><i></i></span>炉石主播局</span>
-    <span>恩人来了！　 /　 桌边速查</span>
+    <span>恩人来了！　 /　 牌表与判例　 v0.2</span>
   </header>
   <main>
     <section>
-      <div class="spread" style="margin-bottom:3mm"><h1>今天谁来连麦？</h1><span class="legend">每位主播对应一个点数，各有 4 张</span></div>
-      <table class="ranks" aria-label="主播与扑克牌点数">
-        <colgroup><col style="width:14%"><col style="width:14%"><col style="width:24%"><col></colgroup>
-        <thead><tr><th>扑克</th><th>点数</th><th>主播</th><th>同框提示</th></tr></thead>
+      <div class="spread" style="margin-bottom:3.2mm"><h1>主播牌表</h1><span class="legend">14 位主播，共 85 张　 /　 其中恩人牌 19 张</span></div>
+      <table class="ranks" aria-label="主播牌表">
+        <colgroup><col style="width:15%"><col style="width:26%"><col style="width:15%"><col></colgroup>
+        <thead><tr><th>点数</th><th>主播</th><th>张数</th><th>牌面提示</th></tr></thead>
         <tbody>
-          <tr class="red"><td>K</td><td>13</td><td>戴佳伟</td><td>遇到 A、2、3、4 或另一张 K 就爆</td></tr>
-          <tr><td>Q</td><td>12</td><td>安德罗妮</td><td rowspan="8" style="border-left:1px solid var(--rule);padding-left:5mm"><b>这八位只怕同名</b><br>与戴佳伟或任一恩人都能同框。<br><br>例如，先抽到王师傅（J），<br>再抽到另一张 J，就算花色不同，<br>本轮也只得 0 分。</td></tr>
-          <tr><td>J</td><td>11</td><td>王师傅</td></tr>
-          <tr><td>10</td><td>10</td><td>少帮主</td></tr>
-          <tr><td>9</td><td>9</td><td>囚徒</td></tr>
-          <tr><td>8</td><td>8</td><td>萌太奇</td></tr>
-          <tr><td>7</td><td>7</td><td>啦啦啦</td></tr>
-          <tr><td>6</td><td>6</td><td>涛妹</td></tr>
-          <tr><td>5</td><td>5</td><td>毕游侠</td></tr>
-          <tr class="teal"><td>4</td><td>4</td><td>神棍老师</td><td rowspan="4" style="border-left:1px solid var(--rule);padding-left:5mm"><b>四位恩人</b><br>见戴佳伟或见到自己都会爆。<br>集齐三位或四位，下播都只加 13 分。</td></tr>
-          <tr class="teal"><td>3</td><td>3</td><td>狗贼</td></tr>
-          <tr class="teal"><td>2</td><td>2</td><td>驴哥</td></tr>
-          <tr class="teal"><td>A</td><td>1</td><td>春哥</td></tr>
+          <tr class="special"><td>13</td><td>戴佳伟</td><td>6</td><td>同名不爆，每张计 13 分</td></tr>
+          <tr><td>12</td><td>衣锦夜行</td><td>12</td><td>同名触发爆炸</td></tr>
+          <tr><td>11</td><td>驴哥</td><td>11</td><td>同名触发爆炸</td></tr>
+          <tr class="patron"><td>10</td><td>神棍老师</td><td>10</td><td>恩人，遇戴佳伟触发爆炸</td></tr>
+          <tr><td>9</td><td>安德罗妮</td><td>9</td><td>同名触发爆炸</td></tr>
+          <tr><td>8</td><td>啦啦啦</td><td>8</td><td>同名触发爆炸</td></tr>
+          <tr class="patron"><td>7</td><td>狗贼</td><td>7</td><td>恩人，遇戴佳伟触发爆炸</td></tr>
+          <tr><td>6</td><td>墨衣</td><td>6</td><td>同名触发爆炸</td></tr>
+          <tr><td>5</td><td>方丈</td><td>5</td><td>同名触发爆炸</td></tr>
+          <tr><td>4</td><td>春哥</td><td>4</td><td>同名触发爆炸</td></tr>
+          <tr><td>3</td><td>瓦莉拉</td><td>3</td><td>同名触发爆炸</td></tr>
+          <tr class="patron"><td>2</td><td>王师傅</td><td>2</td><td>恩人，遇戴佳伟触发爆炸</td></tr>
+          <tr><td>1</td><td>赤小兔</td><td>1</td><td>只有 1 张</td></tr>
+          <tr><td>0</td><td>谭涛</td><td>1</td><td>0 分，凑七算 1 位</td></tr>
         </tbody>
       </table>
-    </section>
-    <section class="example">
-      <h2>手里有戴佳伟，还敢抢狗贼？</h2>
-      <div class="strip"><span>你有 <b>K + 8</b>，共 21 分</span><strong>桌中央翻出 3 · 狗贼</strong><span>对手有 <b>4 + A</b>，共 5 分</span></div>
-      <p><b>你握拳，对手抢麦。</b> 你锁定 21 分。对手抢到第三位恩人，下次下播得 4 + 1 + 3 + 13 = <b>21 分</b>。</p>
-      <p><b>假如你也抢麦。</b> 就算你有戴佳伟，也可以赌对手会抢狗贼。撞麦就能弃掉狗贼，连抽两张追分。要是对手没抢，狗贼就会进你的直播间，碰上戴佳伟，<em>当场爆炸</em>。</p>
-      <p><b>果然撞麦！</b> 弃掉狗贼。你先抽，牌堆顶是 4、7、2。第一张神棍老师就让你爆炸，得 <em>0 分</em>，立刻停抽。对手接着拿 7 和 2，下播得 4 + 1 + 7 + 2 + 13 = <b>27 分</b>。</p>
     </section>
     <section>
-      <div class="spread"><h2>四轮记分表</h2><span class="legend">爆炸记 0　 /　 下播记点数总和加奖励</span></div>
-      <table class="scores" aria-label="六人四轮记分表">
-        <thead><tr><th>玩家</th><th>第 1 轮</th><th>第 2 轮</th><th>第 3 轮</th><th>第 4 轮</th><th>总分</th></tr></thead>
-        <tbody>
-          <tr><td>1</td><td></td><td></td><td></td><td></td><td></td></tr>
-          <tr><td>2</td><td></td><td></td><td></td><td></td><td></td></tr>
-          <tr><td>3</td><td></td><td></td><td></td><td></td><td></td></tr>
-          <tr><td>4</td><td></td><td></td><td></td><td></td><td></td></tr>
-          <tr><td>5</td><td></td><td></td><td></td><td></td><td></td></tr>
-          <tr><td>6</td><td></td><td></td><td></td><td></td><td></td></tr>
-        </tbody>
-      </table>
+      <h2>用手头的基础版配牌</h2>
+      <p>保留原有的 0 至 12 点牌，直接对照上表认主播。另备 6 张牌背相同的戴佳伟，标上 13 点。原有的 9 张行动牌和 6 张计分修正牌照常使用。</p>
+      <div class="total"><span>85 张主播牌　+　9 张行动牌　+　6 张计分修正牌</span><b>共 100 张</b></div>
+    </section>
+    <section>
+      <h2>已经七张牌，怎么还没凑七？</h2>
+      <div class="chain"><b class="highlight">13</b><b class="highlight">13</b><b>12</b><b>11</b><b>9</b><b>8</b><b>4</b><strong>7 张牌　 /　 6 位主播　 /　 70 分</strong></div>
+      <p>两张戴佳伟都计分，但只占一个名字。还差一位不同的主播。假设你有一张「第二次机会」，接下来依次翻到王师傅和谭涛。</p>
+      <div class="flow" style="margin-top:3mm">
+        <b>先翻到 2</b><div>王师傅和戴佳伟相遇。用掉机会，弃掉王师傅。你仍有 6 位主播。</div>
+        <b>再翻到 0</b><div>谭涛只有 0 分，却是第七位不同的主播。全桌本轮立即结束。没有其他计分修正时，加上凑七奖励，你本轮得 <b>70 + 15 = 85 分</b>。</div>
+      </div>
     </section>
   </main>
-  <footer><span>点数只用于计分，称号与互动只用于本桌游戏。主播名单为试玩暂定版。</span><span class="folio">02 / 02</span></footer>
+  <footer><span>只数留在自己面前的不同主播。行动牌和计分修正牌都不占凑七名额。</span><span class="folio">02 / 02</span></footer>
 </article>
 </body>
 </html>
