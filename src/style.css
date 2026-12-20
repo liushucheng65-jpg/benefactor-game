@@ -28,7 +28,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) clamp(252px,22vw,325px);ga
 .rivals section{flex:1;width:50%;min-width:0}
 .rivals section+section{border-left:1px solid var(--line)}
 [id^=seat]{--w:clamp(60px,min(5.6vw,9.1vh),96px);padding:5px 8px;text-align:center;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:10px}
-#seat0{--w:clamp(76px,min(7vw,11.5vh),110px)}
+.felt>[id^=seat]{--w:clamp(76px,min(7vw,11.5vh),110px)}
 .who{justify-content:center;gap:10px;line-height:1.2}
 .name{gap:8px;font-weight:750;font-size:16px}
 .badge{display:inline-grid;place-items:center;flex-shrink:0;width:30px;height:30px;background:#7cdbc4;color:#0f3431;border-radius:50%;font-size:14px;font-weight:900;border:2px solid #ffffff44}
@@ -136,7 +136,7 @@ dialog .reward{font-size:25px;color:var(--gold);font-weight:800}
   .game,aside{gap:8px}#bar{min-height:69px;padding:8px 16px}
   .felt{padding:11px 18px}.center{padding:6px 0}
   aside section{padding:12px 14px}
-  [id^=seat]{gap:7px}#seat0{--w:clamp(64px,10.4vh,80px)}
+  [id^=seat]{gap:7px}.felt>[id^=seat]{--w:clamp(64px,10.4vh,80px)}
 }
 @media(max-width:1050px){
   .brand small{display:none}
@@ -154,7 +154,7 @@ dialog .reward{font-size:25px;color:var(--gold);font-weight:800}
   .felt{padding:12px 8px;grid-template-rows:1fr auto 1.12fr;border-radius:19px}
   .rivals section{padding:4px}
   [id^=seat]{--w:clamp(49px,14.2vw,70px);gap:10px}
-  #seat0{--w:clamp(67px,18vw,84px)}
+  .felt>[id^=seat]{--w:clamp(67px,18vw,84px)}
   .who{gap:5px;flex-wrap:wrap}.name{font-size:13px;gap:5px}
   .badge{width:22px;height:22px;font-size:11px;border:0}
   .stat strong{font-size:17px}

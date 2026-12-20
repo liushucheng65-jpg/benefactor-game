@@ -4,7 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>恩人来了！ · 炉石主播局 v0.5.0</title>
-  <style>/*STYLE*/</style>
+  <style>/*STYLE*/
+/*LOBBY*/</style>
 </head>
 <body>
   <header class="nav">
@@ -13,9 +14,12 @@
     <div class="tools">
       <button id="speed" title="调整电脑与连翻速度">1× 速度</button>
       <button id="help">规则书</button>
+      <button id="home" hidden>回大厅</button>
       <button id="reset">重新开局</button>
     </div>
   </header>
+  <div id="hall" hidden></div>
+  <div id="toast" role="status" hidden></div>
   <main>
     <div class="game">
       <div class="felt">
@@ -36,5 +40,6 @@
   <script>/*TABLE*/</script>
   <script>/*BOTS*/</script>
   <script>/*UI*/</script>
+  <script>/*ONLINE*/</script>
 </body>
 </html>

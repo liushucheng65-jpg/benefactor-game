@@ -1,0 +1,92 @@
+[hidden]{display:none!important}
+#toast{position:fixed;left:50%;bottom:7vh;transform:translateX(-50%);z-index:10;background:#ffdfa2;color:#3a2e11;border-radius:12px;padding:12px 20px;box-shadow:0 8px 40px #0006;font-weight:700;text-align:center;max-width:95vw;width:max-content}
+body:is([data-mode=home],[data-mode=lobby]){background:radial-gradient(ellipse at 26% 45%,#16524a88,transparent 65%),#0b2021}
+#hall{display:grid;place-content:center;justify-items:center;min-height:calc(100dvh - 88px);padding:28px 19px 64px}
+.welcome{display:grid;grid-template-columns:1.22fr 1fr;width:min(980px,95vw);border-radius:28px;overflow:hidden;border:1px solid #ddfff640;box-shadow:0 30px 70px #0003}
+.poster{position:relative;isolation:isolate;overflow:hidden;text-align:center;padding:46px 10px 0;background:repeating-linear-gradient(33deg,transparent 0 2px,#fff1bc08 2px 3px),radial-gradient(ellipse at 50% 85%,#258675,#114941 73%,#103936)}
+.poster:before,.poster:after{content:"";position:absolute;inset:11px;border:1px solid #ffda8752;border-radius:19px;z-index:-1}
+.poster:after{inset:42% auto auto 50%;width:410px;height:410px;border-radius:50%;box-shadow:0 0 0 26px #ffedbc09,0 0 0 52px #ffedbc09;transform:translateX(-50%)}
+.kicker{font-weight:750;font-size:14px;color:var(--gold);letter-spacing:.16em}
+.poster h1{font-size:clamp(40px,5vw,65px);font-weight:950;letter-spacing:-.045em;line-height:1.2;margin:12px 0;color:var(--paper)}
+.poster p{font-size:16px;color:#daede4;line-height:1.7;margin:0}
+.fan{position:absolute;inset:auto 0 0;height:55%;display:grid;place-items:center;--w:clamp(105px,13vw,153px)}
+.fan .card{grid-area:1/1;margin:0;transform:rotate(-19deg) translate(-83%,5%);box-shadow:0 10px 22px #032e3599,0 4px 0 #d3b288;pointer-events:none;animation:none}
+.fan .card.dai{transform:translateY(-6%);z-index:2}
+.fan .card:last-child{transform:rotate(19deg) translate(83%,5%)}
+.panel{background:#133031;padding:clamp(25px,4vw,55px);display:flex;flex-direction:column;gap:15px}
+.panel h2{font-weight:850;font-size:26px;line-height:1.3;margin:0 0 10px}
+.panel label,.panel p,.panel h2 span{font-size:14px;color:var(--sub);margin:0 0 -6px;font-weight:500}
+.panel input,#share{width:100%;min-width:0;font:inherit;font-size:16px;background:#091f20;border:1px solid #638b824f;color:var(--paper);border-radius:10px;padding:14px;outline-color:var(--green)}
+.panel input::placeholder{color:#90aaa3}
+.panel .primary{box-shadow:inset 0 -3px 0 #0002}
+.or,.join,.roomHead,.spot{display:flex;align-items:center;gap:12px}
+.or{color:var(--sub);font-size:13px;margin:8px 0}
+.or:before,.or:after{content:"";height:1px;background:var(--line);flex:1}
+.join button{min-width:88px}
+.practice{color:var(--green);padding:10px 0;margin-top:5px;font-weight:600}
+#hall footer{font-size:12px;text-align:center;margin-top:28px}
+#hall a{color:#88aaa2;text-decoration:none}
+.waiting{width:min(760px,94vw);border-radius:24px;border:1px solid var(--line)}
+.roomHead{padding-bottom:17px;border-bottom:1px solid var(--line);margin-bottom:11px;flex-wrap:wrap}
+.roomHead>div,.waiting .footer button:first-child{margin-right:auto}
+.roomHead strong{font:800 38px/1.35 Arial;letter-spacing:.09em}
+.waiting h2{font-size:19px;margin:0}
+.slots{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.spot{background:#ffffff08;border:1px solid var(--line);min-width:0;border-radius:12px;min-height:65px;padding:11px}
+.spot b,.nick{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.spot small,.spot button{margin-left:auto;color:var(--green);white-space:nowrap}
+.spot button{color:var(--gold);font-size:12px}
+.spot.vacant{border-style:dashed;background:none;color:#92ada6}
+.spot i{font:23px Arial;width:30px;text-align:center}
+.waiting .footer{gap:8px;flex-wrap:wrap}
+.waiting button:disabled{opacity:.45}
+[data-mode=play] .rivals .who{flex-wrap:wrap;gap:5px}
+[data-mode=play] .name{min-width:0;max-width:100%}
+[data-mode=play] .rivals .name{font-size:13px}
+[data-mode=play] .scores{gap:5px;padding:6px 0}
+[data-mode=play] .scores .name{font-size:14px}
+[data-mode=play] .scores small{flex-shrink:0}
+[data-mode=play] .scrollTable th{max-width:8em;overflow-wrap:anywhere;min-width:3.5em}
+[data-mode=play] .scrollTable td{white-space:nowrap}
+[data-mode=play] .rivals .card span{font-size:clamp(9px,calc(var(--w)*.18),12px)}
+[data-mode=play] .rivals .label.count{display:none}
+[data-mode=play] .rivals .stat strong{font-size:17px}
+[data-mode=play] .rivals .badge{width:21px;height:21px;font-size:11px}
+[data-mode=play] .rivals .who .ai{display:none}
+:is([data-seats="5"],[data-seats="6"]) .rivals [id^=seat]{padding-inline:3px;--w:clamp(48px,4.4vw,77px)}
+:is([data-seats="5"],[data-seats="6"]) .rivals .name{max-width:72%}
+@media(max-width:900px){
+  .tools button{padding-inline:8px}
+  .fan{--w:12.8vw;height:50%}
+}
+@media(max-width:700px){
+  .welcome{width:min(94vw,440px);grid-template-columns:1fr;border-radius:20px}
+  #hall{padding:4px 0 22px;min-height:auto}
+  .poster{text-align:left;padding:31px 15px 26px 25px}
+  .poster h1{font-size:clamp(25px,7vw,34px);margin:9px 0}
+  .poster p,.kicker{font-size:12px}
+  .fan{--w:clamp(50px,14vw,63px);inset:0 0 0 53%;height:auto}
+  .fan .card span{font-size:9px}.fan .card em{font-size:8px}
+  .panel{gap:12px;padding:20px}
+  .panel h2{font-size:20px;margin-bottom:4px}
+  .panel input{padding:11px}
+  .roomHead{gap:7px}.roomHead>div{width:100%}
+  .roomHead button{flex:1;font-size:13px}
+  .slots{grid-template-columns:1fr;gap:6px}.spot{min-height:43px;padding:6px}
+  .waiting .footer button{font-size:13px;min-width:0;padding:8px}
+  [data-mode=play] .rivals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px}
+  [data-seats="2"] .rivals{grid-template-columns:1fr}
+  [data-mode=play] .rivals section{width:100%;border:0;gap:5px}
+  [data-mode=play] .rivals .who{gap:3px}
+  [data-mode=play] .rivals .name{font-size:12px;max-width:65%}
+  [data-mode=play] .rivals .label{font-size:10px}
+  [data-mode=play] .rivals .badge{display:none}
+  :is([data-seats="4"],[data-seats="6"]) .rivals section:last-child{grid-column:1/-1}
+  :is([data-seats="4"],[data-seats="5"],[data-seats="6"]) .rivals [id^=seat]{--w:46px}
+  [data-seats="6"] .game{min-height:790px}
+  :is([data-seats="4"],[data-seats="5"]) .game{min-height:695px}
+  [data-mode=play] .felt{grid-template-rows:auto 1fr 1fr}
+  [data-mode=play] .center{padding:8px 2px}
+  [data-mode=play] .footer{flex-wrap:wrap;gap:9px}
+  [data-mode=play] .msg p{overflow-wrap:anywhere}
+}

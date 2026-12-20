@@ -1,0 +1,191 @@
+'use strict';
+// file: 保留离线试玩。通过站点访问时，由服务器分配座位并推进游戏。
+const network=(()=>{
+  const hall=$('hall'),main=document.querySelector('main');
+  let auth=null,poll,notice,waiting=false,lost=false,epoch=0;
+  const store=(k,value)=>{
+    try {
+      const db=k==='seat'?sessionStorage:localStorage;
+      const key='enren:'+k;
+      if(value===undefined)return JSON.parse(db.getItem(key));
+      if(value===null)db.removeItem(key);
+      else db.setItem(key,JSON.stringify(value));
+    } catch {return null}
+  };
+  const invite=()=>new URLSearchParams(location.search).get('room')||'';
+  function toast(text,hold=false) {
+    clearTimeout(notice);
+    const el=$('toast');
+    el.hidden=!text;
+    el.textContent=text;
+    if(!hold)notice=setTimeout(()=>el.hidden=true,3200);
+  }
+  function layout(mode) {
+    const playing=mode==='play',local=mode==='local';
+    document.body.dataset.mode=mode;
+    main.hidden=!local&&!playing;
+    hall.hidden=!main.hidden;
+    $('round').hidden=main.hidden;
+    $('reset').hidden=main.hidden;
+    $('reset').textContent=playing?'离开房间':'重新开局';
+    $('speed').hidden=$('home').hidden=!local;
+    if(!playing) document.body.removeAttribute('data-seats');
+    if(!main.hidden)hall.replaceChildren();
+  }
+  function tableSeats(n) {
+    document.body.dataset.seats=n;
+    const rivals=document.querySelector('.rivals');
+    rivals.innerHTML=Array.from({length:n-1},(_,i)=>'<section id="seat'+((mySeat+i+1)%n)+'"></section>').join('');
+    document.querySelector('.felt>section:last-child').id='seat'+mySeat;
+  }
+  function reset() {
+    clearTimeout(timer);clearTimeout(poll);epoch++;
+    if(modal.open)closeDialog();
+    auth=room=game=null;
+    store('seat',null);mySeat=0;lastIds.clear();
+    waiting=false;lost=false;
+    history.replaceState(null,'',location.pathname);
+    toast('');home();
+  }
+  function home() {
+    layout('home');
+    hall.innerHTML='<div class="welcome">'+
+      '<section class="poster"><div class="kicker">2 – 6 人　 /　 200 分决胜</div>'+
+      '<h1>再翻一张？</h1><p>同名会爆，戴佳伟除外。<br>小心他的三位恩人。</p>'+
+      '<div class="fan" aria-hidden="true">'+[7,13,10].map(value=>face({kind:'cast',name:CAST[value],value})).join('')+'</div></section>'+
+      '<form id="entry" class="panel"><h2>联机大厅</h2>'+
+      '<label for="nickname">你的昵称</label><input id="nickname" placeholder="取个名字吧" maxlength="8" autocomplete="nickname" required>'+
+      '<button type="button" class="primary" data-net="create">创建房间</button>'+
+      '<div class="or">或加入好友的房间</div>'+
+      '<div class="join"><input id="code" aria-label="房间码" inputmode="numeric" placeholder="6 位房间码" maxlength="6" autocomplete="off"><button type="button" data-net="join" class="secondary">加入</button></div>'+
+      '<button type="button" class="practice" data-net="practice">单人练习　·　与两位电脑对战　→</button></form></div>'+
+      '<footer><a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener">苏ICP备2026094307号-2</a></footer>';
+    $('nickname').value=store('name')||'';
+    if(/^\d{6}$/.test(invite()))$('code').value=invite();
+    $('entry').onsubmit=e=>{e.preventDefault();enter($('code').value?'join':'create')};
+  }
+  function enter(op) {
+    const name=$('nickname').value.trim(),code=$('code').value.trim();
+    if(!name){$('nickname').focus();return toast('先填一个昵称')}
+    if(op==='join'&&!/^\d{6}$/.test(code)){$('code').focus();return toast('请填写 6 位房间码')}
+    send(op,{name,code});
+  }
+  function lobby() {
+    layout('lobby');
+    const {host,players,code}=room;
+    const owner=host===mySeat,ready=players[mySeat].ready;
+    const canStart=players.length>=2&&players.every((p,i)=>i===host||p.ready);
+    const slots=Array.from({length:6},(_,i)=>{
+      const p=players[i];
+      if(!p)return '<div class="spot vacant"><i>+</i>等待加入</div>';
+      return '<div class="spot"><span class="badge" style="background:'+dots[i]+'">'+(i+1)+'</span><b>'+p.name+(i===mySeat?'（你）':'')+'</b>'+
+        (owner&&p.bot?'<button data-net="remove" data-index="'+i+'">移除电脑</button>':
+          '<small>'+(i===host?'房主':p.bot?'电脑':p.ready?'已准备':'未准备')+'</small>')+'</div>';
+    }).join('');
+    hall.innerHTML='<section class="panel waiting"><div class="roomHead"><div><div class="kicker">房间码</div><strong>'+code+'</strong></div>'+
+      '<button class="minor" data-net="copy">复制房间码</button><button class="secondary" data-net="invite">复制邀请链接</button></div>'+
+      '<h2>房间成员 <span>'+players.length+' / 6</span></h2><div class="slots">'+slots+'</div>'+
+      '<p>至少 2 人，所有人准备后由房主开局。刷新本页可回到原座位。</p>'+
+      '<div class="footer"><button class="minor" data-net="leave">离开房间</button>'+
+      (owner?'<button class="minor" data-net="add" '+(players.length>=6?'disabled':'')+'>添加电脑</button>'+
+        '<button class="primary" data-net="start" '+(!canStart?'disabled':'')+'>开始游戏</button>':
+        '<button class="'+(ready?'secondary':'primary')+'" data-net="ready">'+(ready?'取消准备':'准备')+'</button>')+'</div></section>';
+  }
+  function applyState(next) {
+    if(next.same||room&&next.rev<=room.rev)return;
+    const prev=room;
+    room=next;mySeat=room.self;
+    if(!next.game) {
+      if(game&&modal.open)closeDialog();
+      game=null;lastIds.clear();
+      lobby();return;
+    }
+    const fresh=!game||prev?.match!==room.match;
+    const changed=fresh||game.eventCount!==next.game.eventCount||game.phase!==next.game.phase;
+    if(fresh) {
+      lastIds.clear();
+      layout('play');tableSeats(next.players.length);
+    }
+    game=Object.assign(Object.create(Table.prototype),next.game);
+    const ended=['over','round'].includes(game.phase);
+    if(changed) {
+      if(modal.open&&(fresh||modal.dataset.required==='true'||prev?.game?.round!==game.round||ended))closeDialog();
+      update();
+    } else {
+      render();
+      if(ended&&prev.host!==room.host)review();
+    }
+  }
+  async function send(op,extra={}) {
+    const sync=op==='sync';
+    if(waiting)return;
+    if(!sync)waiting=true;
+    const id=++epoch;
+    clearTimeout(poll);
+    const abort=new AbortController(),timeout=setTimeout(()=>abort.abort(),6000);
+    let soon=false;
+    try {
+      const result=await fetch('./api',{method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({op,...auth,rev:room?.rev,...extra}),signal:abort.signal});
+      const next=await result.json();
+      if(id!==epoch)return;
+      if(!result.ok) {
+        if(auth&&(result.status===404||sync&&result.status===403))reset();
+        soon=true;toast(next.error);return;
+      }
+      if(next.left){reset();return}
+      if(next.token) {
+        auth={code:next.code,token:next.token};delete next.token;
+        store('seat',auth);store('name',extra.name);
+        history.replaceState(null,'',location.pathname+'?room='+auth.code);
+      }
+      if(lost||!sync)toast('');
+      lost=false;
+      applyState(next);
+    } catch(err) {
+      if(id!==epoch)return;
+      if(err instanceof TypeError||err.name==='AbortError'||err instanceof SyntaxError) {
+        lost=true;
+        toast(auth?'连接中断，正在重连…':'连接失败，请稍后重试',!!auth);
+      } else throw err;
+    } finally {
+      clearTimeout(timeout);
+      if(id===epoch) {
+        waiting=false;
+        if(auth)poll=setTimeout(()=>send('sync'),soon?20:lost?1500:game?420:850);
+      }
+    }
+  }
+  function confirmExit() {
+    openDialog('离开房间？','<p>离开后将放弃这个座位，未结束的对局由电脑接手。刷新页面可以保留座位。</p><div class="footer">'+
+      action('close','留下','minor')+action('exit','离开房间')+'</div>');
+  }
+  async function copy(link) {
+    const value=link?location.origin+location.pathname+'?room='+room.code:room.code;
+    try {await navigator.clipboard.writeText(value);toast(link?'已复制邀请链接':'已复制房间码')}
+    catch {openDialog('请复制'+(link?'邀请链接':'房间码'),'<input id="share" readonly>');$('share').value=value;$('share').select()}
+  }
+  function init() {
+    $('home').onclick=()=>openDialog('结束练习？','<p>离开后，本局练习记录会清空。</p><div class="footer">'+action('close','继续练习','minor')+action('exit','回大厅')+'</div>');
+    hall.onclick=e=>{
+      const btn=e.target.closest('[data-net]');
+      if(!btn||btn.disabled)return;
+      const op=btn.dataset.net;
+      if(op==='practice'){tableSeats(3);layout('local');newGame()}
+      else if(op==='create'||op==='join')enter(op);
+      else if(op==='copy'||op==='invite')copy(op==='invite');
+      else if(op==='ready')send(op,{ready:!room.players[mySeat].ready});
+      else if(op==='remove')send(op,{index:+btn.dataset.index});
+      else send(op);
+    };
+    const saved=store('seat');
+    if(saved?.token&&(!invite()||invite()===saved.code)) {
+      auth=saved;layout('lobby');
+      hall.innerHTML='<p>正在找回座位…</p><button class="minor" id="forget">回大厅</button>';
+      $('forget').onclick=reset;
+      send('sync');
+    } else home();
+  }
+  return {init,send,confirmExit,exit:()=>auth?send('leave'):reset()};
+})();
+if(webMode)network.init();
