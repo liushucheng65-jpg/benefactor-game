@@ -175,7 +175,7 @@ function review(historyOnly=false) {
   const names=NAMES.filter((n,i)=>totals[i]===Math.max(...totals));
   const title=historyOnly?'本局得分记录':over?'第 '+game.round+' 轮 · 全局结束':'第 '+game.round+' 轮结算';
   const head=historyOnly?'<p>只统计已结算的轮次，达到 200 分的轮末决胜。</p>':over?'<p class="reward">'+names.join('、')+(names.length>1?'并列第一':'获胜')+'</p>':
-    '<p>下一轮由'+NAMES[game.round%3]+'先手，'+game.deckSize+' 张牌重新洗匀。</p>';
+    '<p>下一轮由'+NAMES[game.round%3]+'先手。余 '+game.deck.length+' 张，抽完才洗回弃牌。</p>';
   const line=(label,list,tag='td')=>'<tr><'+tag+'>'+label+'</'+tag+'>'+list.map(x=>'<'+tag+' class="'+(tag==='td'&&x===Math.max(...list)?'wins':'')+'">'+x+'</'+tag+'>').join('')+'</tr>';
   const highs=game.bestRounds();
   const peak=highs.length?'<p class="hint">本局单轮最高　<b>'+highs[0].points+' 分</b><br>'+

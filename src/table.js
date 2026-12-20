@@ -25,7 +25,7 @@ function makeDeck(random=Math.random) {
   const cards=[];
   let id=0;
   CAST.forEach((name,value)=>{
-    const count=value===13?6:(value||1);
+    const count=value===13?7:(value||1);
     for (let i=0;i<count;i++) cards.push({id:id++,kind:'cast',name,value});
   });
   for (const [kind,name,count,desc] of ACTIONS) {
@@ -68,6 +68,9 @@ const score = p => p.state==='bust'?0:points(p.row);
 class Table {
   constructor(random=Math.random) {
     this.random=random;
+    this.deck=makeDeck(random);
+    this.deckSize=this.deck.length;
+    this.trash=[];
     this.history=[];
     this.events=[];
     this.phase='round';
@@ -81,9 +84,8 @@ class Table {
     this.round=this.history.length+1;
     this.nextSeat=(this.round-1)%3;
     this.tasks=NAMES.map((_,i)=>({seat:(this.nextSeat+i)%3,source:'deal'}));
-    this.deck=makeDeck(this.random);
-    this.deckSize=this.deck.length;
-    this.trash=[];
+    // 跨轮只回收场上牌，保留余牌顺序。洗回的唯一入口是 take()。
+    for(const p of this.people||[]) this.trash.push(...p.row);
     this.options=[];
     this.pending=null;
     this.last=null;

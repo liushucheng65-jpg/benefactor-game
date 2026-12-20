@@ -25,8 +25,8 @@ for(let seed=1;seed<=games;seed++) {
       actions++;
     }
     const cards=[...g.deck,...(g.pending?[g.pending]:[]),...g.trash,...g.options,...g.people.flatMap(p=>p.row)];
-    assert.equal(cards.length,113);
-    assert.equal(new Set(cards.map(c=>c.id)).size,113);
+    assert.equal(cards.length,114);
+    assert.equal(new Set(cards.map(c=>c.id)).size,114);
     assert.ok(++n<3000);
     for(const p of g.people) {
       assert.ok(Number.isInteger(score(p))&&score(p)>=0);
@@ -41,4 +41,4 @@ for(let seed=1;seed<=games;seed++) {
   assert.equal(g.bestRounds()[0].points,Math.max(...g.history.flat()));
 }
 if(games>=100)assert.deepEqual(Object.keys(played).sort(),'add drop freeze give half pick single steal stop swap triple'.split(' ').sort());
-console.log(games+' 局完成，'+actions+' 次决策，113 张牌每步守恒。',played);
+console.log(games+' 局完成，'+actions+' 次决策，114 张牌每步守恒。',played);

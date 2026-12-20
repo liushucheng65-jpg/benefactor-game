@@ -8,8 +8,8 @@ const rows = [...spec.matchAll(/^\| (\S+) \| (\d+) \| (\d+) \| (\S+) \|\r?$/gm)]
 const names = '戴佳伟 衣锦夜行 驴哥 神棍老师 安德罗妮 啦啦啦 狗贼 墨衣 方丈 春哥 瓦莉拉 王师傅 赤小兔 谭涛';
 assert.deepEqual(rows.map(c => c.name), names.split(' '));
 assert.deepEqual(rows.map(c => c.value), [13,12,11,10,9,8,7,6,5,4,3,2,1,0]);
-assert.deepEqual(rows.map(c => c.count), [6,12,11,10,9,8,7,6,5,4,3,2,1,1]);
-assert.equal(rows.reduce((n,c) => n + c.count, 0), 85);
+assert.deepEqual(rows.map(c => c.count), [7,12,11,10,9,8,7,6,5,4,3,2,1,1]);
+assert.equal(rows.reduce((n,c) => n + c.count, 0), 86);
 const special = rows.filter(c => c.role === '同名免爆');
 const patrons = rows.filter(c => c.role === '恩人');
 assert.deepEqual(special.map(c => c.name), ['戴佳伟']);
@@ -41,7 +41,7 @@ for (const a of rows) for (const b of rows) {
   }
 }
 let allDai = { kept: [], chance: true };
-for (let i=1;i<=6;i++) {
+for (let i=1;i<=7;i++) {
   allDai=check(allDai.kept,13,allDai.chance);
   assert.equal(allDai.chance,true);
   assert.deepEqual(tally(allDai.kept),[13*i,1]);
@@ -56,5 +56,5 @@ const saved=check(sevenCards,2,true);
 assert.deepEqual(saved,{kept:sevenCards,chance:false});
 assert.deepEqual(check(saved.kept,10,saved.chance),{bust:true});
 assert.deepEqual(tally(check(saved.kept,0,saved.chance).kept),[70,7]);
-console.log('通过 14 位主播、85 张牌、19 张恩人牌核对。');
-console.log('通过 '+cases+' 组有序双牌判定，另测六张戴佳伟、双向救场、弃牌和凑七。');
+console.log('通过 14 位主播、86 张牌、19 张恩人牌核对。');
+console.log('通过 '+cases+' 组有序双牌判定，另测七张戴佳伟、双向救场、弃牌和凑七。');
