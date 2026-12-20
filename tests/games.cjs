@@ -1,20 +1,30 @@
 const {Table,live,score,clash,distinct}=require('../src/table.js');
 const decide=require('../src/bots.js');
 const assert=require('node:assert/strict');
+assert.throws(()=>new Table(Math.random,['一']));
+assert.throws(()=>new Table(Math.random,Array(7).fill('二')));
 const played={};
 let actions=0;
 const games=Number(process.argv[2]||400);
 for(let seed=1;seed<=games;seed++) {
   let s=seed;
   const random=()=>((s=Math.imul(s,1664525)+1013904223>>>0)/4294967296);
-  const g=new Table(random);
+  const names=['你','小麦','阿焰','小满','木木','晴天'].slice(0,2+seed%5);
+  const g=new Table(random,names);
+  assert.equal(g.tasks.length,names.length);
   const visible=new Proxy(g,{get(t,k) {
     if(k==='deck'||k==='random') throw Error('策略读取了暗牌');
     return t[k];
   }});
   let n=0;
   while(g.phase!=='over') {
-    if(g.phase==='round') g.begin();
+    if(g.phase==='round') {
+      const remainder=g.deck.slice();
+      g.begin();
+      assert.deepEqual(g.deck,remainder);
+      assert.equal(g.turn,(g.round-1)%names.length);
+      assert.equal(new Set(g.tasks.map(t=>t.seat)).size,names.length);
+    }
     else if(g.phase==='draw') g.draw();
     else {
       const moves=g.moves();

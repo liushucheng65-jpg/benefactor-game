@@ -1,5 +1,5 @@
 'use strict';
-// 三人主播局。纯逻辑与网页共用相同的结算函数。
+// 2 至 6 人主播局。纯逻辑与网页共用相同的结算函数。
 const NAMES = ['你', '小麦', '阿焰'];
 const CAST = ["谭涛","赤小兔","王师傅","瓦莉拉","春哥","方丈","墨衣","狗贼","啦啦啦","安德罗妮","神棍老师","驴哥","衣锦夜行","戴佳伟"];
 const GOAL=200;
@@ -66,7 +66,9 @@ const live = p => p.state==='live';
 const score = p => p.state==='bust'?0:points(p.row);
 
 class Table {
-  constructor(random=Math.random) {
+  constructor(random=Math.random,names=NAMES) {
+    if(names.length<2||names.length>6) throw Error('需要 2 至 6 人');
+    this.names=[...names];
     this.random=random;
     this.deck=makeDeck(random);
     this.deckSize=this.deck.length;
@@ -82,15 +84,15 @@ class Table {
   begin() {
     if(this.phase!=='round') throw Error('本轮尚未结束');
     this.round=this.history.length+1;
-    this.nextSeat=(this.round-1)%3;
-    this.tasks=NAMES.map((_,i)=>({seat:(this.nextSeat+i)%3,source:'deal'}));
+    this.nextSeat=(this.round-1)%this.names.length;
+    this.tasks=this.names.map((_,i)=>({seat:(this.nextSeat+i)%this.names.length,source:'deal'}));
     // 跨轮只回收场上牌，保留余牌顺序。洗回的唯一入口是 take()。
     for(const p of this.people||[]) this.trash.push(...p.row);
     this.options=[];
     this.pending=null;
     this.last=null;
-    this.people=NAMES.map((name,i)=>({name,i,row:[],state:'live'}));
-    this.log('第 '+this.round+' 轮开局，'+NAMES[this.nextSeat]+'先手。');
+    this.people=this.names.map((name,i)=>({name,i,row:[],state:'live'}));
+    this.log('第 '+this.round+' 轮开局，'+this.names[this.nextSeat]+'先手。');
     this.advance();
   }
   take() {
@@ -101,7 +103,7 @@ class Table {
     return this.deck.pop();
   }
   totals() {
-    return NAMES.map((_,i)=>this.history.reduce((n,h)=>n+h[i],0));
+    return this.names.map((_,i)=>this.history.reduce((n,h)=>n+h[i],0));
   }
   // 只在全桌结算后更新本局单轮纪录。并列时保留每次达成的玩家和轮次。
   bestRounds() {
@@ -253,7 +255,7 @@ class Table {
       this.applyAid(card,move.args);
     } else {
       // 被连翻的玩家可以选目标，但不能改变原本的行动顺序。
-      this.nextSeat=(this.turn+1)%3;
+      this.nextSeat=(this.turn+1)%this.names.length;
       if(move.kind==='stop') this.lock(this.people[this.turn],'stop');
       else this.tasks.push({seat:this.turn,source:'single'});
     }
@@ -284,7 +286,7 @@ class Table {
       return;
     }
     this.turn=this.nextSeat;
-    while(!live(this.people[this.turn])) this.turn=(this.turn+1)%3;
+    while(!live(this.people[this.turn])) this.turn=(this.turn+1)%this.names.length;
     this.phase='turn';
   }
 }
