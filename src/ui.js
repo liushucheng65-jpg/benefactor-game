@@ -60,7 +60,7 @@ function center() {
   const sound='<i class="sound"><b></b><b></b><b></b><b></b><b></b></i>';
   const last=game.last;
   const draw='<button class="deck" data-action="single" aria-label="从混合牌堆翻牌" '+(human()?'':'disabled')+'>'+
-    '<span class="deckText"><small>混合牌堆</small><b>余 '+game.deck.length+' 张</b><small>'+(human()?'点击翻牌':'共 117 张')+'</small></span>'+
+    '<span class="deckText"><small>混合牌堆</small><b>余 '+game.deck.length+' 张</b><small>'+(human()?'点击翻牌':'共 '+game.deckSize+' 张')+'</small></span>'+
     '<span class="back">'+sound+'</span></button>';
   const shown=last?face(last.card):'<div class="slot">?</div>';
   const info=last?'<small>上一张 · '+NAMES[last.seat]+'</small><b>'+describe(last.card)+'</b><small>'+
@@ -175,7 +175,7 @@ function review(historyOnly=false) {
   const names=NAMES.filter((n,i)=>totals[i]===Math.max(...totals));
   const title=historyOnly?'本局得分记录':over?'第 '+game.round+' 轮 · 全局结束':'第 '+game.round+' 轮结算';
   const head=historyOnly?'<p>只统计已结算的轮次，达到 200 分的轮末决胜。</p>':over?'<p class="reward">'+names.join('、')+(names.length>1?'并列第一':'获胜')+'</p>':
-    '<p>下一轮由'+NAMES[game.round%3]+'先手，117 张牌重新洗匀。</p>';
+    '<p>下一轮由'+NAMES[game.round%3]+'先手，'+game.deckSize+' 张牌重新洗匀。</p>';
   const line=(label,list,tag='td')=>'<tr><'+tag+'>'+label+'</'+tag+'>'+list.map(x=>'<'+tag+' class="'+(tag==='td'&&x===Math.max(...list)?'wins':'')+'">'+x+'</'+tag+'>').join('')+'</tr>';
   const highs=game.bestRounds();
   const peak=highs.length?'<p class="hint">本局单轮最高　<b>'+highs[0].points+' 分</b><br>'+

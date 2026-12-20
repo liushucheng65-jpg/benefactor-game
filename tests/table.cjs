@@ -5,9 +5,12 @@ const cast=deck.filter(c=>c.kind==='cast'), aids=deck.filter(c=>c.kind!=='cast')
 assert.equal(cast.length,85);
 assert.deepEqual(CAST,["谭涛","赤小兔","王师傅","瓦莉拉","春哥","方丈","墨衣","狗贼","啦啦啦","安德罗妮","神棍老师","驴哥","衣锦夜行","戴佳伟"]);
 assert.deepEqual(CAST.map((_,v)=>cast.filter(c=>c.value===v).length),[1,1,2,3,4,5,6,7,8,9,10,11,12,6]);
-assert.equal(aids.length,32);
+assert.equal(deck.length,113);
+assert.equal(aids.length,28);
 assert.equal(new Set(aids.filter(c=>['add','half','double'].includes(c.kind)).map(c=>c.name)).size,12);
-for(const [key,count] of [["chance",3],["freeze",2],["triple",2],["steal",3],["swap",3],["drop",3],["give",2],["discover",2]]) assert.equal(aids.filter(c=>c.kind===key).length,count);
+for(const kind of ['chance','freeze','triple','steal','swap','drop','give','discover']) {
+  assert.equal(aids.filter(c=>c.kind===kind).length,2,kind);
+}
 for(const a of cast) for(const b of cast) {
   if(a.id===b.id) continue;
   const pair=[a.value,b.value];
