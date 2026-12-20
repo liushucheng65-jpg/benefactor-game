@@ -1,0 +1,193 @@
+'use strict';
+const http=require('node:http');
+const fs=require('node:fs');
+const path=require('node:path');
+const {randomBytes,randomInt}=require('node:crypto');
+const {Table}=require('../src/table.js');
+const decide=require('../src/bots.js');
+
+function check(ok,message,status=400) {
+  if(!ok) throw Object.assign(Error(message),{status});
+}
+function nickname(value) {
+  const name=typeof value==='string'?value.trim():'';
+  check(/^[\p{L}\p{N}_-]{1,8}$/u.test(name),'昵称请用 1 至 8 个汉字、字母、数字、下划线或短横线');
+  return name;
+}
+const seat=(name,now,bot=false)=>({
+  name,token:bot?null:randomBytes(24).toString('hex'),bot,away:false,ready:bot,seen:now
+});
+const ai=p=>p.bot||p.away;
+const random=()=>randomInt(0x100000000)/0x100000000;
+
+function view(r,me) {
+  const g=r.game;
+  const self=r.players.indexOf(me);
+  const players=r.players.map(({name,ready,bot,away})=>({name,ready,bot,away}));
+  const data={code:r.code,rev:r.rev,match:r.match,self,host:r.players.indexOf(r.host),players};
+  // 只发送可见的牌和数量。选择「发现」前只有行动者知道候选。
+  if(g) {
+    const {phase,round,turn,history,people,last,pending,tasks,deckSize,names}=g;
+    data.game={phase,round,turn,history,people,last,pending,tasks,deckSize,names,
+      deck:{length:g.deck.length},trash:{length:g.trash.length},
+      options:turn===self?g.options:[],events:g.events.slice(-120),eventCount:g.events.length};
+  }
+  return data;
+}
+function roomsService({clock=Date.now,delay=1,grace=45000,ttl=1800000}={}) {
+  const rooms=new Map();
+  const changed=(r,now)=>{
+    r.rev++;
+    r.due=now+(r.game?.phase==='draw'?380:780)*delay;
+  };
+  const elect=r=>{
+    if(!r.players.includes(r.host)||ai(r.host)) r.host=r.players.find(p=>!ai(p))||null;
+  };
+  function depart(r,p) {
+    if(!r.game) r.players.splice(r.players.indexOf(p),1);
+    else {p.bot=true;p.token=null;p.away=false}
+    elect(r);
+    if(r.players.every(x=>x.bot)) rooms.delete(r.code);
+  }
+  function tick() {
+    const now=clock();
+    for(const r of rooms.values()) {
+      if(now-r.seen>=ttl){rooms.delete(r.code);continue}
+      for(const p of [...r.players]) {
+        if(ai(p)||now-p.seen<grace)continue;
+        if(!r.game) depart(r,p);
+        else {p.away=true;elect(r)}
+        changed(r,now);
+      }
+      const g=r.game;
+      if(!g||!r.host||now<r.due)continue;
+      if(g.phase==='draw')g.draw();
+      else if(ai(r.players[g.turn])&&['turn','target','discover'].includes(g.phase))g.play(decide(g));
+      else continue;
+      changed(r,now);
+    }
+  }
+  function request(data) {
+    check(data && typeof data==='object','请求无效');
+    const {op,token,code,rev,move}=data;
+    const now=clock();
+    if(op==='create') {
+      check(rooms.size<600,'房间已满，请稍后重试',503);
+      let id;
+      do {id=String(randomInt(100000,1000000))} while(rooms.has(id));
+      const host=seat(nickname(data.name),now);
+      const r={players:[host],host,code:id,game:null,match:0,seen:now,rev:1};
+      rooms.set(id,r);
+      return {...view(r,host),token:host.token};
+    }
+    const r=rooms.get(code);
+    check(r,'房间不存在或已过期',404);
+    if(op==='join') {
+      check(!r.game,'对局已经开始，请等房主返回房间',409);
+      check(r.players.length<6,'房间已满，最多 6 人',409);
+      const name=nickname(data.name);
+      check(!r.players.some(p=>p.name===name),'房间里已有同名玩家，请换个昵称',409);
+      const p=seat(name,now);
+      r.players.push(p);
+      r.seen=now;changed(r,now);
+      return {...view(r,p),token:p.token};
+    }
+    const p=r.players.find(x=>token&&x.token===token);
+    check(p,'座位已失效，请重新加入',403);
+    r.seen=p.seen=now;
+    if(p.away) {p.away=false;elect(r);changed(r,now)}
+    if(op==='sync')return rev===r.rev?{same:true}:view(r,p);
+    if(op==='leave') {depart(r,p);changed(r,now);return {left:true}}
+    const g=r.game;
+    if(op==='ready') {
+      check(!g&&p!==r.host&&typeof data.ready==='boolean','当前不能准备');
+      p.ready=data.ready;
+    } else {
+      check(rev===r.rev,'牌桌有变化，已重新同步',409);
+      if(op==='move') {
+        check(g&&r.players[g.turn]===p,'还没轮到你',403);
+        check(move&&g.moves().some(m=>m.kind===move.kind&&m.index===move.index&&
+          JSON.stringify(m.args)===JSON.stringify(move.args)),'该操作不可用');
+        g.play(move);
+      } else {
+        check(p===r.host,'仅房主可以操作',403);
+        if(op==='add'&&!g) {
+          check(r.players.length<6,'房间已满',409);
+          let n=1;
+          while(r.players.some(x=>x.name==='陪练'+n))n++;
+          r.players.push(seat('陪练'+n,now,true));
+        } else if(op==='remove'&&!g) {
+          check(Number.isInteger(data.index)&&r.players[data.index]?.bot,'只能移除电脑');
+          r.players.splice(data.index,1);
+        } else if(op==='start'&&!g) {
+          check(r.players.length>=2&&r.players.every(x=>x===p||x.ready),'至少 2 人，且全员准备后才能开局');
+          r.game=new Table(random,r.players.map(x=>x.name));
+          r.match++;
+        } else if(op==='next'&&g?.phase==='round') g.begin();
+        else if(op==='lobby'&&g?.phase==='over') {
+          r.game=null;
+          r.players=r.players.filter(x=>!x.away);
+          r.players.forEach(x=>x.ready=x.bot);
+          r.players.splice(r.players.indexOf(p),1);
+          r.players.unshift(p);
+        } else check(false,'当前不能执行此操作');
+      }
+    }
+    changed(r,now);
+    return view(r,p);
+  }
+  return {request,tick};
+}
+
+function createServer(opts={}) {
+  const page=fs.readFileSync(path.join(__dirname,'../恩人来了-三人试玩.html'));
+  const service=roomsService(opts);
+  const timer=setInterval(service.tick,opts.interval||80);
+  timer.unref();
+  const budgets=new Map();
+  const server=http.createServer(async(req,res)=>{
+    res.setHeader('Cache-Control','no-store');
+    res.setHeader('X-Content-Type-Options','nosniff');
+    res.setHeader('Referrer-Policy','no-referrer');
+    res.setHeader('Content-Security-Policy',"default-src 'none'; frame-ancestors 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; frame-src 'self' about:; connect-src 'self'; base-uri 'none'; form-action 'none'");
+    const send=(body,status=200,type='application/json')=>{
+      res.writeHead(status,{'Content-Type':type+'; charset=utf-8'});
+      res.end(typeof body==='string'||Buffer.isBuffer(body)?body:JSON.stringify(body));
+    };
+    try {
+      const route=req.url.split('?')[0];
+      if(req.method==='GET'&&route==='/')return send(page,200,'text/html');
+      if(req.method==='GET'&&route==='/health')return send({ok:true,app:'enren',version:'0.5.0'});
+      check(req.method==='POST'&&route==='/api','找不到页面',404);
+      check(req.headers['content-type']?.split(';')[0]==='application/json','请求格式不正确',415);
+      if(req.headers.origin)check(['http://','https://'].some(s=>req.headers.origin===s+req.headers.host),'来源无效',403);
+      let body='';
+      req.setEncoding('utf8');
+      for await(const chunk of req) {body+=chunk;check(body.length<=2048,'请求过长',413)}
+      let data;
+      try {data=JSON.parse(body)}catch {check(false,'请求无效')}
+      const addr=req.socket.remoteAddress;
+      const ip=addr==='127.0.0.1'&&req.headers['x-forwarded-for']?
+        req.headers['x-forwarded-for'].split(',').at(-1).trim():addr;
+      const time=Date.now();
+      let limit=budgets.get(ip);
+      if(!limit||time>limit.until) {
+        if(budgets.size>=4096)budgets.delete(budgets.keys().next().value);
+        limit={until:time+60000,create:0,requests:0};budgets.set(ip,limit);
+      }
+      check(++limit.requests<=3600&&(data?.op!=='create'||++limit.create<=20),'操作频繁，请稍后再试',429);
+      send(service.request(data));
+    } catch(error) {
+      if(!error.status)console.error(error.message);
+      send({error:error.status?error.message:'服务暂时不可用'},error.status||500);
+    }
+  });
+  server.requestTimeout=10000;
+  server.on('close',()=>clearInterval(timer));
+  return server;
+}
+module.exports={createServer,roomsService};
+if(require.main===module) {
+  const port=Number(process.env.PORT||3217),host=process.env.HOST||'127.0.0.1';
+  createServer().listen(port,host,()=>console.log('恩人来了！ http://'+host+':'+port+'/'));
+}

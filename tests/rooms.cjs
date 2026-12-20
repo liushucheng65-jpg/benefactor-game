@@ -1,0 +1,77 @@
+const assert=require('node:assert/strict');
+const {createServer,roomsService}=require('../online/server.cjs');
+const {Table}=require('../src/table.js');
+const decide=require('../src/bots.js');
+let t=0;
+const {request,tick}=roomsService({clock:()=>t,delay:0,grace:100,ttl:5000});
+const host=request({op:'create',name:'林'});
+const code=host.code;
+const send=(p,op='sync',args={})=>request({code,op,token:p.token,...args});
+assert.match(code,/^\d{6}$/);
+assert.throws(()=>send(host,'start',{rev:1}));
+assert.throws(()=>request({op:'join',code,name:'<img>'}));
+assert.throws(()=>request({op:'join',code,name:'林'}));
+const players=[host,...[1,2,3,4,5].map(i=>request({op:'join',code,name:'来客'+i}))];
+assert.equal(new Set(players.map(x=>x.token)).size,6);
+assert.throws(()=>request({op:'join',code,name:'第七人'}),/满/);
+assert.throws(()=>send(host,'start',{rev:6}),/准备/);
+assert.throws(()=>send(players[1],'add',{rev:6}),/房主/);
+assert.throws(()=>send({token:null}),/座位/);
+for(const p of players.slice(1))send(p,'ready',{ready:true});
+let state=send(host,'start',{rev:send(host).rev});
+assert.deepEqual(state.game.deck,{length:114});
+assert.ok(!JSON.stringify(state).includes('token'));
+assert.throws(()=>request({op:'join',code,name:'路人'}),/已经开始/);
+let steps=0;
+while(state.game.phase!=='over') {
+  const {rev,game}=state;
+  if(game.phase==='draw')tick();
+  else if(game.phase==='round') {
+    const next=send(host,'next',{rev});
+    assert.deepEqual(next.game.deck,game.deck);
+  } else {
+    const p=players[game.turn];
+    const other=players[(game.turn+1)%6];
+    assert.deepEqual(send(other).game.options,[]);
+    const table=Object.assign(Object.create(Table.prototype),send(p).game);
+    const move=decide(table);
+    assert.throws(()=>send(other,'move',{rev,move}),/轮到/);
+    assert.throws(()=>send(p,'move',{rev,move:{kind:'cheat'}}),/不可用/);
+    send(p,'move',{rev,move});
+    assert.throws(()=>send(p,'move',{rev,move}),/同步/);
+  }
+  state=send(host);
+  assert.equal(state.rev,rev+1);
+  for(const p of players.slice(1))assert.deepEqual(send(p).game.history,state.game.history);
+  assert.ok(++steps<4000);
+}
+assert.ok(Math.max(...Table.prototype.totals.call(state.game))>=200);
+state=send(host,'lobby',{rev:state.rev});
+for(const p of players.slice(2))send(p,'leave');
+state=send(players[1],'ready',{ready:true});
+state=send(host,'start',{rev:state.rev});
+t=60;send(players[1]);t=120;tick();
+state=send(players[1]);
+assert.equal(state.host,1);assert.equal(state.players[0].away,true);
+assert.equal(send(host).players[0].away,false);
+send(host,'leave');assert.equal(send(players[1]).players[0].bot,true);
+assert.throws(()=>send(host),/座位/);
+t+=5001;tick();assert.throws(()=>send(players[1]),/过期/);
+console.log('六人整局 '+steps+' 步、回房、断线托管、房主转移、过期通过');
+(async()=>{
+ const server=createServer();
+ await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+ try {
+   const root='http://127.0.0.1:'+server.address().port;
+   const post=(data,origin=root)=>fetch(root+'/api',{method:'POST',headers:{origin,'Content-Type':'application/json'},body:JSON.stringify(data)});
+   assert.equal((await fetch(root+'/health').then(r=>r.json())).app,'enren');
+   assert.equal((await fetch(root+'/src/table.js')).status,404);
+   assert.equal((await post({},'https://example.com')).status,403);
+   assert.equal((await post('x'.repeat(3000))).status,413);
+   const a=await post({op:'create',name:'阿一'}).then(r=>r.json());
+   const b=await post({op:'join',code:a.code,name:'阿二'}).then(r=>r.json());
+   assert.equal(b.players.length,2);
+   assert.deepEqual(await post({op:'sync',code:b.code,token:b.token,rev:b.rev}).then(r=>r.json()),{same:true});
+   console.log('HTTP 建房、加房、同步与请求边界通过');
+ } finally {server.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});
