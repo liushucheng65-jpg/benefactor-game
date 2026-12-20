@@ -1,106 +1,60 @@
-// node tests/tryout.mjs [每组轮数]。只作规则检查和同牌序对照，不模拟真实玩家胜率。
+// 只检查本项目的主播牌表与补充判例。运行 node tests/tryout.mjs
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 
-const isGuest = n => n >= 1 && n <= 4;
-const countGuests = row => row.filter(isGuest).length;
-function conflict(row, card) {
-  if (row.includes(card)) return 'duplicate';
-  if (card === 13 && row.some(isGuest) || isGuest(card) && row.includes(13)) return 'meeting';
-}
-function score(row) {
-  return row.reduce((a,b) => a + b, 0) + (countGuests(row) >= 3 ? 13 : 0) + (row.length === 7 ? 7 : 0);
-}
-function receive(player, draw, count) {
-  for (let i = 0; i < count; i++) {
-    const card = draw();
-    const bust = conflict(player.row, card);
-    player.row.push(card);
-    if (bust || player.row.length === 7) {
-      player.end = bust || 'full';
-      return;
-    }
-  }
-}
-function resolve(active, picks, guest, draw, penalty) {
-  const grabs = picks.filter(x => x === 2).length;
-  for (const [i,p] of active.entries()) {
-    if (picks[i] === 0) p.end = 'bank';
-    else if (picks[i] === 1) receive(p, draw, 1);
-    else if (grabs === 1) receive(p, () => guest, 1);
-    else receive(p, draw, penalty);
-  }
-  return grabs >= 2;
-}
-const earned = p => ['full','bank'].includes(p.end) ? score(p.row) : 0;
+const spec = readFileSync(new URL('../docs/炉石主播局-总需求与更新日志.md', import.meta.url), 'utf8');
+const rows = [...spec.matchAll(/^\| (\S+) \| (\d+) \| (\d+) \| (\S+) \|\r?$/gm)]
+  .map(([,name,value,count,role]) => ({ name, value: +value, count: +count, role }));
+const names = '戴佳伟 衣锦夜行 驴哥 神棍老师 安德罗妮 啦啦啦 狗贼 墨衣 方丈 春哥 瓦莉拉 王师傅 赤小兔 谭涛';
+assert.deepEqual(rows.map(c => c.name), names.split(' '));
+assert.deepEqual(rows.map(c => c.value), [13,12,11,10,9,8,7,6,5,4,3,2,1,0]);
+assert.deepEqual(rows.map(c => c.count), [6,12,11,10,9,8,7,6,5,4,3,2,1,1]);
+assert.equal(rows.reduce((n,c) => n + c.count, 0), 85);
+const special = rows.filter(c => c.role === '同名免爆');
+const patrons = rows.filter(c => c.role === '恩人');
+assert.deepEqual(special.map(c => c.name), ['戴佳伟']);
+assert.deepEqual(patrons.map(c => c.name), ['神棍老师','狗贼','王师傅']);
+assert.equal(patrons.reduce((n,c) => n+c.count,0),19);
+assert.equal(rows.filter(c => c.role === '普通').length,10);
+const dai = special[0].value;
+const isPatron = n => patrons.some(c => c.value === n);
 
-// 穷举所有有序两张牌，另测第七张、撞麦中止、下播与不同玩家各自判定。
-for (let a=1; a<=13; a++) for (let b=1; b<=13; b++) {
-  const expected = a === b ? 'duplicate' :
-    Math.max(a,b) === 13 && Math.min(a,b) <= 4 ? 'meeting' : undefined;
-  assert.equal(conflict([a], b), expected);
+// 给定合法旧牌列，只检查新主播牌能否留下，不模拟本体的发牌或回合。
+function check(old, card, chance) {
+  const duplicate = card !== dai && old.includes(card);
+  const meeting = card === dai ? old.some(isPatron) : isPatron(card) && old.includes(dai);
+  if (meeting || duplicate) return chance ? { kept:old, chance:false } : { bust:true };
+  return { kept:[...old,card], chance };
 }
-assert.equal(score([4,3,1]),21);
-assert.equal(score([1,2,3,4]),23);
-assert.equal(score([1,2,3,5,6,7,8]),52);
-assert.equal(score([13,8]),21);
-const players = [[13,8],[3],[1,2,3,5,6,7],[4,3,1],[9]].map(row => ({row}));
-const cards = [3,8,13,11];
-resolve(players,[2,0,2,2,1],12,() => cards.shift(),2);
-assert.deepEqual(players.map(p=>p.end), ['meeting','bank','full','meeting',undefined]);
-assert.deepEqual(players.map(earned), [0,3,52,0,0]);
-assert.equal(cards.length,0);
-const solo = [{row:[13]},{row:[4]}];
-resolve(solo,[2,0],4,() => assert.fail('独抢不摸暗牌'),2);
-assert.deepEqual(solo.map(earned),[0,4]);
-console.log('通过 169 对有序牌及计分、撞麦、下播、独抢断言');
+const tally = cards => [cards.reduce((n,c) => n + c,0), new Set(cards).size];
 
-function shuffle(seed) {
-  const cards = Array.from({length:52}, (_,i) => i%13+1);
-  for (let i=51; i>0; i--) {
-    seed = (Math.imul(seed,1664525)+1013904223) >>> 0;
-    const j = Math.floor((seed/4294967296) * (i+1));
-    [cards[i],cards[j]] = [cards[j],cards[i]];
+let cases=0;
+for (const a of rows) for (const b of rows) {
+  // 谭涛和赤小兔各只有一张，不会在同一轮重复出现。
+  if (a===b && a.count===1) continue;
+  const pair=[a.value,b.value];
+  const conflict = a===b && a.value!==13 || pair.includes(13) && pair.some(x=>[2,7,10].includes(x));
+  for (const chance of [false,true]) {
+    const expected = !conflict ? {kept:pair, chance} : chance ? {kept:[a.value], chance:false} : {bust:true};
+    assert.deepEqual(check([a.value],b.value,chance),expected);
+    cases++;
   }
-  return cards;
 }
-function trial(size, penalty, limit, rounds) {
-  let bust=0, meetings=0, full=0, bonus=0, clashes=0, points=0, steps=0, maxDrawn=0;
-  for (let seed=1; seed<=rounds; seed++) {
-    const deck=shuffle(seed);
-    const draw=() => { assert.ok(deck.length); return deck.pop(); };
-    const table=Array.from({length:size}, () => ({row:[draw()]}));
-    let active=table;
-    let beat=0;
-    while (active.length) {
-      assert.ok(++beat <= 6);
-      const guest = active.length >= 2 ? draw() : null;
-      const picks=active.map(({row}) => {
-        if (score(row) >= limit) return 0;
-        if (guest && !conflict(row,guest) && (limit===Infinity || guest >= 9 || isGuest(guest) && countGuests(row) === 2)) return 2;
-        return 1;
-      });
-      if (resolve(active,picks,guest,draw,penalty)) clashes++;
-      active=active.filter(p => !p.end);
-    }
-    steps+=beat;
-    maxDrawn=Math.max(maxDrawn,52-deck.length);
-    for (const p of table) {
-      assert.ok(p.row.length<=7);
-      points+=earned(p);
-      if (!earned(p)) bust++;
-      if (p.end==='meeting') meetings++;
-      if (p.end==='full') full++;
-      if (earned(p) && countGuests(p.row)>=3) bonus++;
-    }
-  }
-  assert.ok(maxDrawn<=7*size+6);
-  const avg = x=>(x/(size*rounds)).toFixed(2);
-  const pct = x=>avg(x*100)+'%';
-  return [size,limit===Infinity?'冲七':limit,penalty,pct(bust),pct(meetings),pct(full),pct(bonus),avg(points),
-    (clashes/rounds).toFixed(2),(steps/rounds).toFixed(2),maxDrawn].join(' | ');
+let allDai = { kept: [], chance: true };
+for (let i=1;i<=6;i++) {
+  allDai=check(allDai.kept,13,allDai.chance);
+  assert.equal(allDai.chance,true);
+  assert.deepEqual(tally(allDai.kept),[13*i,1]);
 }
-const rounds=Number(process.argv[2]??20000);
-assert.ok(Number.isSafeInteger(rounds) && rounds>0);
-console.log('人数 | 停分 | 撞麦抽数 | 爆炸 | 其中相遇(占全体) | 满场 | 恩人奖励 | 均分 | 每轮撞麦次数 | 每轮选择次数 | 最多用牌');
-for (const size of [2,3,4,5,6]) for (const limit of [21,30,Infinity]) for (const penalty of [1,2])
-  console.log(trial(size,penalty,limit,rounds));
+assert.deepEqual(check([13,13],7,true),{kept:[13,13],chance:false});
+assert.deepEqual(check([10,2],13,true),{kept:[10,2],chance:false});
+assert.deepEqual(check([10,7,2],13,false),{bust:true});
+assert.deepEqual(check([11,4],13,false),{kept:[11,4,13],chance:false});
+const sevenCards=[13,13,12,11,9,8,4];
+assert.deepEqual(tally(sevenCards),[70,6]);
+const saved=check(sevenCards,2,true);
+assert.deepEqual(saved,{kept:sevenCards,chance:false});
+assert.deepEqual(check(saved.kept,10,saved.chance),{bust:true});
+assert.deepEqual(tally(check(saved.kept,0,saved.chance).kept),[70,7]);
+console.log('通过 14 位主播、85 张牌、19 张恩人牌核对。');
+console.log('通过 '+cases+' 组有序双牌判定，另测六张戴佳伟、双向救场、弃牌和凑七。');
