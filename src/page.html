@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>恩人来了！ · 炉石主播局</title>
+  <style>/*STYLE*/</style>
+</head>
+<body>
+  <header class="nav">
+    <div class="brand"><i class="sound"><b></b><b></b><b></b><b></b><b></b></i>恩人来了！<small>炉石主播局</small></div>
+    <div id="round"></div>
+    <div class="tools">
+      <button id="speed" title="调整电脑与连翻速度">1× 速度</button>
+      <button id="help">规则书</button>
+      <button id="reset">重新开局</button>
+    </div>
+  </header>
+  <main>
+    <div class="game">
+      <div class="felt">
+        <div class="rivals"><section id="seat1"></section><section id="seat2"></section></div>
+        <section class="center" id="center"></section>
+        <section id="seat0"></section>
+      </div>
+      <div id="bar"></div>
+    </div>
+    <aside>
+      <section class="stand"><h2>总分榜<small id="played"></small></h2><div id="totals"></div></section>
+      <section class="journal"><h2>对局记录<small>最新在上</small></h2><div id="log" tabindex="0" aria-label="对局记录"></div></section>
+      <section class="tip"><h2>恩人相遇</h2><p>戴佳伟 <b>13</b> 遇到神棍老师 <b>10</b>、狗贼 <b>7</b> 或王师傅 <b>2</b> 就会爆炸。戴佳伟同名不爆。</p></section>
+    </aside>
+  </main>
+  <dialog id="modal" aria-labelledby="title"></dialog>
+  <script>/*RULEBOOK*/</script>
+  <script>/*TABLE*/</script>
+  <script>/*BOTS*/</script>
+  <script>/*UI*/</script>
+</body>
+</html>
