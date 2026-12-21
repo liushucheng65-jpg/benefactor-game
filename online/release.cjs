@@ -6,9 +6,10 @@ const {createHash}=require('node:crypto');
 const root=path.join(__dirname,'..');
 const read=f=>fs.readFileSync(path.join(root,f),'utf8').replace(/\r\n/g,'\n');
 const hash=data=>createHash('sha256').update(data).digest('hex');
-require('../build.cjs');
+const {embedded,complete}=require('../build.cjs');
+if(!complete)throw Error('缺少本地插图，请核对 assets 目录');
 const files=['online/server.cjs','src/table.js','src/bots.js','恩人来了-三人试玩.html','tests/table.cjs','tests/rooms.cjs'];
-const pkg=gzipSync(JSON.stringify(Object.fromEntries(files.map(f=>[f,read(f)]))),{level:9});
+const pkg=gzipSync(JSON.stringify(Object.fromEntries(files.map(f=>[f,f.endsWith(".html")?embedded:read(f)]))),{level:9});
 const script=read('online/install.sh.in').replace('@@HASH@@',hash(pkg))
   .replace('@@PAYLOAD@@',pkg.toString('base64').match(/.{1,100}/g).join('\n'));
 const name='enren-v0.5.2.sh';

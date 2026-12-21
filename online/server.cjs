@@ -201,7 +201,10 @@ function roomsService({clock=Date.now,delay=1,roundPause=5000,grace=45000,lobbyG
 }
 
 function createServer(opts={}) {
-  const page=fs.readFileSync(path.join(__dirname,'../恩人来了-三人试玩.html'));
+  const media=path.join(__dirname,'../assets/game-media.js');
+  const page=Buffer.from(fs.readFileSync(path.join(__dirname,'../恩人来了-三人试玩.html'),'utf8')
+    .replace('<script src="assets/game-media.js"></script>',()=>
+      fs.existsSync(media)?'<script>'+fs.readFileSync(media,'utf8')+'</script>':''));
   const service=roomsService(opts);
   const timer=setInterval(service.tick,opts.interval||80);
   timer.unref();
@@ -210,7 +213,7 @@ function createServer(opts={}) {
     res.setHeader('Cache-Control','no-store');
     res.setHeader('X-Content-Type-Options','nosniff');
     res.setHeader('Referrer-Policy','no-referrer');
-    res.setHeader('Content-Security-Policy',"default-src 'none'; frame-ancestors 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; frame-src 'self' about:; connect-src 'self'; base-uri 'none'; form-action 'none'");
+    res.setHeader('Content-Security-Policy',"default-src 'none'; frame-ancestors 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; frame-src 'self' about:; connect-src 'self'; base-uri 'none'; form-action 'none'");
     const send=(body,status=200,type='application/json')=>{
       res.writeHead(status,{'Content-Type':type+'; charset=utf-8'});
       res.end(typeof body==='string'||Buffer.isBuffer(body)?body:JSON.stringify(body));

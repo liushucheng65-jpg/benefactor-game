@@ -16,3 +16,19 @@ for(const [key,value] of Object.entries({
   page=page.replace(tag,()=>value);
 }
 fs.writeFileSync(path.join(__dirname,'恩人来了-三人试玩.html'),page+'\n');
+
+// 仓库入口不写入媒体。独立试玩和上传版本在本地构建时嵌入图片，复制一份即可运行。
+const mediaRoot=path.join(__dirname,'assets');
+const source=path.join(mediaRoot,'game-media.js');
+const portraits=Array.from({length:14},(_,i)=>i+'.webp');
+const complete=portraits.every(file=>fs.existsSync(path.join(mediaRoot,file)));
+const readAsset=file=>fs.readFileSync(path.join(mediaRoot,file)).toString('base64');
+const media=complete?{faces:portraits.map(file=>'data:image/webp;base64,'+readAsset(file))}:{};
+const data='window.gameMedia='+JSON.stringify(media)+';';
+if(fs.existsSync(mediaRoot))fs.writeFileSync(source,data);
+const embedded=page.replace('<script src="assets/game-media.js"></script>',()=>'<script>'+data+'</script>');
+if(complete){
+  fs.mkdirSync(path.join(__dirname,'release'),{recursive:true});
+  fs.writeFileSync(path.join(__dirname,'release/enren-v0.5.3.html'),embedded+'\n');
+}
+module.exports={embedded,complete};

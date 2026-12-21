@@ -209,3 +209,15 @@ dialog .reward{font-size:25px;color:var(--gold);font-weight:800}
 }
 .nextIn{color:var(--gold);font-size:14px;font-variant-numeric:tabular-nums}
 .settlement .footer{gap:12px;flex-wrap:wrap;justify-content:space-between}
+/* 角标在叠牌时露出，底签独立于头像，保留身份颜色。 */
+.card.art{overflow:hidden;gap:0;background:radial-gradient(ellipse at 55% 68%,#fffbee 16%,#efe1c1 100%);color:#103f39}
+.card.art.dai{background:linear-gradient(150deg,#fff2b7,#ffc158);color:#803a05}
+.card.art.patron{background:linear-gradient(150deg,#fff0da,#ffb095);color:#963123}
+.art:before{inset:3%;opacity:.23}
+.card.art img{position:absolute;object-fit:contain;width:93%;height:68%;bottom:15%;left:5%;pointer-events:none}
+.card.art>b{position:absolute;top:2%;left:5%;font-size:calc(var(--w)*.34);letter-spacing:-.07em;paint-order:stroke fill;-webkit-text-stroke:calc(var(--w)*.043) #fff4d7}
+.card.art em{position:absolute;right:5%;top:5%;letter-spacing:0;line-height:1.25;color:#fff9e3;background:#a23d26;padding:2% 4%;border-radius:4px;font-size:clamp(8px,calc(var(--w)*.14),17px)}
+.card.art.dai em{background:#874409}
+.card.art>span{position:absolute;bottom:0;left:0;width:100%;padding:3% 0;text-align:center;font-size:clamp(9px,calc(var(--w)*.17),20px);background:#fff7e5eb;border-top:1px solid #88501d27}
+.card.art.patron>span{background:#ffdfc5}
+.card.art.dai>span{background:#ffdf8e}

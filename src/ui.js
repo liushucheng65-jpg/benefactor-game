@@ -32,6 +32,12 @@ function face(c,patrons=game?.patrons||[]) {
   const main=c.kind==='cast'?c.value:c.kind==='chance'?'救场':c.name;
   const sub=c.kind==='cast'||c.kind==='chance'?c.name:'算术牌';
   const note=c.kind==='cast'?(c.value===13?'同名免爆':patrons.includes(c.value)?'恩人':''):'';
+  if(c.kind==='cast'&&window.gameMedia?.faces?.[c.value]){
+    const badge=c.value===13?'免爆':note;
+    return '<div title="'+describe(c)+(note?' · '+note:'')+'" class="card art '+tone(c,patrons)+(lastIds.has(c.id)?'':' fresh')+'">'+
+      '<img alt="" draggable="false" src="'+window.gameMedia.faces[c.value]+'"><b>'+main+'</b><span>'+sub+'</span>'+
+      (note?'<em aria-label="'+note+'">'+badge+'</em>':'')+'</div>';
+  }
   return '<div title="'+describe(c)+'" class="card '+tone(c,patrons)+(lastIds.has(c.id)?'':' fresh')+'"><b>'+main+'</b><span>'+sub+'</span>'+(note?'<em>'+note+'</em>':'')+'</div>';
 }
 function moveSeat() {
