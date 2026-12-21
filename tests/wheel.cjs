@@ -60,6 +60,20 @@ const {pathToFileURL}=require('node:url');
   await p.click('[data-action=skipSpin]');
   assert.equal(await p.locator('.oracle[open]').count(),0);
   await p.waitForFunction(()=>game.deck.length<114);
+  // 三个最长姓名、两位数点数和紧凑的侧栏均要完整显示。
+  await p.evaluate(()=>{clearTimeout(timer);game.patrons=[12,10,9];render()});
+  for(const [width,height] of [[320,568],[375,812],[768,960],[1051,800],[1366,768]]){
+    await p.setViewportSize({width,height});
+    const ok=await p.evaluate(()=>{
+      const list=document.querySelector(innerWidth<=1050?'.quickPatrons':'#patrons');
+      const rect=list.getBoundingClientRect();
+      return list.clientWidth>=list.scrollWidth&&rect.bottom<=innerHeight&&
+        [...list.children].every((e,i)=>e.textContent.trim()===game.patrons[i]+' '+CAST[game.patrons[i]]&&
+          e.scrollWidth<=e.clientWidth&&e.getBoundingClientRect().bottom<=rect.bottom+1&&
+          getComputedStyle(e).backgroundColor!=='rgba(0, 0, 0, 0)');
+    });
+    assert.ok(ok,'常驻名单排版 '+width);
+  }
   assert.deepEqual(errors,[]);
   console.log('三次转盘实际落点、首发、常驻名单、重开、减少动画及跳过通过');
  }finally{await browser.close()}

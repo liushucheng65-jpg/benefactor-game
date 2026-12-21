@@ -116,17 +116,22 @@ aside h2 small{color:var(--sub);font-size:12px;font-weight:500}
 .logline:before{content:"";width:6px;height:6px;border-radius:50%;background:var(--dot,#94a6a1);flex-shrink:0;margin-top:7px}
 .logline:first-child{color:#fff4d7}.logline.notice{font-weight:700;color:#efd59e}
 .tip h2{color:var(--gold);font-size:14px}.tip p{margin-top:6px;font-size:13px;line-height:1.7;color:#c0d8d1}
-#patrons,.quickPatrons{display:flex;gap:5px 10px;flex-wrap:wrap;align-items:center}
-#patrons span,.quickPatrons span{white-space:nowrap;color:var(--paper)}
-#patrons b,.quickPatrons b{font:800 1.12em Arial;color:var(--gold)}
+.tip{border-color:#f6c6744a;background:linear-gradient(115deg,#ffcf7a09,transparent),#112d2e}
+#patrons,.quickPatrons{align-items:center;gap:5px}
+#patrons{container-type:inline-size;display:grid;grid-template-columns:repeat(3,1fr);margin-block:9px}
+#patrons span,.quickPatrons span{display:flex;align-items:center;justify-content:center;gap:.28em;min-height:2.25em;white-space:nowrap;color:#fff0d0;background:#ffd58612;border:1px solid #ffd58647;border-radius:7px;font-weight:650;line-height:1.2}
+#patrons span{font-size:clamp(11px,4.95cqw,14px)}
+#patrons b,.quickPatrons b{display:grid;place-items:center;min-width:1.48em;height:1.48em;border-radius:50%;font:800 1em Arial;color:#4d3015;background:linear-gradient(#ffe6a9,#f5bd62)}
 .quickPatrons{display:none}
 @media(max-width:1050px){
   #bar{flex-wrap:wrap}
-  .quickPatrons{display:flex;flex-basis:100%;color:var(--sub);font-size:12px}
+  .quickPatrons{display:flex;flex-basis:100%;color:var(--gold);font-size:12px;font-weight:650}
+  .quickPatrons span{padding:0 9px}
 }
 @media(max-width:700px){
   #bar{flex-wrap:nowrap}
-  .quickPatrons{flex-basis:auto;justify-content:space-between;font-size:clamp(10px,3vw,12px);gap:3px;border-bottom:1px solid var(--line);padding-bottom:6px}
+  .quickPatrons{flex-basis:auto;font-size:clamp(10.5px,3.2vw,12px);gap:4px}
+  .quickPatrons span{flex:1;padding:0;min-height:2em}
 }
 dialog{border:1px solid #60847d;border-radius:19px;background:#122f30;padding:24px;width:min(530px,94vw);color:var(--paper);max-height:92dvh;box-shadow:0 16px 75px #0006}
 dialog::backdrop{background:#041518bd;backdrop-filter:blur(3px)}
@@ -212,6 +217,13 @@ dialog .reward{font-size:25px;color:var(--gold);font-weight:800}
   [data-mode=play] .nav{height:79px}
   [data-mode=play] .nav .tools button{padding-inline:6px}
   :is([data-mode=home],[data-mode=lobby]) .nav{height:60px}
+}
+/* 矮屏为恩人名单留出一行，牌列需要更多空间时随内容向下展开。 */
+@media(max-width:700px) and (max-height:690px){
+  .game{min-height:510px}
+  .felt{min-height:min-content}
+  .center{padding-block:8px}
+  #bar{padding-block:7px;gap:5px}
 }
 .nextIn{color:var(--gold);font-size:14px;font-variant-numeric:tabular-nums}
 .settlement .footer{gap:12px;flex-wrap:wrap;justify-content:space-between}
