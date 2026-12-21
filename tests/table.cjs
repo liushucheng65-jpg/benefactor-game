@@ -3,7 +3,7 @@ const {Table,points,makeDeck,distinct,clash,score,CAST}=require('../src/table.js
 const deck=makeDeck();
 const cast=deck.filter(c=>c.kind==='cast'), aids=deck.filter(c=>c.kind!=='cast');
 assert.equal(cast.length,86);
-assert.deepEqual(CAST,["谭涛","赤小兔","王师傅","瓦莉拉","春哥","方丈","墨衣","狗贼","啦啦啦","安德罗妮","神棍老师","驴哥","衣锦夜行","戴佳伟"]);
+assert.deepEqual(CAST,["谭涛","赤小兔","王师傅","瓦莉拉","春哥","方丈","墨衣","狗贼","啦啦啦","安德罗妮","神棍老师","驴鸽","衣锦夜行","戴佳伟"]);
 assert.deepEqual(CAST.map((_,v)=>cast.filter(c=>c.value===v).length),[1,1,2,3,4,5,6,7,8,9,10,11,12,7]);
 assert.equal(deck.length,114);
 assert.equal(aids.length,28);
@@ -59,7 +59,7 @@ flip(g);use(g,g.people[1].row[0],g.people[2].row[0]);
 assert.deepEqual(g.people.map(p=>p.state),['live','bust','bust']);
 const incident=g.events.map(e=>e.fx).filter(Boolean).slice(-3);
 assert.deepEqual(incident.map(x=>x.kind),['aid','repeat','repeat']);
-assert.deepEqual(incident[0],{kind:'aid',action:'swap',name:'交换',targets:[1,2],cards:['衣锦夜行（12）','驴哥（11）']});
+assert.deepEqual(incident[0],{kind:'aid',action:'swap',name:'交换',targets:[1,2],cards:['衣锦夜行（12）','驴鸽（11）']});
 g=setup([[13,5,'chance'],[7,8]],['swap']);
 flip(g);use(g,g.people[0].row[1],g.people[1].row[0]);
 assert.equal(score(g.people[0]),13);

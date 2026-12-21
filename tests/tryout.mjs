@@ -5,17 +5,17 @@ import { readFileSync } from 'node:fs';
 const spec = readFileSync(new URL('../docs/炉石主播局-总需求与更新日志.md', import.meta.url), 'utf8');
 const rows = [...spec.matchAll(/^\| (\S+) \| (\d+) \| (\d+) \| (\S+) \|\r?$/gm)]
   .map(([,name,value,count,role]) => ({ name, value: +value, count: +count, role }));
-const names = '戴佳伟 衣锦夜行 驴哥 神棍老师 安德罗妮 啦啦啦 狗贼 墨衣 方丈 春哥 瓦莉拉 王师傅 赤小兔 谭涛';
+const names = '戴佳伟 衣锦夜行 驴鸽 神棍老师 安德罗妮 啦啦啦 狗贼 墨衣 方丈 春哥 瓦莉拉 王师傅 赤小兔 谭涛';
 assert.deepEqual(rows.map(c => c.name), names.split(' '));
 assert.deepEqual(rows.map(c => c.value), [13,12,11,10,9,8,7,6,5,4,3,2,1,0]);
 assert.deepEqual(rows.map(c => c.count), [7,12,11,10,9,8,7,6,5,4,3,2,1,1]);
 assert.equal(rows.reduce((n,c) => n + c.count, 0), 86);
 const special = rows.filter(c => c.role === '同名免爆');
-const patrons = rows.filter(c => c.role === '恩人');
+const pool = rows.filter(c => c.role === '候选');
 assert.deepEqual(special.map(c => c.name), ['戴佳伟']);
-assert.deepEqual(patrons.map(c => c.name), ['神棍老师','狗贼','王师傅']);
-assert.equal(patrons.reduce((n,c) => n+c.count,0),19);
-assert.equal(rows.filter(c => c.role === '普通').length,10);
+assert.deepEqual(pool.map(c=>c.value),Array.from({length:13},(_,i)=>12-i));
+// 下列判例按规则书举例的这一局计算。
+const patrons = pool.filter(c=>[10,7,2].includes(c.value));
 const dai = special[0].value;
 const isPatron = n => patrons.some(c => c.value === n);
 
@@ -56,5 +56,5 @@ const saved=check(sevenCards,2,true);
 assert.deepEqual(saved,{kept:sevenCards,chance:false});
 assert.deepEqual(check(saved.kept,10,saved.chance),{bust:true});
 assert.deepEqual(tally(check(saved.kept,0,saved.chance).kept),[70,7]);
-console.log('通过 14 位主播、86 张牌、19 张恩人牌核对。');
+console.log('通过 14 位主播、86 张牌、13 位候选核对。');
 console.log('通过 '+cases+' 组有序双牌判定，另测七张戴佳伟、双向救场、弃牌和凑七。');
