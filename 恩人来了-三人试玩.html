@@ -1108,8 +1108,34 @@ const sound=(()=>{
     music.value=localStorage.getItem('enren:musicLevel')??'32';
     sfx.value=localStorage.getItem('enren:fxLevel')??'68';
   }catch {}
+  // 同一浏览器同时打开多个游戏页，只让最近操作的页面编排背景音乐。
+  const busKey='enren:music-owner';
+  const pageId=crypto.getRandomValues(new Uint32Array(2)).join('-');
+  let channel,ownsMusic=false,paused=false,lastOwner=0,lastId='';
+  function relinquish(stamp){
+    if(!stamp||stamp.id===pageId||stamp.time<lastOwner||
+        stamp.time===lastOwner&&stamp.id<=lastId)return;
+    lastOwner=stamp.time;lastId=stamp.id;
+    ownsMusic=false;updateClock();
+  }
+  try{
+    channel=new BroadcastChannel(busKey);
+    channel.onmessage=e=>relinquish(e.data);
+  }catch{
+    window.addEventListener('storage',e=>{
+      if(e.key===busKey&&e.newValue)try{relinquish(JSON.parse(e.newValue))}catch{}
+    });
+  }
+  function claim(){
+    if(ownsMusic||paused||document.hidden||!enabled||!+music.value||!ctx)return;
+    ownsMusic=true;
+    lastOwner=performance.timeOrigin+performance.now();lastId=pageId;
+    const stamp={id:pageId,time:lastOwner};
+    if(channel)channel.postMessage(stamp);
+    else try{localStorage.setItem(busKey,JSON.stringify(stamp))}catch{}
+  }
   function schedule(){
-    if(!ctx||ctx.state!=='running'||!enabled||!+music.value||document.hidden)return;
+    if(!ctx||ctx.state!=='running'||!ownsMusic||paused||!enabled||!+music.value||document.hidden)return;
     if(next<ctx.currentTime)next=ctx.currentTime+.04;
     while(next<ctx.currentTime+.17){
       tavern.play(band,pulse++,next);
@@ -1117,9 +1143,24 @@ const sound=(()=>{
     }
   }
   function updateClock(){
-    const active=enabled&&+music.value&&!document.hidden&&ctx?.state==='running';
-    if(!active) {clearInterval(clock);clock=0}
-    else if(!clock) {schedule();clock=setInterval(schedule,65)}
+    if(!enabled||!+music.value||paused||document.hidden)ownsMusic=false;
+    if(!ownsMusic||ctx?.state!=='running'){
+      clearInterval(clock);clock=0;
+      // 隔离已排程但还未发声的旧音符，避免快速切页后重新听到。
+      if(bgm){
+        const old=bgm;
+        old.gain.cancelScheduledValues(ctx.currentTime);
+        old.gain.setTargetAtTime(0,ctx.currentTime,.008);
+        setTimeout(()=>old.disconnect(),55);
+        bgm=null;band=null;
+      }
+    }else if(!clock){
+      bgm=ctx.createGain();bgm.gain.value=+music.value*.006;
+      bgm.connect(duck);
+      band=instruments(ctx,bgm);
+      next=ctx.currentTime+.075;
+      schedule();clock=setInterval(schedule,65);
+    }
   }
   function label(){
     const ready=enabled&&+sfx.value>0;
@@ -1136,7 +1177,7 @@ const sound=(()=>{
     if(main){
       main.gain.setTargetAtTime(enabled&&!document.hidden?1:0,ctx.currentTime,.016);
       fxBus.gain.setTargetAtTime(+sfx.value/100,ctx.currentTime,.018);
-      bgm.gain.setTargetAtTime(+music.value*.006,ctx.currentTime,.05);
+      if(bgm)bgm.gain.setTargetAtTime(+music.value*.006,ctx.currentTime,.05);
     }
     updateClock();
   }
@@ -1151,14 +1192,10 @@ const sound=(()=>{
         main.connect(limit).connect(ctx.destination);
         fxBus=ctx.createGain();fxBus.gain.value=+sfx.value/100;fxBus.connect(main);
         kit=instruments(ctx,fxBus);
-        bgm=ctx.createGain();bgm.gain.value=+music.value*.006;
-        duck=ctx.createGain();bgm.connect(duck).connect(main);
-        const delay=ctx.createDelay(),soft=ctx.createBiquadFilter(),send=ctx.createGain();
-        delay.delayTime.value=tavern.beat*.75;soft.frequency.value=2100;send.gain.value=.14;
-        bgm.connect(delay).connect(soft).connect(send).connect(duck);
-        band=instruments(ctx,bgm);
+        duck=ctx.createGain();duck.connect(main);
         ctx.onstatechange=updateClock;
       }
+      claim();
       if(ctx.state==='suspended'||ctx.state==='interrupted')ctx.resume().then(updateClock).catch(()=>{});
       updateClock();
     }catch{ return }
@@ -1221,6 +1258,9 @@ const sound=(()=>{
     panel.style.right='clamp(9px,'+(innerWidth-mix.getBoundingClientRect().right)+'px,max(3vw,100vw - 328px))';
   });
   document.addEventListener('visibilitychange',()=>{label();if(ctx&&!document.hidden)unlock()});
+  window.addEventListener('pagehide',()=>{paused=true;updateClock()});
+  window.addEventListener('pageshow',()=>{paused=false;if(ctx)unlock()});
+  window.addEventListener('focus',()=>{if(ctx)unlock()});
   window.addEventListener('pointerdown',unlock);
   window.addEventListener('keydown',unlock);
   document.addEventListener('click',e=>{
