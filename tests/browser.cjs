@@ -15,7 +15,7 @@ page.setDefaultTimeout(4000);
 
 const setup=async(rows,order,history=[])=>page.evaluate(({rows,order,history})=>{
   clearTimeout(timer);if(modal.open)closeDialog();
-  game=new Table();
+  game=new Table();game.patrons=[10,7,2];
   const choose=k=>{
     const i=game.deck.findIndex(c=>typeof k==='number'?c.kind==='cast'&&c.value===k:c.kind===k||c.name===k);
     if(i===-1)throw Error('incorrect fixture '+k);

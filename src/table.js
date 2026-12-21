@@ -3,7 +3,11 @@
 const NAMES = ['你', '小麦', '阿焰'];
 const CAST = ["谭涛","赤小兔","王师傅","瓦莉拉","春哥","方丈","墨衣","狗贼","啦啦啦","安德罗妮","神棍老师","驴鸽","衣锦夜行","戴佳伟"];
 const GOAL=200;
-const PATRONS = [10, 7, 2];
+// 按人名等概率抽取，不消耗牌堆。数组顺序即转盘的三次落点。
+function drawPatrons(random) {
+  const pool=CAST.slice(0,13).map((_,value)=>value);
+  return Array.from({length:3},()=>pool.splice(Math.floor(random()*pool.length),1)[0]);
+}
 const ACTIONS = [
   ['chance', '第二次机会', 2, '留在自己面前。自动挡一次爆炸，弃掉它和引爆的那张新牌。'],
   ['freeze', '冻结', 2, '指定一名对手立即停牌，锁定其当前得分。'],
@@ -45,11 +49,11 @@ function makeDeck(random=Math.random) {
 const actors = row => row.filter(c=>c.kind==='cast');
 const distinct = row => new Set(actors(row).map(c=>c.value)).size;
 const describe = c => c.kind==='cast' ? c.name+'（'+c.value+'）' : c.name;
-function clash(row,card) {
+function clash(row,card,patrons) {
   if(card.kind!=='cast') return '';
   const v=card.value, values=actors(row).map(x=>x.value);
   if(v!==13 && values.includes(v)) return '同名';
-  if(v===13 && values.some(n=>PATRONS.includes(n)) || PATRONS.includes(v) && values.includes(13)) return '恩人相遇';
+  if(v===13 && values.some(n=>patrons.includes(n)) || patrons.includes(v) && values.includes(13)) return '恩人相遇';
   return '';
 }
 function points(row) {
@@ -70,6 +74,7 @@ class Table {
     if(names.length<2||names.length>6) throw Error('需要 2 至 6 人');
     this.names=[...names];
     this.random=random;
+    this.patrons=drawPatrons(random);
     this.deck=makeDeck(random);
     this.deckSize=this.deck.length;
     this.trash=[];
@@ -92,6 +97,7 @@ class Table {
     this.pending=null;
     this.last=null;
     this.people=this.names.map((name,i)=>({name,i,row:[],state:'live'}));
+    if(this.round===1)this.log('本局恩人：'+this.patrons.map(v=>CAST[v]+'（'+v+'）').join('、')+'。');
     this.log('第 '+this.round+' 轮开局，'+this.names[this.nextSeat]+'先手。',-1,{kind:'start'});
     this.advance();
   }
@@ -154,12 +160,12 @@ class Table {
     this.log(p.name+why+'，本轮 '+score(p)+' 分。',p.i,state==='stop'?{kind:'stop'}:undefined);
   }
   receive(p,c) {
-    const cause=clash(p.row,c);
+    const cause=clash(p.row,c,this.patrons);
     if(cause) {
       this.trash.push(c);
       const pos=p.row.findIndex(x=>x.kind==='chance');
       const meeting=cause==='恩人相遇';
-      const prior=actors(p.row).find(x=>meeting?(c.value===13?PATRONS.includes(x.value):x.value===13):x.value===c.value);
+      const prior=actors(p.row).find(x=>meeting?(c.value===13?this.patrons.includes(x.value):x.value===13):x.value===c.value);
       const fx={kind:meeting?'meeting':'repeat',first:prior.value,second:c.value,saved:pos>=0};
       if(pos>=0) {
         this.trash.push(p.row.splice(pos,1)[0]);
@@ -298,5 +304,5 @@ class Table {
     this.phase='turn';
   }
 }
-const Rules={GOAL,NAMES,CAST,PATRONS,ACTIONS,makeDeck,actors,distinct,describe,clash,points,live,score,Table};
+const Rules={GOAL,NAMES,CAST,drawPatrons,ACTIONS,makeDeck,actors,distinct,describe,clash,points,live,score,Table};
 if(typeof module!=='undefined') module.exports=Rules;

@@ -24,7 +24,7 @@ await page.click('#mix');await page.click('#audio');await page.click('#audio');a
 const demo=async(first,second,shield=false,won=false)=>page.evaluate(({first,second,shield,won})=>{
   if(modal.open)closeDialog();
   effects.reset();clearTimeout(timer);
-  game=new Table();
+  game=new Table();game.patrons=[10,7,2];
   const choose=value=>game.deck.splice(game.deck.findIndex(c=>c.kind==='cast'&&c.value===value),1)[0];
   game.tasks=[];game.turn=0;game.phase='turn';
   game.people[0].row=[choose(first)];

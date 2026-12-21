@@ -50,6 +50,9 @@ assert.throws(()=>send({token:null}),/座位/);
 for(const p of players.slice(1))send(p,'ready',{ready:true});
 let state=send(host,'start',{rev:send(host).rev});
 assert.deepEqual(state.game.deck,{length:114});
+const roster=[...state.game.patrons];
+assert.equal(new Set(roster).size,3);
+for(const p of players)assert.deepEqual(send(p).game.patrons,roster);
 assert.ok(!JSON.stringify(state).includes('token'));
 assert.throws(()=>request({op:'join',code,name:'路人'}),/已经开始/);
 let steps=0;
@@ -75,6 +78,7 @@ while(state.game.phase!=='over') {
     assert.throws(()=>send(p,'move',{rev,move}),/同步/);
   }
   state=send(host);
+  assert.deepEqual(state.game.patrons,roster);
   assert.equal(state.rev,rev+1);
   for(const p of players.slice(1))assert.deepEqual(send(p).game.history,state.game.history);
   assert.ok(++steps<4000);

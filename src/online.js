@@ -56,8 +56,8 @@ const network=(()=>{
     layout('home');
     hall.innerHTML='<div class="welcome">'+
       '<section class="poster"><div class="kicker">2 – 6 人　 /　 200 分决胜</div>'+
-      '<h1>再翻一张？</h1><p>同名会爆，戴佳伟除外。<br>小心他的三位恩人。</p>'+
-      '<div class="fan" aria-hidden="true">'+[7,13,10].map(value=>face({kind:'cast',name:CAST[value],value})).join('')+'</div></section>'+
+      '<h1>再翻一张？</h1><p>同名会爆，戴佳伟除外。<br>开局转盘抽出三位恩人。</p>'+
+      '<div class="fan" aria-hidden="true">'+[11,13,6].map(value=>face({kind:'cast',name:CAST[value],value})).join('')+'</div></section>'+
       '<form id="entry" class="panel"><h2>联机大厅</h2>'+
       '<label for="nickname">你的昵称</label><input id="nickname" placeholder="取个名字吧" maxlength="8" autocomplete="nickname" required>'+
       '<button type="button" class="primary" data-net="create">创建房间</button>'+

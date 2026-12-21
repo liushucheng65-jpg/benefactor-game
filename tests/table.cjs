@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict');
-const {Table,points,makeDeck,distinct,clash,score,CAST}=require('../src/table.js');
+const {Table,points,makeDeck,distinct,clash,score,CAST,drawPatrons}=require('../src/table.js');
 const deck=makeDeck();
 const cast=deck.filter(c=>c.kind==='cast'), aids=deck.filter(c=>c.kind!=='cast');
 assert.equal(cast.length,86);
@@ -11,11 +11,33 @@ assert.equal(new Set(aids.filter(c=>['add','half','double'].includes(c.kind)).ma
 for(const kind of ['chance','freeze','triple','steal','swap','drop','give','discover']) {
   assert.equal(aids.filter(c=>c.kind===kind).length,2,kind);
 }
+// 枚举 13×12×11 条等概率路径。每组三人恰有 6 种次序。
+const groups=new Map();
+for(let i=0;i<13;i++)for(let j=0;j<12;j++)for(let k=0;k<11;k++){
+  const rolls=[(i+.5)/13,(j+.5)/12,(k+.5)/11];
+  const trio=drawPatrons(()=>rolls.shift());
+  assert.equal(new Set(trio).size,3);
+  assert.ok(trio.every(v=>Number.isInteger(v)&&v>=0&&v<13));
+  const key=trio.slice().sort((a,b)=>a-b).join(',');
+  groups.set(key,(groups.get(key)||0)+1);
+}
+assert.equal(groups.size,286);
+assert.ok([...groups.values()].every(n=>n===6));
+for(const key of groups.keys()){
+  const trio=key.split(',').map(Number);
+  for(let n=0;n<13;n++){
+    const host=cast.find(c=>c.value===n),dai=cast.find(c=>c.value===13);
+    const expected=trio.includes(n)?'恩人相遇':'';
+    assert.equal(clash([dai],host,trio),expected);
+    assert.equal(clash([host],dai,trio),expected);
+  }
+}
+const sample=[10,7,2];
 for(const a of cast) for(const b of cast) {
   if(a.id===b.id) continue;
   const pair=[a.value,b.value];
   const hit=a.value===b.value && a.value!==13 || pair.includes(13) && [10,7,2].some(x=>pair.includes(x));
-  assert.equal(!!clash([a],b),hit);
+  assert.equal(!!clash([a],b,sample),hit);
 }
 let counter=300;
 function card(type) {
@@ -31,11 +53,25 @@ assert.equal(points(row(13,13,12,11,9,8,4,0)),85);
 assert.equal(distinct(row(13,13,13,13,13,13)),1);
 function setup(rows,stream) {
   const g=new Table();
+  g.patrons=sample;
   g.tasks=[];
   g.phase='turn';
   g.people.forEach((p,i)=>p.row=row(...(rows[i]||[6])));
   g.deck=row(...stream).reverse();
   return g;
+}
+// 驴鸽、谭涛都能被选中，旧名单没有保留关系。
+{
+  const a=new Table(()=>0),b=new Table(()=>.999);
+  assert.deepEqual(a.patrons,[0,1,2]);
+  assert.deepEqual(b.patrons,[12,11,10]);
+  const p=a.people[0],q=b.people[0];
+  p.row=row(7,10,11);
+  a.receive(p,card(13));assert.equal(p.state,'live');
+  a.receive(p,card(0));assert.equal(p.state,'bust');
+  q.row=row(11,'chance');
+  b.receive(q,card(13));assert.equal(score(q),11);
+  assert.deepEqual(b.events.at(-1).fx,{kind:'meeting',first:11,second:13,saved:true});
 }
 const use=(g,...targets)=>{
   const args=targets.map(x=>typeof x==='number'?'p'+x:'c'+x.id);
@@ -157,7 +193,7 @@ for(const [key,action,target] of [['freeze','freeze',1],['triple','triple',1],['
   assert.deepEqual(hit.fx.cards,key==='steal'?['墨衣（6）']:['give','drop'].includes(key)?['春哥（4）']:[]);
 }
 const reveal=setup([[1],[4]],['discover',12,10]);flip(reveal);
-assert.ok(!JSON.stringify(reveal.events).includes('衣锦夜行'));
+assert.ok(!JSON.stringify(reveal.events.filter(e=>e.fx)).includes('衣锦夜行'));
 // 上轮弃牌与牌列均留在弃牌堆。最后一张余牌照旧发给轮换先手。
 g=setup([[13],[8],[2]],[9]);
 g.trash=row(4);
@@ -172,4 +208,4 @@ g=setup([[13],[8],[2]],['discover',9]);
 g.trash=row(3,5);flip(g);
 assert.equal(g.phase,'discover');assert.equal(g.options[0].value,9);
 assert.equal(g.trash[0].kind,'discover');assert.equal(g.deck.length,1);
-console.log('通过 7310 对实体牌、混合发牌、连锁救场、八位冲分、轮末决胜与单轮最高分判例。');
+console.log('通过 286 组恩人、7310 对实体牌、混合发牌、连锁救场、八位冲分、轮末决胜与单轮最高分判例。');

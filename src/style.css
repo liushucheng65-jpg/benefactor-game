@@ -110,7 +110,18 @@ aside h2 small{color:var(--sub);font-size:12px;font-weight:500}
 .logline:before{content:"";width:6px;height:6px;border-radius:50%;background:var(--dot,#94a6a1);flex-shrink:0;margin-top:7px}
 .logline:first-child{color:#fff4d7}.logline.notice{font-weight:700;color:#efd59e}
 .tip h2{color:var(--gold);font-size:14px}.tip p{margin-top:6px;font-size:13px;line-height:1.7;color:#c0d8d1}
-.tip b{color:#fff0cd}
+#patrons,.quickPatrons{display:flex;gap:5px 10px;flex-wrap:wrap;align-items:center}
+#patrons span,.quickPatrons span{white-space:nowrap;color:var(--paper)}
+#patrons b,.quickPatrons b{font:800 1.12em Arial;color:var(--gold)}
+.quickPatrons{display:none}
+@media(max-width:1050px){
+  #bar{flex-wrap:wrap}
+  .quickPatrons{display:flex;flex-basis:100%;color:var(--sub);font-size:12px}
+}
+@media(max-width:700px){
+  #bar{flex-wrap:nowrap}
+  .quickPatrons{flex-basis:auto;justify-content:space-between;font-size:clamp(10px,3vw,12px);gap:3px;border-bottom:1px solid var(--line);padding-bottom:6px}
+}
 dialog{border:1px solid #60847d;border-radius:19px;background:#122f30;padding:24px;width:min(530px,94vw);color:var(--paper);max-height:92dvh;box-shadow:0 16px 75px #0006}
 dialog::backdrop{background:#041518bd;backdrop-filter:blur(3px)}
 .titlebar,.footer{justify-content:space-between;gap:10px;margin-bottom:14px}

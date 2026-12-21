@@ -11,6 +11,7 @@ for(let seed=1;seed<=games;seed++) {
   const random=()=>((s=Math.imul(s,1664525)+1013904223>>>0)/4294967296);
   const names=['你','小麦','阿焰','小满','木木','晴天'].slice(0,2+seed%5);
   const g=new Table(random,names);
+  const roster=[...g.patrons];
   assert.equal(g.tasks.length,names.length);
   const visible=new Proxy(g,{get(t,k) {
     if(k==='deck'||k==='random') throw Error('策略读取了暗牌');
@@ -20,7 +21,7 @@ for(let seed=1;seed<=games;seed++) {
   while(g.phase!=='over') {
     if(g.phase==='round') {
       const remainder=g.deck.slice();
-      g.begin();
+      g.begin();assert.deepEqual(g.patrons,roster);
       assert.deepEqual(g.deck,remainder);
       assert.equal(g.turn,(g.round-1)%names.length);
       assert.equal(new Set(g.tasks.map(t=>t.seat)).size,names.length);
@@ -41,7 +42,7 @@ for(let seed=1;seed<=games;seed++) {
     for(const p of g.people) {
       assert.ok(Number.isInteger(score(p))&&score(p)>=0);
       assert.ok(['live','stop','freeze','bust'].includes(p.state));
-      p.row.forEach((c,i)=>assert.equal(clash(p.row.slice(0,i),c),''));
+      p.row.forEach((c,i)=>assert.equal(clash(p.row.slice(0,i),c,g.patrons),''));
     }
     if(['turn','target','discover'].includes(g.phase)) assert.ok(live(g.people[g.turn]));
   }

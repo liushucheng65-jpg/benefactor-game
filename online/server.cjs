@@ -29,8 +29,8 @@ function view(r,me,now) {
   // 只发送可见的牌和数量。选择「发现」前只有行动者知道候选。
   if(g) {
     if(g.phase==='round')data.nextIn=Math.max(0,r.nextAt-now);
-    const {phase,round,turn,history,people,last,pending,tasks,deckSize,names}=g;
-    data.game={phase,round,turn,history,people,last,pending,tasks,deckSize,names,
+    const {phase,round,turn,history,people,last,pending,tasks,deckSize,names,patrons}=g;
+    data.game={phase,round,turn,history,people,last,pending,tasks,deckSize,names,patrons,
       deck:{length:g.deck.length},trash:{length:g.trash.length},
       options:turn===self?g.options:[],events:g.events.slice(-120),eventCount:g.events.length};
   }

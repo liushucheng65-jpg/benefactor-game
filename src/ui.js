@@ -14,19 +14,25 @@ let game, timer, fast=false, deferred=false, lastIds=new Set();
 function action(key,text,style='primary',disabled=false) {
   return '<button class="'+style+'" data-action="'+key+'" '+(disabled?'disabled':'')+'>'+text+'</button>';
 }
-function tone(c) {
-  if(c.kind==='cast') return c.value===13?'dai':PATRONS.includes(c.value)?'patron':'';
+function marked(c) {
+  return c.kind==='cast'&&game?.patrons.includes(c.value);
+}
+function cardLabel(c) {
+  return describe(c)+(marked(c)?' · 恩人':'');
+}
+function tone(c,patrons) {
+  if(c.kind==='cast') return c.value===13?'dai':patrons.includes(c.value)?'patron':'';
   if(c.kind==='half'||c.value<0) return 'bad';
   return c.kind==='chance'?'mod chance':'mod';
 }
-function face(c) {
+function face(c,patrons=game?.patrons||[]) {
   if(brief[c.kind] && c.kind!=='chance'){
     return '<div class="card function"><b>'+c.name+'</b><span>功能牌</span></div>';
   }
   const main=c.kind==='cast'?c.value:c.kind==='chance'?'救场':c.name;
   const sub=c.kind==='cast'||c.kind==='chance'?c.name:'算术牌';
-  const note=c.kind==='cast'?(c.value===13?'同名免爆':PATRONS.includes(c.value)?'恩人':''):'';
-  return '<div title="'+describe(c)+'" class="card '+tone(c)+(lastIds.has(c.id)?'':' fresh')+'"><b>'+main+'</b><span>'+sub+'</span>'+(note?'<em>'+note+'</em>':'')+'</div>';
+  const note=c.kind==='cast'?(c.value===13?'同名免爆':patrons.includes(c.value)?'恩人':''):'';
+  return '<div title="'+describe(c)+'" class="card '+tone(c,patrons)+(lastIds.has(c.id)?'':' fresh')+'"><b>'+main+'</b><span>'+sub+'</span>'+(note?'<em>'+note+'</em>':'')+'</div>';
 }
 function moveSeat() {
   return game.turn;
@@ -48,7 +54,7 @@ function seat(p) {
     (distinct(p.row)>=7 && p.state!=='bust'?'<span class="bonus">+15</span>':'')+
     (text?'<span class="label '+(active?'playing':p.state==='bust'?'boom':'stopped')+'">'+text+'</span>':'')+'</div>'+
     '<div role="button" tabindex="0" aria-label="查看'+p.name+'的牌列" class="row" data-action="inspect:'+p.i+'">'+
-    (p.row.map(face).join('')||'<span class="empty">暂无牌</span>')+'</div>';
+    (p.row.map(c=>face(c)).join('')||'<span class="empty">暂无牌</span>')+'</div>';
 }
 function fit() {
   for(const line of document.querySelectorAll('.row')) {
@@ -68,7 +74,7 @@ function center() {
     '<span class="back">'+sound+'</span></button>';
   const shown=last?face(last.card):'<div class="slot">?</div>';
   const info=last?'<small>上一张 · '+game.names[last.seat]+'</small><b>'+describe(last.card)+'</b><small>'+
-    (brief[last.card.kind]||last.card.desc||(last.card.value===13?'同名免爆':PATRONS.includes(last.card.value)?'戴佳伟的恩人':'主播牌'))+'</small>':
+    (brief[last.card.kind]||last.card.desc||(last.card.value===13?'同名免爆':marked(last.card)?'戴佳伟的恩人':'主播牌'))+'</small>':
     '<small>本轮开局</small><b>正在发牌</b><small>从先手依次翻一张</small>';
   $('center').innerHTML=draw+'<span class="divider"></span><div class="revealed">'+shown+'<div class="deckText">'+info+'</div></div>';
 }
@@ -79,8 +85,8 @@ function bar() {
   let title=playing?'轮到你了':finished?'本轮已结束':game.phase==='draw'?game.names[moveSeat()]+'正在翻牌':game.names[game.turn]+'正在选择';
   let sub=playing?'继续翻一张，或者停牌锁定本轮分数。':game.events.at(-1).text;
   if(playing&&p.row.some(c=>c.kind==='chance'))sub='已持有第二次机会，遇到爆炸会自动救场。';
-  else if(playing&&p.row.some(c=>c.kind==='cast'&&c.value===13))sub='留意恩人牌 10、7、2。再翻到戴佳伟不会爆炸。';
-  else if(playing&&p.row.some(c=>c.kind==='cast'&&PATRONS.includes(c.value)))sub='你已有恩人牌，遇到戴佳伟（13）会触发爆炸。';
+  else if(playing&&p.row.some(c=>c.kind==='cast'&&c.value===13))sub='留意恩人牌 '+game.patrons.join('、')+'。再翻到戴佳伟不会爆炸。';
+  else if(playing&&p.row.some(marked))sub='你已有恩人牌，遇到戴佳伟（13）会触发爆炸。';
   if(playing&&distinct(p.row)===6)sub='还差一位不同主播就能凑七，额外拿 15 分。';
   if(playing&&distinct(p.row)>=7)sub='已含 15 分奖励，继续翻牌仍有爆炸风险。';
   if(game.phase==='draw' && game.tasks[0].source==='deal')title='正在发起始牌';
@@ -89,10 +95,12 @@ function bar() {
   if(game.phase==='round')sub='<span class="nextIn">'+countText()+'</span>';
   const buttons=finished?action('review','本轮结算'):
     mustChoose()?action('resume','继续选牌'):action('single','翻一张','primary',!playing)+action('stop','停牌 · '+score(p)+' 分','secondary',!playing);
-  $('bar').innerHTML='<div class="msg"><i></i><div><b>'+title+'</b><p>'+sub+'</p></div></div><div class="buttons">'+buttons+'</div>';
+  $('bar').innerHTML='<div class="quickPatrons">本局恩人'+$('patrons').innerHTML+'</div><div class="msg"><i></i><div><b>'+title+'</b><p>'+sub+'</p></div></div><div class="buttons">'+buttons+'</div>';
 }
 function render() {
   $('round').innerHTML='第 '+game.round+' 轮 <span>'+(room?'房间 '+room.code+' · ':'')+'目标 '+GOAL+' 分</span>';
+  const roster=game.patrons.map(v=>'<span><b>'+v+'</b> '+CAST[v]+'</span>').join('');
+  $('patrons').innerHTML=roster;
   game.people.forEach(seat);
   center();
   bar();
@@ -126,12 +134,12 @@ function inspect(i) {
   const p=game.people[i];
   const summary=actors(p.row).reduce((v,c)=>v+c.value,0);
   openDialog(p.name+'的牌列','<p>不同主播 '+distinct(p.row)+' 位，主播合计 '+summary+' 分，本轮'+(live(p)?'暂计':'记')+' '+score(p)+' 分。</p>'+
-    '<div class="choice">'+(p.row.map(c=>'<span class="pick">'+describe(c)+'</span>').join('')||'暂无牌')+'</div>'+
+    '<div class="choice">'+(p.row.map(c=>'<span class="pick">'+cardLabel(c)+'</span>').join('')||'暂无牌')+'</div>'+
     '<p class="hint">每张戴佳伟都计分，凑七只占一位。算术牌先乘除再加减，最低 0 分。凑七另加 15 分。</p>');
 }
 function choiceName(key) {
   const {p,c}=game.ref(key);
-  return p.name+(c?'的'+describe(c):'');
+  return p.name+(c?'的'+cardLabel(c):'');
 }
 function aidMenu(chosen=[]) {
   const c=game.pending;
@@ -153,7 +161,7 @@ function aidMenu(chosen=[]) {
       content+='<div class="choice">'+(list[0][0]==='c'?'<b>'+p.name+'</b>':'')+
         list.map(key=>{
           const item=game.ref(key);
-          return action('target:'+key,item.c?describe(item.c):item.p.name+' · '+score(item.p)+' 分','pick');
+          return action('target:'+key,item.c?cardLabel(item.c):item.p.name+' · '+score(item.p)+' 分','pick');
         }).join('')+'</div>';
     }
   } else {
@@ -161,7 +169,7 @@ function aidMenu(chosen=[]) {
     const [a,b]=effects;
     const warn=(p,card,out)=>{
       const row=p.row.filter(x=>x!==out);
-      const why=clash(row,card);
+      const why=clash(row,card,game.patrons);
       if(why) content+='<p class="hint">'+p.name+'将触发'+why+'，'+(row.some(x=>x.kind==='chance')?'消耗一次机会。':'本轮爆炸！')+'</p>';
     };
     if(c.kind==='swap') {warn(a.p,b.c,a.c);warn(b.p,a.c,b.c)}
@@ -176,7 +184,7 @@ function aidMenu(chosen=[]) {
 let targeting;
 function discovery() {
   openDialog('发现 · 留下哪一张？','<p>任选一张，照常执行其效果。另一张弃掉。</p><div class="choice">'+game.options.map((c,i)=>
-    action('pick:'+i,describe(c)+(clash(game.people[mySeat].row,c)?' · 有冲突':''),'secondary')).join('')+'</div><div class="footer">'+action('pause','查看牌桌','minor')+'</div>',true);
+    action('pick:'+i,cardLabel(c)+(clash(game.people[mySeat].row,c,game.patrons)?' · 有冲突':''),'secondary')).join('')+'</div><div class="footer">'+action('pause','查看牌桌','minor')+'</div>',true);
 }
 let countTimer,deadline=0;
 function countText(){
@@ -301,10 +309,13 @@ document.addEventListener('keydown',e=>{
 // 教程只用例牌，不调用实际对局的翻牌或结算。
 function lesson(step=0) {
   effects.endSample();
+  // 大厅教学使用明确标出的示例牌，局内教学直接使用本局名单。
+  const roster=game?.patrons||[11,0,6],hit=roster[0];
+  const intro=(game?'本局':'示例局')+'的三位恩人是'+roster.map(v=>CAST[v]+'（'+v+'）').join('、')+'。';
   const examples=[
-    [[13],'翻一张，还是停牌？','轮到你时，翻一张有机会多得分。停牌能保住本轮分数。现在你有戴佳伟，试试再翻到一张。','翻一张'],
-    [[13,13],'两张 13，得到 26 分','通常同名就会爆炸，本轮归零。戴佳伟是例外，每张都得 13 分，凑七只算一位。现在试试碰上狗贼。','翻到狗贼'],
-    [[13,13,7],'恩人相遇，本轮 0 分','戴佳伟和神棍老师（10）、狗贼（7）、王师傅（2）不能同场，谁先到都会爆。上一轮的分数还在。','试试第二次机会'],
+    [[13],'翻一张，还是停牌？','每局开始，尤格萨隆转盘从戴佳伟以外的 13 位主播中抽出 3 位恩人，整局不变。轮到你时可以翻牌争分，或停牌保分。','翻一张'],
+    [[13,13],'两张 13，得到 26 分','通常同名就会爆炸，本轮归零。戴佳伟是例外，每张都得 13 分，凑七只算一位。'+intro,'翻到'+CAST[hit]],
+    [[13,13,hit],'恩人相遇，本轮 0 分',CAST[hit]+'是这一局的恩人。戴佳伟遇到任一恩人，谁先到都会爆。三位恩人之间可以共存。','试试第二次机会'],
     [[8,'chance'],'有机会牌时再翻','假设你已有啦啦啦和第二次机会。再翻到啦啦啦会触发同名爆炸，看看机会牌怎么保护你。','再翻一张 8'],
     [[8],'救场成功，保住 8 分','自动弃掉第二次机会和刚收到的牌，原来的牌还在。恩人相遇也能这样救。再来一次就没有保护了。','再翻一张 8'],
     [[8,8],'同名爆炸，本轮 0 分','没有机会牌，第二张啦啦啦让你退出本轮。其他人继续翻，等大家都离场再结算。','试试凑七'],
@@ -315,9 +326,9 @@ function lesson(step=0) {
   const [cards,headline,copy,button]=examples[step];
   const pack=cards.map(v=>v==='chance'?{kind:v,name:'第二次机会'}:{kind:'cast',value:v,name:CAST[v]});
   openDialog('新手教程　'+(step+1)+' / '+examples.length,
-    '<div class="example '+(cards.length>4?'many':'')+'">'+pack.map(face).join('')+'</div><h3>'+headline+'</h3><p>'+copy+
+    '<div class="example '+(cards.length>4?'many':'')+'">'+pack.map(c=>face(c,roster)).join('')+'</div><h3>'+headline+'</h3><p>'+copy+
     '</p><div class="footer">'+(step?action('lesson:0','重学','minor'):'')+action('lesson:'+(step+1),button)+'</div>',false,'tutorial');
-  if(step===2)effects.sample({kind:'meeting',first:13,second:7});
+  if(step===2)effects.sample({kind:'meeting',first:13,second:hit});
   if(step===4||step===5)effects.sample({kind:'repeat',first:8,second:8,saved:step===4});
   if(step===7)effects.sample({kind:'win'});
 }
@@ -326,7 +337,7 @@ $('help').onclick=()=>{
   openDialog('玩法与牌表','<iframe title="规则书"></iframe>',false,'book');
   modal.querySelector('iframe').srcdoc=BOOK;
 };
-$('reset').onclick=()=>room?network.confirmExit():openDialog('重新开局？','<p>本局得分和对局记录会清空。</p><div class="footer">'+
+$('reset').onclick=()=>room?network.confirmExit():openDialog('重新开局？','<p>本局得分和对局记录会清空，转盘会重新抽取三位恩人。</p><div class="footer">'+
   action('close','继续本局','minor')+action('new','重新开局')+'</div>');
 $('speed').onclick=()=>{
   fast=!fast;

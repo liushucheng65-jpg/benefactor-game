@@ -11,7 +11,7 @@ function decide(game,random=Math.random) {
   function benefit(p,adding,removing) {
     const left=p.row.filter(c=>c!==removing);
     if(adding) {
-      if(clash(left,adding)) {
+      if(clash(left,adding,game.patrons)) {
         const safe=left.findIndex(c=>c.kind==='chance');
         if(safe<0) return -value(p.row)-8;
         left.splice(safe,1);
@@ -27,7 +27,10 @@ function decide(game,random=Math.random) {
   const chasing=Math.max(...rivals.map(p=>totals[p.i]+score(p)));
   const chase=chasing>=GOAL && chasing>totals[turn]+bank;
   const lead=totals[turn]+bank>=GOAL && !chase;
-  const danger=distinct(self.row)+(self.row.some(c=>c.kind==='cast'&&c.value===13)?1.3:0);
+  const hosts=self.row.filter(c=>c.kind==='cast').map(c=>c.value);
+  const conflict=hosts.includes(13)?game.patrons.reduce((n,v)=>n+(v||1),0):
+    hosts.some(v=>game.patrons.includes(v))?7:0;
+  const danger=distinct(self.row)+conflict/14;
   const risk=protectedNow?0.1:Math.min(.72,danger*.09);
   function utility(m) {
     if(m.kind==='pick') {
