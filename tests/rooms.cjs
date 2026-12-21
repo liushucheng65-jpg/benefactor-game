@@ -127,7 +127,19 @@ console.log('六人整局 '+steps+' 步、回房、断线托管、房主转移�
    const root='http://127.0.0.1:'+server.address().port;
    const post=(data,origin=root)=>fetch(root+'/api',{method:'POST',headers:{origin,'Content-Type':'application/json'},body:JSON.stringify(data)});
    assert.deepEqual(await fetch(root+'/health').then(r=>r.json()),{app:'enren',version:'0.5.5',ok:true});
-   assert.match(await fetch(root+'/').then(r=>r.text()),/炉石主播局 v0\.5\.5/);
+   const home=await fetch(root+'/').then(r=>r.text());
+   assert.match(home,/name="application-version" content="0\.5\.5"/);
+   assert.ok(home.includes('property="og:title" content="恩人来了！'));
+   const invite=await fetch(root+'/?room=012345&token=private-placeholder').then(r=>r.text());
+   assert.ok(invite.includes('房间 012345')&&invite.includes('https://enren.gamexliu.top/?room=012345"'));
+   assert.ok(!invite.includes('private-placeholder'));
+   assert.ok((await fetch(root+'/?room=abc').then(r=>r.text()))===home);
+   if(home.includes('"poster":"data:image/jpeg;base64,')){
+     const image=await fetch(root+'/share-v055.jpg');
+     assert.equal(image.headers.get('Content-Type'),'image/jpeg');
+     assert.equal(Buffer.from(await image.arrayBuffer()).readUInt16BE(0),0xffd8);
+     assert.equal((await fetch(root+'/share-v055.jpg',{method:'HEAD'})).status,200);
+   }
    assert.equal((await fetch(root+'/src/table.js')).status,404);
    assert.equal((await post({},'https://example.com')).status,403);
    assert.equal((await post('x'.repeat(3000))).status,413);

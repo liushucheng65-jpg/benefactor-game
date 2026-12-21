@@ -202,9 +202,18 @@ function roomsService({clock=Date.now,delay=1,roundPause=5000,grace=45000,lobbyG
 
 function createServer(opts={}) {
   const media=path.join(__dirname,'../assets/game-media.js');
-  const page=Buffer.from(fs.readFileSync(path.join(__dirname,'../恩人来了-三人试玩.html'),'utf8')
+  const html=fs.readFileSync(path.join(__dirname,'../恩人来了-三人试玩.html'),'utf8')
     .replace('<script src="assets/game-media.js"></script>',()=>
-      fs.existsSync(media)?'<script>'+fs.readFileSync(media,'utf8')+'</script>':''));
+      fs.existsSync(media)?'<script>'+fs.readFileSync(media,'utf8')+'</script>':'');
+  const page=Buffer.from(html);
+  // 安装包已内嵌海报，链接预览爬虫也可通过独立的 HTTPS 路径读取。
+  const encoded=html.match(/"poster":"data:image\/jpeg;base64,([A-Za-z0-9+/=]+)"/);
+  const cover=encoded?Buffer.from(encoded[1],'base64'):null;
+  function invitation(code){
+    // 仅将六位房间码写入邀请元数据，不反射昵称、主机头或额外参数。
+    return html.replaceAll('恩人来了！ · 炉石主播局｜2–6 人在线翻牌','恩人来了！ · 邀你加入房间 '+code+'｜2–6 人翻牌桌游')
+      .replace('property="og:url" content="https://enren.gamexliu.top/"','property="og:url" content="https://enren.gamexliu.top/?room='+code+'"');
+  }
   const service=roomsService(opts);
   const timer=setInterval(service.tick,opts.interval||80);
   timer.unref();
@@ -215,12 +224,21 @@ function createServer(opts={}) {
     res.setHeader('Referrer-Policy','no-referrer');
     res.setHeader('Content-Security-Policy',"default-src 'none'; frame-ancestors 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; frame-src 'self' about:; connect-src 'self'; base-uri 'none'; form-action 'none'");
     const send=(body,status=200,type='application/json')=>{
-      res.writeHead(status,{'Content-Type':type+'; charset=utf-8'});
+      res.writeHead(status,{'Content-Type':type.startsWith('image/')?type:type+'; charset=utf-8'});
       res.end(typeof body==='string'||Buffer.isBuffer(body)?body:JSON.stringify(body));
     };
     try {
       const route=req.url.split('?')[0];
-      if(req.method==='GET'&&route==='/')return send(page,200,'text/html');
+      const read=req.method==='GET'||req.method==='HEAD';
+      if(read&&route==='/share-v055.jpg'&&cover){
+        res.setHeader('Cache-Control','public, max-age=86400');
+        res.setHeader('Content-Length',cover.length);
+        return send(cover,200,'image/jpeg');
+      }
+      if(read&&route==='/'){
+        const code=new URLSearchParams(req.url.slice(1)).get('room');
+        return send(/^\d{6}$/.test(code)?invitation(code):page,200,'text/html');
+      }
       if(req.method==='GET'&&route==='/health')return send({ok:true,app:'enren',version:'0.5.5'});
       check(req.method==='POST'&&route==='/api','找不到页面',404);
       check(req.headers['content-type']?.split(';')[0]==='application/json','请求格式不正确',415);

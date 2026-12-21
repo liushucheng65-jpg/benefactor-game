@@ -28,6 +28,7 @@ const media=complete?{
   poses:'data:image/webp;base64,'+readAsset('slam.webp'),
   slam:readAsset('slam.wav')
 }:{};
+if(fs.existsSync(path.join(mediaRoot,'share.jpg')))media.poster='data:image/jpeg;base64,'+readAsset('share.jpg');
 const data='window.gameMedia='+JSON.stringify(media)+';';
 if(fs.existsSync(mediaRoot))fs.writeFileSync(source,data);
 const embedded=page.replace('<script src="assets/game-media.js"></script>',()=>'<script>'+data+'</script>');
@@ -35,4 +36,4 @@ if(complete){
   fs.mkdirSync(path.join(__dirname,'release'),{recursive:true});
   fs.writeFileSync(path.join(__dirname,'release/enren-v0.5.5.html'),embedded+'\n');
 }
-module.exports={embedded,complete};
+module.exports={embedded,complete,hasPoster:!!media.poster};
