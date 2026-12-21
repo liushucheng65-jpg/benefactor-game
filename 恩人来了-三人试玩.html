@@ -567,6 +567,42 @@ dialog.oracle{width:min(440px,95vw);max-height:96dvh;text-align:center;padding:2
   .dial{grid-row:1/5;width:min(100%,calc(96dvh - 50px));margin:12px auto 0}
   .drawn{gap:6px}.drawn strong{font-size:13px}.drawn img+b{font-size:18px;left:4px}
   .spinFoot{font-size:12px}
+}
+.tools #shareGame{display:flex;align-items:center;justify-content:center;gap:6px;color:#ffe1a1;border-color:#ffcf7a66;background:#ffcf7a0a;white-space:nowrap}
+#shareGame svg{width:16px;height:16px}
+dialog.shareSheet{width:min(432px,94vw);padding:19px;overscroll-behavior:contain}
+.shareSheet .titlebar{margin-bottom:12px}
+.shareTabs,.sendRow,.shareLinks{display:flex;align-items:center;gap:8px}
+.shareTabs{background:#081f21;padding:4px;border-radius:10px;margin-bottom:12px}
+.shareTabs button{flex:1;font-size:14px;padding:9px;color:var(--sub);border-radius:7px}
+.shareTabs [aria-pressed=true]{background:#2b5853;color:var(--paper)}
+.sharePoster{display:block;width:100%;max-height:34dvh;object-fit:contain;border-radius:12px;margin:auto;-webkit-touch-callout:default;user-select:auto}
+.shareCopy{margin:12px 0 14px;font-size:14px;line-height:1.65;color:#daeae5;white-space:pre-line;overflow-wrap:anywhere;user-select:text}
+.shareCopy::first-line{font-weight:800;color:var(--gold)}
+.shareSheet textarea{display:block;width:100%;font:14px/1.5 var(--sans);height:88px;background:#061f21;color:white;padding:10px;border:1px solid #8ed9bb;border-radius:8px;margin-bottom:10px}
+.sendRow button{flex:1;padding:12px 6px;font-size:15px}
+.shareLinks{justify-content:center;margin:9px auto;gap:0}
+.shareLinks button,.shareLinks a{padding:6px 22px;color:var(--green);font-weight:650;font-size:14px;text-decoration:none}
+.shareLinks a{border-left:1px solid #ffffff32}
+.shareSheet .shareHint{font-size:12px;line-height:1.7;border-top:1px solid var(--line);padding-top:10px;color:#bcd4ce}
+@media(max-width:1160px){.nav .brand small{display:none}}
+@media(min-width:701px) and (max-width:820px){
+  .nav .tools button{padding-inline:5px;white-space:nowrap;font-size:12px}
+  .nav{gap:10px}
+  .nav .brand{font-size:22px}
+}
+@media(max-width:700px){.nav .brand{width:max-content}}
+@media(max-width:820px){#shareGame svg{display:none}.nav .tools{gap:4px}}
+@media(max-width:480px){dialog.shareSheet{padding:15px}.shareSheet .titlebar h2{font-size:19px}.shareCopy{font-size:13px}.shareLinks button,.shareLinks a{padding-inline:13px}}
+@media(max-width:395px){
+  .nav .tools #shareGame{padding-inline:5px}
+  .nav:has(#speed:not([hidden])) .tools #shareGame{padding-inline:1px}
+  [data-mode=play] .nav .tools button{padding-inline:4px}
+}
+@media(max-width:360px){
+  .nav .brand{font-size:15px;white-space:nowrap}
+  .nav .tools{gap:3px}
+  [data-mode=play] .nav .tools button{padding-inline:3px}
 }</style>
 </head>
 <body>
@@ -574,6 +610,7 @@ dialog.oracle{width:min(440px,95vw);max-height:96dvh;text-align:center;padding:2
     <div class="brand"><i class="sound"><b></b><b></b><b></b><b></b><b></b></i>恩人来了！<small>炉石主播局</small></div>
     <div id="round"></div>
     <div class="tools">
+      <button id="shareGame" aria-label="分享" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m8 11 8-5M8 13l8 5"/><circle cx="5" cy="12" r="3"/><circle cx="19" cy="5" r="3"/><circle cx="19" cy="19" r="3"/></svg>分享</button>
       <button id="mix" popovertarget="mixer" aria-expanded="false" aria-label="声音设置"><i class="meters"><b></b><b></b><b></b></i><span>声音</span></button>
       <button id="speed" title="调整电脑与连翻速度">1× 速度</button>
       <button id="learn">新手教程</button>
@@ -2069,6 +2106,99 @@ $('mixer').addEventListener('beforetoggle',e=>{
 window.addEventListener('resize',fit);
 if(!webMode)newGame();</script>
   <script>'use strict';
+// 分享消息只取游戏名、介绍和可公开的房间码。不读取座位、玩家资料或当前网址中的附加参数。
+const sharing=(()=>{
+  const home='https://enren.gamexliu.top/';
+  const intro='戴佳伟遇上恩人就爆！再翻一张，还是停牌保分？2–6 人联机，打开网页就能玩。';
+  function available(){
+    return !!(webMode&&room&&!game&&room.players.length<6&&/^\d{6}$/.test(room.code));
+  }
+  function message(invite){
+    const code=invite&&available()?room.code:'';
+    const url=code?location.origin+location.pathname+'?room='+code:home;
+    const title='《恩人来了！》炉石主播翻牌桌游';
+    const text=title+'\n'+intro+(code?'\n来我这桌，房间码 '+code+'。点链接自动填码。':'');
+    return {code,url,data:{title,text,url},copy:text+'\n'+url};
+  }
+  function native(data){
+    try{return typeof navigator.share==='function'&&(!navigator.canShare||navigator.canShare(data))}
+    catch{return false}
+  }
+  function poster(img,link,code){
+    const cover=window.gameMedia?.poster;
+    if(!cover)return;
+    const set=(src,ext)=>{
+      img.src=link.href=src;
+      link.download='恩人来了'+(code?'-房间'+code:'-游戏介绍')+'.'+ext;
+      img.hidden=link.hidden=false;
+    };
+    if(!code){set(cover,'jpg');return}
+    const art=new Image();
+    art.onload=()=>{
+      if(!img.isConnected)return;
+      const c=document.createElement('canvas');c.width=1200;c.height=788;
+      const g=c.getContext('2d');
+      g.drawImage(art,0,0);g.fillStyle='#ffcf7a';g.fillRect(0,630,1200,158);
+      g.fillStyle='#0c3532';g.font='bold 46px "Microsoft YaHei", sans-serif';
+      g.textBaseline='middle';g.fillText('扫码进大厅，输入房间码',74,705,580);
+      g.font='bold 94px Arial';g.fillText(code,708,712);
+      set(c.toDataURL('image/png'),'png');
+    };
+    art.src=cover;
+  }
+  function show(invite=available()){
+    const {code,url,data,copy}=message(invite);
+    const canSend=native(data);
+    const tabs=available()?'<div class="shareTabs"><button type="button" aria-pressed="'+!!code+'" data-mode-choice="room">邀请进房</button>'+
+      '<button type="button" aria-pressed="'+!code+'" data-mode-choice="game">分享游戏</button></div>':'';
+    openDialog(code?'邀请好友':'分享游戏',tabs+
+      '<img class="sharePoster" alt="恩人来了！2–6 人联机翻牌，扫码进大厅'+(code?'，房间码 '+code:'')+'" hidden>'+
+      '<div class="shareCopy"></div><textarea readonly aria-label="手动复制内容" hidden></textarea>'+
+      '<div class="sendRow">'+(canSend?'<button class="primary" data-send="native">系统分享</button>':'')+
+        '<button class="'+(canSend?'secondary':'primary')+'" data-send="message">'+(code?'复制邀请':'复制介绍和链接')+'</button></div>'+
+      '<div class="shareLinks"><button data-send="url">仅复制链接</button><a hidden>保存海报</a></div>'+
+      '<p role="status" class="shareHint"></p>',false,'shareSheet');
+    const find=q=>modal.querySelector(q),hint=find('.shareHint'),field=find('textarea');
+    modal.dataset.shareCode=code;
+    find('.shareCopy').textContent=copy;
+    const target=code?'邀请':'介绍和链接';
+    hint.textContent=(canSend?'可从系统菜单选择应用，也可':'')+'复制'+target+'，粘贴到微信群或 QQ 群。'+
+      (window.gameMedia?.poster?'手机可长按海报保存。':'');
+    poster(find('.sharePoster'),find('a'),code);
+    for(const tab of modal.querySelectorAll('[data-mode-choice]')){
+      tab.onclick=()=>show(tab.dataset.modeChoice==='room');
+    }
+    for(const button of modal.querySelectorAll('[data-send]')){
+      button.onclick=async()=>{
+        if(code&&(!available()||room.code!==code)){show(false);return}
+        field.hidden=true;
+        const op=button.dataset.send;
+        if(op==='native'){
+          try{await navigator.share(data)}
+          catch(err){
+            if(err.name!=='AbortError')hint.textContent='系统分享不可用，请复制'+target+'后粘贴到群聊。';
+          }
+          return;
+        }
+        const value=op==='url'?url:copy;
+        try{
+          await navigator.clipboard.writeText(value);
+          hint.textContent='已复制'+(op==='url'?'链接':target)+'，去微信或 QQ 粘贴给朋友吧。';
+        }catch{
+          field.value=value;field.hidden=false;field.focus();field.select();
+          field.setSelectionRange(0,value.length);
+          hint.textContent='请长按选中内容复制，电脑上可按 Ctrl+C。';
+        }
+      };
+    }
+  }
+  function refresh(){
+    if(modal.open&&modal.classList.contains('shareSheet')&&modal.dataset.shareCode&&!available())show(false);
+  }
+  $('shareGame').onclick=()=>show();
+  return {refresh};
+})();</script>
+  <script>'use strict';
 // file: 保留离线试玩。通过站点访问时，由服务器分配座位并推进游戏。
 const network=(()=>{
   const hall=$('hall'),main=document.querySelector('main');
@@ -2186,7 +2316,7 @@ const network=(()=>{
     if(!next.game) {
       if(game&&modal.open)closeDialog();
       game=null;effects.reset();lastIds.clear();
-      lobby();return;
+      lobby();sharing.refresh();return;
     }
     const fresh=!game||prev?.match!==room.match;
     const changed=fresh||game.eventCount!==next.game.eventCount||game.phase!==next.game.phase;

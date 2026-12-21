@@ -116,7 +116,7 @@ const network=(()=>{
     if(!next.game) {
       if(game&&modal.open)closeDialog();
       game=null;effects.reset();lastIds.clear();
-      lobby();return;
+      lobby();sharing.refresh();return;
     }
     const fresh=!game||prev?.match!==room.match;
     const changed=fresh||game.eventCount!==next.game.eventCount||game.phase!==next.game.phase;

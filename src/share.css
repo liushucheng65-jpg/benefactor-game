@@ -1,0 +1,36 @@
+.tools #shareGame{display:flex;align-items:center;justify-content:center;gap:6px;color:#ffe1a1;border-color:#ffcf7a66;background:#ffcf7a0a;white-space:nowrap}
+#shareGame svg{width:16px;height:16px}
+dialog.shareSheet{width:min(432px,94vw);padding:19px;overscroll-behavior:contain}
+.shareSheet .titlebar{margin-bottom:12px}
+.shareTabs,.sendRow,.shareLinks{display:flex;align-items:center;gap:8px}
+.shareTabs{background:#081f21;padding:4px;border-radius:10px;margin-bottom:12px}
+.shareTabs button{flex:1;font-size:14px;padding:9px;color:var(--sub);border-radius:7px}
+.shareTabs [aria-pressed=true]{background:#2b5853;color:var(--paper)}
+.sharePoster{display:block;width:100%;max-height:34dvh;object-fit:contain;border-radius:12px;margin:auto;-webkit-touch-callout:default;user-select:auto}
+.shareCopy{margin:12px 0 14px;font-size:14px;line-height:1.65;color:#daeae5;white-space:pre-line;overflow-wrap:anywhere;user-select:text}
+.shareCopy::first-line{font-weight:800;color:var(--gold)}
+.shareSheet textarea{display:block;width:100%;font:14px/1.5 var(--sans);height:88px;background:#061f21;color:white;padding:10px;border:1px solid #8ed9bb;border-radius:8px;margin-bottom:10px}
+.sendRow button{flex:1;padding:12px 6px;font-size:15px}
+.shareLinks{justify-content:center;margin:9px auto;gap:0}
+.shareLinks button,.shareLinks a{padding:6px 22px;color:var(--green);font-weight:650;font-size:14px;text-decoration:none}
+.shareLinks a{border-left:1px solid #ffffff32}
+.shareSheet .shareHint{font-size:12px;line-height:1.7;border-top:1px solid var(--line);padding-top:10px;color:#bcd4ce}
+@media(max-width:1160px){.nav .brand small{display:none}}
+@media(min-width:701px) and (max-width:820px){
+  .nav .tools button{padding-inline:5px;white-space:nowrap;font-size:12px}
+  .nav{gap:10px}
+  .nav .brand{font-size:22px}
+}
+@media(max-width:700px){.nav .brand{width:max-content}}
+@media(max-width:820px){#shareGame svg{display:none}.nav .tools{gap:4px}}
+@media(max-width:480px){dialog.shareSheet{padding:15px}.shareSheet .titlebar h2{font-size:19px}.shareCopy{font-size:13px}.shareLinks button,.shareLinks a{padding-inline:13px}}
+@media(max-width:395px){
+  .nav .tools #shareGame{padding-inline:5px}
+  .nav:has(#speed:not([hidden])) .tools #shareGame{padding-inline:1px}
+  [data-mode=play] .nav .tools button{padding-inline:4px}
+}
+@media(max-width:360px){
+  .nav .brand{font-size:15px;white-space:nowrap}
+  .nav .tools{gap:3px}
+  [data-mode=play] .nav .tools button{padding-inline:3px}
+}

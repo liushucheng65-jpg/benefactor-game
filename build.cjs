@@ -5,6 +5,7 @@ const read=file=>fs.readFileSync(path.join(__dirname,file),'utf8').trimEnd();
 const book=read('docs/恩人来了-炉石主播局规则书.html');
 let page=read('src/page.html');
 for(const [key,value] of Object.entries({
+  SHARE:read('src/share.js'), SHARECSS:read('src/share.css'),
   WHEEL:read('src/wheel.js'), WHEELCSS:read('src/wheel.css'),
   SIGNALS:read('src/signals.js'), SIGNALCSS:read('src/signals.css'),
   MUSIC:read('src/music.js'), AUDIO:read('src/audio.js'), FX:read('src/fx.js'), EFFECTS:read('src/fx.css'),
