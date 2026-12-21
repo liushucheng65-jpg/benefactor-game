@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Enren 0.5.0 | Ubuntu + systemd + Caddy | run as ubuntu (not root)
+# Enren 0.5.1 | Ubuntu + systemd + Caddy | run as ubuntu (not root)
 set -Eeuo pipefail
 umask 077
 domain=enren.gamexliu.top
@@ -64,7 +64,7 @@ sudo cp -p "$cfg" "$backup/Caddyfile.before"
 if ((prev)); then sudo cp -p "$service" "$backup/service.before"; fi
 add=1
 if sudo grep -Fiq "$domain" "$cfg"; then
-  sudo grep -F -x -A2 "$domain {" "$cfg" | grep -Fxq '    reverse_proxy 127.0.0.1:3217' || fail 'Existing domain has a different target. No changes made.'
+  sudo grep -F -x -A2 "$domain {" "$cfg" | grep -Eq '^[[:space:]]+reverse_proxy[[:space:]]+127[.]0[.]0[.]1:3217[[:space:]]*$' || fail 'Existing domain has a different target. No changes made.'
   add=0
 else
   sudo cp -p "$cfg" "$backup/Caddyfile.next"
@@ -120,7 +120,7 @@ sudo install -o root -g root -m 644 "$unit" "$service"
 sudo systemctl daemon-reload
 sudo systemctl enable "$unit"
 sudo systemctl restart "$unit"
-curl -fsS --retry 8 --retry-connrefused --retry-delay 1 http://127.0.0.1:3217/health | grep -F '"app":"enren","version":"0.5.0"'
+curl -fsS --retry 8 --retry-connrefused --retry-delay 1 http://127.0.0.1:3217/health | grep -F '"app":"enren","version":"0.5.1"'
 systemctl is-active --quiet "$unit"
 if ((add)); then
   sudo cmp "$cfg" "$backup/Caddyfile.before"
