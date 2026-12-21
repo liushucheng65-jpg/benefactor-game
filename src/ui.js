@@ -44,14 +44,16 @@ function playerName(p) {
   const icon=p.i===mySeat?'我':room?p.i+1:['我','麦','焰'][p.i];
   return '<span class="name"><span class="badge s'+p.i+'" style="background:'+dots[p.i]+'">'+icon+'</span><span class="nick">'+p.name+'</span>'+(ai?'<small class="ai">AI</small>':'')+'</span>';
 }
+const activeBonds=p=>p.state==='bust'?[]:bonds(p.row);
 function seat(p) {
+  const current=activeBonds(p);
   const active=live(p)&&moveSeat()===p.i;
   const text=!live(p)?states[p.state]:active?(game.phase==='draw'?'翻牌中':p.i!==mySeat?'思考中':'行动中'):'';
   const el=$('seat'+p.i);
   el.className=(!live(p)?'dim ':active?'current ':'')+'seat';
   el.innerHTML='<div class="who">'+playerName(p)+'<span class="stat"><strong>'+score(p)+'</strong>分</span>'+
     '<span class="label count">'+distinct(p.row)+' 位主播</span>'+
-    (distinct(p.row)>=7 && p.state!=='bust'?'<span class="bonus">+15</span>':'')+
+    (current.length?'<span class="bonus" title="'+bondText(current)+'" aria-label="'+bondText(current)+'">+'+bonusTotal(current)+'</span>':'')+
     (text?'<span class="label '+(active?'playing':p.state==='bust'?'boom':'stopped')+'">'+text+'</span>':'')+'</div>'+
     '<div role="button" tabindex="0" aria-label="查看'+p.name+'的牌列" class="row" data-action="inspect:'+p.i+'">'+
     (p.row.map(c=>face(c)).join('')||'<span class="empty">暂无牌</span>')+'</div>';
@@ -88,7 +90,7 @@ function bar() {
   else if(playing&&p.row.some(c=>c.kind==='cast'&&c.value===13))sub='留意恩人牌 '+game.patrons.join('、')+'。再翻到戴佳伟不会爆炸。';
   else if(playing&&p.row.some(marked))sub='你已有恩人牌，遇到戴佳伟（13）会触发爆炸。';
   if(playing&&distinct(p.row)===6)sub='还差一位不同主播就能凑七，额外拿 15 分。';
-  if(playing&&distinct(p.row)>=7)sub='已含 15 分奖励，继续翻牌仍有爆炸风险。';
+  if(playing&&activeBonds(p).length)sub='已含羁绊 '+bonusTotal(activeBonds(p))+' 分，点牌列查看明细。';
   if(game.phase==='draw' && game.tasks[0].source==='deal')title='正在发起始牌';
   if(mustChoose())title='请处理'+(game.pending?.name||'发现');
   if(!live(p)&&!finished)title='你已'+(p.state==='bust'?'爆炸':'锁分')+' · 正在观战';
@@ -136,10 +138,15 @@ function closeDialog() {
 }
 function inspect(i) {
   const p=game.people[i];
+  const current=activeBonds(p);
+  const checklist=BONDS.map(b=>'<li class="'+(current.includes(b)?'earned':'')+'"><b>'+b.name+'</b><span>'+
+    (b.pair?b.pair.map(v=>CAST[v]+' '+v).join(' ＋ '):'至少 7 位不同主播')+'</span><strong>'+
+    (current.includes(b)?'✓ ':'')+'+'+b.bonus+'</strong></li>').join('');
   const summary=actors(p.row).reduce((v,c)=>v+c.value,0);
   openDialog(p.name+'的牌列','<p>不同主播 '+distinct(p.row)+' 位，主播合计 '+summary+' 分，本轮'+(live(p)?'暂计':'记')+' '+score(p)+' 分。</p>'+
     '<div class="choice">'+(p.row.map(c=>'<span class="pick">'+cardLabel(c)+'</span>').join('')||'暂无牌')+'</div>'+
-    '<p class="hint">每张戴佳伟都计分，凑七只占一位。算术牌先乘除再加减，最低 0 分。凑七另加 15 分。</p>');
+    '<h3>羁绊加分　+'+bonusTotal(current)+'</h3><ul class="bondList">'+checklist+'</ul>'+
+    '<p class="hint">先乘除再加减，最低 0 分，最后加羁绊分。锁分时条件仍满足才算，每种一次，爆炸归零。戴佳伟凑七只占一位。</p>');
 }
 function choiceName(key) {
   const {p,c}=game.ref(key);
@@ -326,8 +333,8 @@ function lesson(step=0) {
     [[8,'chance'],'有机会牌时再翻','假设你已有啦啦啦和第二次机会。再翻到啦啦啦会触发同名爆炸，看看机会牌怎么保护你。','再翻一张 8'],
     [[8],'救场成功，保住 8 分','自动弃掉第二次机会和刚收到的牌，原来的牌还在。恩人相遇也能这样救。再来一次就没有保护了。','再翻一张 8'],
     [[8,8],'同名爆炸，本轮 0 分','没有机会牌，第二张啦啦啦让你退出本轮。其他人继续翻，等大家都离场再结算。','试试凑七'],
-    [[12,11,9,8,6,4,0],'七位不同主播，额外加 15 分','谭涛虽然是 0 分，也算一位。现在是 50 + 15 = 65 分。还可以继续翻，奖励只加一次。这次先停牌。','停牌锁定 65 分'],
-    [[12,11,9,8,6,4,0],'你以 205 分获胜！','假设此前你有 140 分，本轮拿到 65 分，排在第一。全桌结算后有人达到 200 分，最高分获胜，同分并列。新一轮接着抽余牌，抽完再洗弃牌。','完成教程']
+    [[12,11,9,8,6,4,0],'炉山聚义，七位不同主播 +15','谭涛 0 分也算一位，还和啦啦啦组成大狗小狗（+8）。衣锦夜行和墨衣组成师徒（+2）。总分 50 + 15 + 8 + 2 = 75。锁分时保留的羁绊才算。','停牌锁定 75 分'],
+    [[12,11,9,8,6,4,0],'你以 215 分获胜！','假设此前你有 140 分，本轮拿到 75 分，排在第一。全桌结算后有人达到 200 分，最高分获胜，同分并列。新一轮接着抽余牌，抽完再洗弃牌。','完成教程']
   ];
   if(step===examples.length){dismiss();return}
   const [cards,headline,copy,button]=examples[step];

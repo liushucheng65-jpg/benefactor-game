@@ -70,17 +70,17 @@ for(const k of ['chance','freeze','triple','steal','swap','give','drop','discove
 console.log('规则书、暂停与全部混合辅助牌交互通过。');
 await setup([[13,13,12,11,9,8,4],[1],[5]],[0,6,'double',7]);
 await page.evaluate(()=>{game.people[1].state=game.people[2].state='stop';render()});
-for(const [i,value] of [85,91,167].entries()){
+for(const [i,value] of [93,101,177].entries()){
   await page.click('.deck');
   await page.waitForFunction(()=>human());
-  assert.equal(await page.locator('#seat0 .bonus').innerText(),'+15');
+  assert.equal(await page.locator('#seat0 .bonus').innerText(),i?'+25':'+23');
   assert.match(await page.locator('#seat0 .label.count').innerText(),new RegExp((i?8:7)+' 位'));
   assert.equal(await get('score(game.people[0])'),value);
 }
 await click('single');
 await waitChoice();
 assert.deepEqual(await get('game.history'),[[0,1,5]]);
-assert.ok(!(await page.locator('#peak').innerText()).includes('167'));
+assert.ok(!(await page.locator('#peak').innerText()).includes('177'));
 await click('close');await click('review');
 assert.match(await page.locator('#modal .nextIn').innerText(),/自动开下一轮/);
 await page.waitForFunction(()=>game.round===2,null,{timeout:6500});
@@ -92,7 +92,7 @@ assert.equal(await get('game.phase'),'turn');
 await waitChoice();
 assert.equal(await get('game.phase'),'over');
 assert.match(await page.locator('dialog').innerText(),/阿焰获胜/);
-assert.match(await page.locator('dialog').innerText(),/91 分/);
+assert.match(await page.locator('dialog').innerText(),/101 分/);
 await click('close');await click('ledger');
 assert.match(await page.locator('dialog').innerText(),/小麦 · 第 3 轮/);
 await click('close');await click('review');await click('new');

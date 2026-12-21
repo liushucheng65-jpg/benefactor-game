@@ -147,6 +147,11 @@ iframe{border:0;display:block;width:100%;height:calc(90dvh - 80px);background:wh
 dialog table{width:100%;border-collapse:collapse;text-align:center;margin:18px 0 6px;font-size:15px}
 dialog th,dialog td{padding:7px 2px;border-bottom:1px solid var(--line)}
 .wins{color:var(--gold)}
+.bondList{list-style:none;padding:0;margin:8px 0}
+.bondList li{display:grid;grid-template-columns:5em 1fr auto;gap:6px;align-items:center;padding:9px 8px;border-bottom:1px solid var(--line);font-size:clamp(12px,3vw,14px);color:#bfdbd2}
+.bondList .earned{background:#ffcf7a19;color:var(--gold);border-radius:7px}
+.bondList strong{font:800 15px var(--sans);white-space:nowrap}
+.bondList span{font-size:.92em}
 dialog .reward{font-size:25px;color:var(--gold);font-weight:800}
 @media(min-width:1051px) and (max-height:770px){
   .nav{height:60px}main{height:calc(100dvh - 60px);min-height:580px;padding-bottom:12px}
@@ -563,6 +568,20 @@ function clash(row,card,patrons) {
   if(v===13 && values.some(n=>patrons.includes(n)) || patrons.includes(v) && values.includes(13)) return '恩人相遇';
   return '';
 }
+// 条件只依赖当前持牌。锁分、预览和电脑估值复用同一份羁绊表。
+const BONDS=[
+  {id:'seven',name:'炉山聚义',bonus:15,count:7},
+  {id:'mentor',name:'师徒',bonus:2,pair:[12,6]},
+  {id:'dogs',name:'大狗小狗',bonus:8,pair:[8,0]},
+  {id:'six',name:'6的',bonus:6,pair:[10,2]},
+  {id:'luck',name:'运瓦技安',bonus:4,pair:[9,3]}
+];
+function bonds(row){
+  const held=new Set(actors(row).map(c=>c.value));
+  return BONDS.filter(b=>b.pair?b.pair.every(v=>held.has(v)):held.size>=b.count);
+}
+const bonusTotal=list=>list.reduce((sum,b)=>sum+b.bonus,0);
+const bondText=list=>list.map(b=>b.name+' +'+b.bonus).join('、');
 function points(row) {
   let raw=0, delta=0, rate=1;
   for (const c of row) {
@@ -571,7 +590,7 @@ function points(row) {
     if(c.kind==='double') rate*=2;
     if(c.kind==='half') rate/=2;
   }
-  return Math.max(0, Math.floor(raw*rate)+delta)+(distinct(row)>=7?15:0);
+  return Math.max(0, Math.floor(raw*rate)+delta)+bonusTotal(bonds(row));
 }
 const live = p => p.state==='live';
 const score = p => p.state==='bust'?0:points(p.row);
@@ -666,7 +685,7 @@ class Table {
     const why={bust:'爆炸',stop:'停牌',freeze:'被冻结'}[state];
     this.log(p.name+why+'，本轮 '+score(p)+' 分。',p.i,state==='stop'?{kind:'stop'}:undefined);
   }
-  receive(p,c) {
+  receive(p,c,previous) {
     const cause=clash(p.row,c,this.patrons);
     if(cause) {
       this.trash.push(c);
@@ -683,9 +702,14 @@ class Table {
       }
       return;
     }
-    const before=distinct(p.row);
+    const before=previous??(c.kind==='cast'?bonds(p.row):[]);
     p.row.push(c);
-    if(before<7 && distinct(p.row)>=7) this.log(p.name+'集齐七位，暂加 15 分，可继续翻牌。',p.i,{kind:'seven'});
+    if(c.kind!=='cast')return;
+    const gained=bonds(p.row).filter(b=>!before.includes(b));
+    if(!gained.length)return;
+    const values=[...new Set(actors(p.row).map(x=>x.value))];
+    this.log(p.name+'达成「'+bondText(gained)+'」，暂加 '+bonusTotal(gained)+' 分。',p.i,
+      {kind:'bond',ids:gained.map(b=>b.id),values});
   }
   applyAid(c,args) {
     const me=this.people[this.turn];
@@ -712,13 +736,16 @@ class Table {
         log('窃取了'+label(a)+'。');
         this.receive(me,remove(a));
         break;
-      case 'swap':
+      case 'swap':{
+        // 两人同时交换。换入同名实体牌时，持续有效的羁绊不应再次弹出。
+        const oldA=bonds(a.p.row),oldB=bonds(b.p.row);
         log('交换了'+label(a)+'和'+label(b)+'。');
         remove(a);
         remove(b);
-        this.receive(a.p,b.c);
-        this.receive(b.p,a.c);
+        this.receive(a.p,b.c,oldA);
+        this.receive(b.p,a.c,oldB);
         break;
+      }
       case 'drop':
         log('弃掉了'+label(a)+'。');
         this.trash.push(remove(a));
@@ -811,7 +838,7 @@ class Table {
     this.phase='turn';
   }
 }
-const Rules={GOAL,SPIN_MS,NAMES,CAST,drawPatrons,ACTIONS,makeDeck,actors,distinct,describe,clash,points,live,score,Table};
+const Rules={GOAL,SPIN_MS,NAMES,CAST,drawPatrons,BONDS,bonds,bonusTotal,bondText,ACTIONS,makeDeck,actors,distinct,describe,clash,points,live,score,Table};
 if(typeof module!=='undefined') module.exports=Rules;</script>
   <script>'use strict';
 const botRules=typeof module!=='undefined'?require('./table.js'):Rules;
@@ -1551,14 +1578,16 @@ function playerName(p) {
   const icon=p.i===mySeat?'我':room?p.i+1:['我','麦','焰'][p.i];
   return '<span class="name"><span class="badge s'+p.i+'" style="background:'+dots[p.i]+'">'+icon+'</span><span class="nick">'+p.name+'</span>'+(ai?'<small class="ai">AI</small>':'')+'</span>';
 }
+const activeBonds=p=>p.state==='bust'?[]:bonds(p.row);
 function seat(p) {
+  const current=activeBonds(p);
   const active=live(p)&&moveSeat()===p.i;
   const text=!live(p)?states[p.state]:active?(game.phase==='draw'?'翻牌中':p.i!==mySeat?'思考中':'行动中'):'';
   const el=$('seat'+p.i);
   el.className=(!live(p)?'dim ':active?'current ':'')+'seat';
   el.innerHTML='<div class="who">'+playerName(p)+'<span class="stat"><strong>'+score(p)+'</strong>分</span>'+
     '<span class="label count">'+distinct(p.row)+' 位主播</span>'+
-    (distinct(p.row)>=7 && p.state!=='bust'?'<span class="bonus">+15</span>':'')+
+    (current.length?'<span class="bonus" title="'+bondText(current)+'" aria-label="'+bondText(current)+'">+'+bonusTotal(current)+'</span>':'')+
     (text?'<span class="label '+(active?'playing':p.state==='bust'?'boom':'stopped')+'">'+text+'</span>':'')+'</div>'+
     '<div role="button" tabindex="0" aria-label="查看'+p.name+'的牌列" class="row" data-action="inspect:'+p.i+'">'+
     (p.row.map(c=>face(c)).join('')||'<span class="empty">暂无牌</span>')+'</div>';
@@ -1595,7 +1624,7 @@ function bar() {
   else if(playing&&p.row.some(c=>c.kind==='cast'&&c.value===13))sub='留意恩人牌 '+game.patrons.join('、')+'。再翻到戴佳伟不会爆炸。';
   else if(playing&&p.row.some(marked))sub='你已有恩人牌，遇到戴佳伟（13）会触发爆炸。';
   if(playing&&distinct(p.row)===6)sub='还差一位不同主播就能凑七，额外拿 15 分。';
-  if(playing&&distinct(p.row)>=7)sub='已含 15 分奖励，继续翻牌仍有爆炸风险。';
+  if(playing&&activeBonds(p).length)sub='已含羁绊 '+bonusTotal(activeBonds(p))+' 分，点牌列查看明细。';
   if(game.phase==='draw' && game.tasks[0].source==='deal')title='正在发起始牌';
   if(mustChoose())title='请处理'+(game.pending?.name||'发现');
   if(!live(p)&&!finished)title='你已'+(p.state==='bust'?'爆炸':'锁分')+' · 正在观战';
@@ -1643,10 +1672,15 @@ function closeDialog() {
 }
 function inspect(i) {
   const p=game.people[i];
+  const current=activeBonds(p);
+  const checklist=BONDS.map(b=>'<li class="'+(current.includes(b)?'earned':'')+'"><b>'+b.name+'</b><span>'+
+    (b.pair?b.pair.map(v=>CAST[v]+' '+v).join(' ＋ '):'至少 7 位不同主播')+'</span><strong>'+
+    (current.includes(b)?'✓ ':'')+'+'+b.bonus+'</strong></li>').join('');
   const summary=actors(p.row).reduce((v,c)=>v+c.value,0);
   openDialog(p.name+'的牌列','<p>不同主播 '+distinct(p.row)+' 位，主播合计 '+summary+' 分，本轮'+(live(p)?'暂计':'记')+' '+score(p)+' 分。</p>'+
     '<div class="choice">'+(p.row.map(c=>'<span class="pick">'+cardLabel(c)+'</span>').join('')||'暂无牌')+'</div>'+
-    '<p class="hint">每张戴佳伟都计分，凑七只占一位。算术牌先乘除再加减，最低 0 分。凑七另加 15 分。</p>');
+    '<h3>羁绊加分　+'+bonusTotal(current)+'</h3><ul class="bondList">'+checklist+'</ul>'+
+    '<p class="hint">先乘除再加减，最低 0 分，最后加羁绊分。锁分时条件仍满足才算，每种一次，爆炸归零。戴佳伟凑七只占一位。</p>');
 }
 function choiceName(key) {
   const {p,c}=game.ref(key);
@@ -1833,8 +1867,8 @@ function lesson(step=0) {
     [[8,'chance'],'有机会牌时再翻','假设你已有啦啦啦和第二次机会。再翻到啦啦啦会触发同名爆炸，看看机会牌怎么保护你。','再翻一张 8'],
     [[8],'救场成功，保住 8 分','自动弃掉第二次机会和刚收到的牌，原来的牌还在。恩人相遇也能这样救。再来一次就没有保护了。','再翻一张 8'],
     [[8,8],'同名爆炸，本轮 0 分','没有机会牌，第二张啦啦啦让你退出本轮。其他人继续翻，等大家都离场再结算。','试试凑七'],
-    [[12,11,9,8,6,4,0],'七位不同主播，额外加 15 分','谭涛虽然是 0 分，也算一位。现在是 50 + 15 = 65 分。还可以继续翻，奖励只加一次。这次先停牌。','停牌锁定 65 分'],
-    [[12,11,9,8,6,4,0],'你以 205 分获胜！','假设此前你有 140 分，本轮拿到 65 分，排在第一。全桌结算后有人达到 200 分，最高分获胜，同分并列。新一轮接着抽余牌，抽完再洗弃牌。','完成教程']
+    [[12,11,9,8,6,4,0],'炉山聚义，七位不同主播 +15','谭涛 0 分也算一位，还和啦啦啦组成大狗小狗（+8）。衣锦夜行和墨衣组成师徒（+2）。总分 50 + 15 + 8 + 2 = 75。锁分时保留的羁绊才算。','停牌锁定 75 分'],
+    [[12,11,9,8,6,4,0],'你以 215 分获胜！','假设此前你有 140 分，本轮拿到 75 分，排在第一。全桌结算后有人达到 200 分，最高分获胜，同分并列。新一轮接着抽余牌，抽完再洗弃牌。','完成教程']
   ];
   if(step===examples.length){dismiss();return}
   const [cards,headline,copy,button]=examples[step];

@@ -57,6 +57,20 @@ function clash(row,card,patrons) {
   if(v===13 && values.some(n=>patrons.includes(n)) || patrons.includes(v) && values.includes(13)) return '恩人相遇';
   return '';
 }
+// 条件只依赖当前持牌。锁分、预览和电脑估值复用同一份羁绊表。
+const BONDS=[
+  {id:'seven',name:'炉山聚义',bonus:15,count:7},
+  {id:'mentor',name:'师徒',bonus:2,pair:[12,6]},
+  {id:'dogs',name:'大狗小狗',bonus:8,pair:[8,0]},
+  {id:'six',name:'6的',bonus:6,pair:[10,2]},
+  {id:'luck',name:'运瓦技安',bonus:4,pair:[9,3]}
+];
+function bonds(row){
+  const held=new Set(actors(row).map(c=>c.value));
+  return BONDS.filter(b=>b.pair?b.pair.every(v=>held.has(v)):held.size>=b.count);
+}
+const bonusTotal=list=>list.reduce((sum,b)=>sum+b.bonus,0);
+const bondText=list=>list.map(b=>b.name+' +'+b.bonus).join('、');
 function points(row) {
   let raw=0, delta=0, rate=1;
   for (const c of row) {
@@ -65,7 +79,7 @@ function points(row) {
     if(c.kind==='double') rate*=2;
     if(c.kind==='half') rate/=2;
   }
-  return Math.max(0, Math.floor(raw*rate)+delta)+(distinct(row)>=7?15:0);
+  return Math.max(0, Math.floor(raw*rate)+delta)+bonusTotal(bonds(row));
 }
 const live = p => p.state==='live';
 const score = p => p.state==='bust'?0:points(p.row);
@@ -160,7 +174,7 @@ class Table {
     const why={bust:'爆炸',stop:'停牌',freeze:'被冻结'}[state];
     this.log(p.name+why+'，本轮 '+score(p)+' 分。',p.i,state==='stop'?{kind:'stop'}:undefined);
   }
-  receive(p,c) {
+  receive(p,c,previous) {
     const cause=clash(p.row,c,this.patrons);
     if(cause) {
       this.trash.push(c);
@@ -177,9 +191,14 @@ class Table {
       }
       return;
     }
-    const before=distinct(p.row);
+    const before=previous??(c.kind==='cast'?bonds(p.row):[]);
     p.row.push(c);
-    if(before<7 && distinct(p.row)>=7) this.log(p.name+'集齐七位，暂加 15 分，可继续翻牌。',p.i,{kind:'seven'});
+    if(c.kind!=='cast')return;
+    const gained=bonds(p.row).filter(b=>!before.includes(b));
+    if(!gained.length)return;
+    const values=[...new Set(actors(p.row).map(x=>x.value))];
+    this.log(p.name+'达成「'+bondText(gained)+'」，暂加 '+bonusTotal(gained)+' 分。',p.i,
+      {kind:'bond',ids:gained.map(b=>b.id),values});
   }
   applyAid(c,args) {
     const me=this.people[this.turn];
@@ -206,13 +225,16 @@ class Table {
         log('窃取了'+label(a)+'。');
         this.receive(me,remove(a));
         break;
-      case 'swap':
+      case 'swap':{
+        // 两人同时交换。换入同名实体牌时，持续有效的羁绊不应再次弹出。
+        const oldA=bonds(a.p.row),oldB=bonds(b.p.row);
         log('交换了'+label(a)+'和'+label(b)+'。');
         remove(a);
         remove(b);
-        this.receive(a.p,b.c);
-        this.receive(b.p,a.c);
+        this.receive(a.p,b.c,oldA);
+        this.receive(b.p,a.c,oldB);
         break;
+      }
       case 'drop':
         log('弃掉了'+label(a)+'。');
         this.trash.push(remove(a));
@@ -305,5 +327,5 @@ class Table {
     this.phase='turn';
   }
 }
-const Rules={GOAL,SPIN_MS,NAMES,CAST,drawPatrons,ACTIONS,makeDeck,actors,distinct,describe,clash,points,live,score,Table};
+const Rules={GOAL,SPIN_MS,NAMES,CAST,drawPatrons,BONDS,bonds,bonusTotal,bondText,ACTIONS,makeDeck,actors,distinct,describe,clash,points,live,score,Table};
 if(typeof module!=='undefined') module.exports=Rules;

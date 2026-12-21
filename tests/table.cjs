@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict');
-const {Table,points,makeDeck,distinct,clash,score,CAST,drawPatrons}=require('../src/table.js');
+const {Table,points,makeDeck,distinct,clash,score,CAST,drawPatrons,bonds}=require('../src/table.js');
 const deck=makeDeck();
 const cast=deck.filter(c=>c.kind==='cast'), aids=deck.filter(c=>c.kind!=='cast');
 assert.equal(cast.length,86);
@@ -49,7 +49,7 @@ const row=(...r)=>r.map(card);
 assert.equal(points(row(13,12,'half','+6','−4')),14);
 assert.equal(points(row(13,12,'half','double','+2')),27);
 assert.equal(points(row(0,'−8')),0);
-assert.equal(points(row(13,13,12,11,9,8,4,0)),85);
+assert.equal(points(row(13,13,12,11,9,8,4,0)),93);
 assert.equal(distinct(row(13,13,13,13,13,13)),1);
 function setup(rows,stream) {
   const g=new Table();
@@ -80,6 +80,41 @@ const use=(g,...targets)=>{
 const flip=g=>{g.play({kind:'single'});g.draw()};
 const pass=g=>g.play({kind:'stop'});
 function finish(g) {while(g.phase==='draw')g.draw()}
+// 乘除只作用于主播分，减到零时羁绊仍保留。五种可同时存在。
+for(const [name,a,b,bonus] of [['师徒',12,6,2],['大狗小狗',8,0,8],['6的',10,2,6],['运瓦技安',9,3,4]]){
+  assert.equal(points(row(b,a,'double')),(a+b)*2+bonus);
+  assert.equal(points(row(a,b,'half','−10')),bonus);
+  assert.deepEqual(bonds(row(a,b)).map(x=>x.name),[name]);
+}
+assert.equal(points(row(12,6,8,0,10,2,9,3)),50+35);
+assert.equal(points(row(13,13,1,2,3,4,5)),41);
+{
+  const h=setup([[12,1,3,4,5,7],[8],[0]],[6,'steal','give']);
+  flip(h);
+  assert.equal(score(h.people[0]),38+17);
+  assert.deepEqual(h.events.at(-1).fx.ids,['seven','mentor']);
+  flip(h);use(h,h.people[0].row.at(-1));
+  assert.equal(score(h.people[0]),32);
+  flip(h);use(h,h.people[2].row[0],1);
+  assert.equal(score(h.people[1]),22);
+  assert.deepEqual(h.events.at(-1).fx.ids,['dogs']);
+  h.lock(h.people[1],'freeze');assert.equal(score(h.people[1]),22);
+  h.receive(h.people[0],card(6));assert.equal(score(h.people[0]),55);
+  h.receive(h.people[0],card(6));assert.equal(score(h.people[0]),0);
+}
+{
+  const h=setup([[12,6],[6,12]],['swap']);
+  flip(h);use(h,h.people[0].row[0],h.people[1].row[1]);
+  assert.equal(h.events.filter(e=>e.fx?.kind==='bond').length,0);
+  assert.equal(score(h.people[0]),20);
+}
+{
+  const h=setup([[13,8,'chance']],[0]);
+  h.patrons=[0,3,4];flip(h);
+  assert.equal(score(h.people[0]),21);
+  assert.equal(h.events.at(-1).fx.kind,'meeting');
+  assert.equal(h.events.at(-1).fx.saved,true);
+}
 // 发牌时可以拿到辅助牌。弃掉没有目标的牌，绝不补抽。
 let g=new Table();
 g.deck=row('steal','chance',0,9).reverse();
@@ -142,18 +177,18 @@ g.trash=row(9);flip(g);assert.equal(score(g.people[0]),10);
 // 七人不离场，八人不叠加，后来爆炸连奖励归零。
 const six=[13,13,12,11,9,8,4];
 g=setup([six],[0,6,'double',7]);
-flip(g);assert.equal(score(g.people[0]),85);assert.equal(g.turn,1);
-pass(g);pass(g);flip(g);assert.equal(score(g.people[0]),91);
-flip(g);assert.equal(score(g.people[0]),167);
+flip(g);assert.equal(score(g.people[0]),93);assert.equal(g.turn,1);
+pass(g);pass(g);flip(g);assert.equal(score(g.people[0]),101);
+flip(g);assert.equal(score(g.people[0]),177);
 flip(g);assert.equal(g.history[0][0],0);
 assert.equal(g.bestRounds()[0].points,6);
 g=setup([six],['discover',7,0,'steal']);
 flip(g);g.play({kind:'pick',index:1});
-assert.equal(g.people[0].state,'live');assert.equal(score(g.people[0]),85);
+assert.equal(g.people[0].state,'live');assert.equal(score(g.people[0]),93);
 flip(g);use(g,g.people[0].row.at(-1));assert.equal(score(g.people[0]),70);
 g=setup([[1],six],['triple',0,'+6',6]);
 flip(g);use(g,1);finish(g);
-assert.equal(score(g.people[1]),97);assert.equal(g.turn,1);
+assert.equal(score(g.people[1]),107);assert.equal(g.turn,1);
 g=new Table();
 for(let i=0;i<8;i++) {
   if(i) g.begin();
@@ -173,8 +208,8 @@ g.people[2].row=row(13,13,12);
 pass(g);assert.equal(g.phase,'turn');
 pass(g);assert.equal(g.phase,'turn');
 pass(g);assert.equal(g.phase,'over');
-assert.deepEqual(g.totals(),[205,192,212]);
-assert.deepEqual(g.bestRounds(),[{round:3,seat:1,points:91}]);
+assert.deepEqual(g.totals(),[205,202,212]);
+assert.deepEqual(g.bestRounds(),[{round:3,seat:1,points:101}]);
 assert.throws(()=>g.begin());
 g=setup([[0],[1],[1]],[]);
 g.history=[[199,199,199]];
