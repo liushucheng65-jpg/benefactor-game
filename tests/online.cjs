@@ -1,7 +1,7 @@
 const {chromium}=require('playwright'),assert=require('node:assert/strict');
 const {createServer}=require('../online/server.cjs');
 (async()=>{
-const server=createServer({delay:.25,interval:30});
+const server=createServer({delay:.25,interval:30,roundPause:2400});
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
 const url='http://127.0.0.1:'+server.address().port+'/';
 const browser=await chromium.launch({executablePath:process.env.CHROME_PATH||'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true,args:['--disable-background-networking']});
@@ -83,7 +83,10 @@ for(let i=0;i<48;i++) {
 await Promise.all(pages.map(p=>p.waitForFunction(()=>game.phase==='round'&&modal.open)));
 const summary=await Promise.all(pages.map(p=>p.evaluate(()=>JSON.stringify([game.history,game.deck.length]))));
 assert.equal(new Set(summary).size,1);
-await a.locator('[data-action="next"]').click();
+for(const p of pages){
+  assert.equal(await p.locator('[data-action="next"]').count(),0);
+  assert.match(await p.locator('#modal .nextIn').innerText(),/自动开下一轮/);
+}
 await Promise.all(pages.map(p=>p.waitForFunction(()=>game.round===2)));
 await pages[3].click('#reset');await pages[3].click('[data-action="exit"]');
 await pages[3].waitForSelector('#nickname');

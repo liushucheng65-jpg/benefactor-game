@@ -197,6 +197,8 @@ dialog .reward{font-size:25px;color:var(--gold);font-weight:800}
   [data-mode=play] .nav .tools button{padding-inline:6px}
   :is([data-mode=home],[data-mode=lobby]) .nav{height:60px}
 }
+.nextIn{color:var(--gold);font-size:14px;font-variant-numeric:tabular-nums}
+.settlement .footer{gap:12px;flex-wrap:wrap;justify-content:space-between}
 [hidden]{display:none!important}
 #toast{position:fixed;left:50%;bottom:7vh;transform:translateX(-50%);z-index:10;background:#ffdfa2;color:#3a2e11;border-radius:12px;padding:12px 20px;box-shadow:0 8px 40px #0006;font-weight:700;text-align:center;max-width:95vw;width:max-content}
 body:is([data-mode=home],[data-mode=lobby]){background:radial-gradient(ellipse at 26% 45%,#16524a88,transparent 65%),#0b2021}
@@ -1401,6 +1403,7 @@ function bar() {
   if(game.phase==='draw' && game.tasks[0].source==='deal')title='正在发起始牌';
   if(mustChoose())title='请处理'+(game.pending?.name||'发现');
   if(!live(p)&&!finished)title='你已'+(p.state==='bust'?'爆炸':'锁分')+' · 正在观战';
+  if(game.phase==='round')sub='<span class="nextIn">'+countText()+'</span>';
   const buttons=finished?action('review','本轮结算'):
     mustChoose()?action('resume','继续选牌'):action('single','翻一张','primary',!playing)+action('stop','停牌 · '+score(p)+' 分','secondary',!playing);
   $('bar').innerHTML='<div class="msg"><i></i><div><b>'+title+'</b><p>'+sub+'</p></div></div><div class="buttons">'+buttons+'</div>';
@@ -1492,6 +1495,28 @@ function discovery() {
   openDialog('发现 · 留下哪一张？','<p>任选一张，照常执行其效果。另一张弃掉。</p><div class="choice">'+game.options.map((c,i)=>
     action('pick:'+i,describe(c)+(clash(game.people[mySeat].row,c)?' · 有冲突':''),'secondary')).join('')+'</div><div class="footer">'+action('pause','查看牌桌','minor')+'</div>',true);
 }
+let countTimer,deadline=0;
+function countText(){
+  const seconds=Math.max(0,Math.ceil((deadline-performance.now())/1000));
+  return seconds?seconds+' 秒后自动开下一轮':'正在开下一轮…';
+}
+function roundClock(){
+  clearTimeout(countTimer);
+  if(game.phase!=='round')return;
+  const current=game,number=game.round;
+  deadline=performance.now()+(room?room.nextIn:(fast?1400:5000));
+  function count(){
+    if(current!==game||number!==game.round||game.phase!=='round')return;
+    document.querySelectorAll('.nextIn').forEach(el=>el.textContent=countText());
+    const remaining=deadline-performance.now();
+    if(remaining>0)countTimer=setTimeout(count,Math.min(200,remaining));
+    else if(!room){
+      if(modal.open&&modal.classList.contains('settlement'))closeDialog();
+      game.begin();update();
+    }
+  }
+  count();
+}
 function review(historyOnly=false) {
   const over=game.phase==='over';
   const totals=game.totals();
@@ -1505,10 +1530,10 @@ function review(historyOnly=false) {
     highs.map(h=>game.names[h.seat]+' · 第 '+h.round+' 轮').join('　')+'</p>':'';
   const board=peak+'<div class="scrollTable"><table>'+line('轮次',game.names,'th')+line('总分',totals)+
     game.history.map((h,i)=>line(i+1,h)).reverse().join('')+'</table></div>';
-  const next=room?(mySeat===room.host?action(over?'lobby':'next',over?'返回房间':'下一轮'):
-    '<small>等待房主'+(over?'返回房间':'开启下一轮')+'</small>'):over?action('new','再玩一局'):action('next','下一轮');
+  const next=!over?'<strong class="nextIn">'+countText()+'</strong>':!room?action('new','再玩一局'):
+    mySeat===room.host?action('lobby','返回房间'):'<small>等待房主返回房间</small>';
   openDialog(title,head+board+'<div class="footer">'+action('close','查看牌桌','minor')+
-    (historyOnly?'':next)+'</div>');
+    (historyOnly?'':next)+'</div>',false,historyOnly?'':'settlement');
 }
 function schedule() {
   clearTimeout(timer);
@@ -1531,6 +1556,7 @@ function schedule() {
 }
 function update() {
   deferred=false;
+  roundClock();
   render();
   if(['round','over'].includes(game.phase)) review();
   else schedule();
@@ -1579,7 +1605,6 @@ document.addEventListener('click',e=>{
     case 'pick':play({kind:'pick',index:+val});break;
     case 'close':dismiss();break;
     case 'review':review();break;
-    case 'next':if(room){network.send('next');break}closeDialog();game.begin();update();break;
     case 'new':newGame();break;
     case 'lobby':network.send('lobby');break;
     case 'exit':network.exit();break;
@@ -1748,6 +1773,7 @@ const network=(()=>{
       if(modal.open&&(fresh||modal.dataset.required==='true'||prev?.game?.round!==game.round||ended))closeDialog();
       update();
     } else {
+      if(game.phase==='round')roundClock();
       render();
       if(ended&&prev.host!==room.host)review();
     }

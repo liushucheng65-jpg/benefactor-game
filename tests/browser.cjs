@@ -81,7 +81,9 @@ await click('single');
 await waitChoice();
 assert.deepEqual(await get('game.history'),[[0,1,5]]);
 assert.ok(!(await page.locator('#peak').innerText()).includes('167'));
-await click('close');await click('review');await click('next');
+await click('close');await click('review');
+assert.match(await page.locator('#modal .nextIn').innerText(),/自动开下一轮/);
+await page.waitForFunction(()=>game.round===2,null,{timeout:6500});
 await setup([[13,12],[13,13,12,11,9,8,4,0,6],[13,13,12]],[],[[90,80,90],[90,21,84]]);
 // 小麦在此判例中已经锁分，否则电脑会继续追赶 205 分。
 await page.evaluate(()=>{game.lock(game.people[1],'stop');render()});
@@ -101,7 +103,7 @@ while(steps++<400){
   await waitChoice();
   const phase=await get('game.phase');
   if(phase==='over')break;
-  if(phase==='round')await click('next');
+  if(phase==='round')await page.waitForFunction(()=>game.phase!=='round',null,{timeout:6500});
   else if(phase==='discover')await click('pick:1');
   else if(phase==='target'){
     while(await targets.count())await targets.first().click();

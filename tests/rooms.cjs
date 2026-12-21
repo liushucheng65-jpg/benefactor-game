@@ -3,7 +3,7 @@ const {createServer,roomsService}=require('../online/server.cjs');
 const {Table}=require('../src/table.js');
 const decide=require('../src/bots.js');
 let t=0;
-const {request,tick}=roomsService({clock:()=>t,delay:0,grace:100,ttl:5000});
+const {request,tick}=roomsService({clock:()=>t,delay:0,roundPause:10,grace:100,ttl:5000});
 const host=request({op:'create',name:'林'});
 const code=host.code;
 const send=(p,op='sync',args={})=>request({code,op,token:p.token,...args});
@@ -27,7 +27,11 @@ while(state.game.phase!=='over') {
   const {rev,game}=state;
   if(game.phase==='draw')tick();
   else if(game.phase==='round') {
-    const next=send(host,'next',{rev});
+    assert.equal(state.nextIn,10);
+    assert.throws(()=>send(host,'next',{rev}));
+    t+=9;tick();assert.equal(send(host).rev,rev);
+    ++t;tick();const next=send(host);
+    assert.equal(next.game.round,game.round+1);
     assert.deepEqual(next.game.deck,game.deck);
   } else {
     const p=players[game.turn];
@@ -46,11 +50,12 @@ while(state.game.phase!=='over') {
   assert.ok(++steps<4000);
 }
 assert.ok(Math.max(...Table.prototype.totals.call(state.game))>=200);
+t+=20;tick();assert.equal(send(host).game.phase,'over');
 state=send(host,'lobby',{rev:state.rev});
 for(const p of players.slice(2))send(p,'leave');
 state=send(players[1],'ready',{ready:true});
 state=send(host,'start',{rev:state.rev});
-t=60;send(players[1]);t=120;tick();
+t+=60;send(players[1]);t+=60;tick();
 state=send(players[1]);
 assert.equal(state.host,1);assert.equal(state.players[0].away,true);
 assert.equal(send(host).players[0].away,false);

@@ -4,7 +4,7 @@ const {chromium}=require('playwright');
 const app=path.resolve(process.argv[2]||'.');
 const {createServer}=require(path.join(app,'online/server.cjs'));
 (async()=>{
-  const server=createServer({interval:4,delay:.01});
+  const server=createServer({interval:4,delay:.01,roundPause:100});
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
   const browser=await chromium.launch({executablePath:process.env.CHROME_PATH||'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true,args:['--disable-background-networking']});
   try {
@@ -37,8 +37,7 @@ const {createServer}=require(path.join(app,'online/server.cjs'));
           seen=room.rev;
           if(game.phase==='over')return {round:game.round,scores:game.totals(),moves,flips,
             title:document.querySelector('.reward')?.textContent};
-          if(game.phase==='round')action('next');
-          else if(game.turn===mySeat&&['turn','target','discover'].includes(game.phase)) {
+          if(game.turn===mySeat&&['turn','target','discover'].includes(game.phase)) {
             const move=decide(game);
             if(move.kind==='aid'){
               for(const key of move.args)action('target:'+key);

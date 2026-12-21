@@ -191,3 +191,5 @@ dialog .reward{font-size:25px;color:var(--gold);font-weight:800}
   [data-mode=play] .nav .tools button{padding-inline:6px}
   :is([data-mode=home],[data-mode=lobby]) .nav{height:60px}
 }
+.nextIn{color:var(--gold);font-size:14px;font-variant-numeric:tabular-nums}
+.settlement .footer{gap:12px;flex-wrap:wrap;justify-content:space-between}

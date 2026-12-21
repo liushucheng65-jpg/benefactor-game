@@ -20,13 +20,14 @@ const seat=(name,now,bot=false)=>({
 const ai=p=>p.bot||p.away;
 const random=()=>randomInt(0x100000000)/0x100000000;
 
-function view(r,me) {
+function view(r,me,now) {
   const g=r.game;
   const self=r.players.indexOf(me);
   const players=r.players.map(({name,ready,bot,away})=>({name,ready,bot,away}));
   const data={code:r.code,rev:r.rev,match:r.match,self,host:r.players.indexOf(r.host),players};
   // 只发送可见的牌和数量。选择「发现」前只有行动者知道候选。
   if(g) {
+    if(g.phase==='round')data.nextIn=Math.max(0,r.nextAt-now);
     const {phase,round,turn,history,people,last,pending,tasks,deckSize,names}=g;
     data.game={phase,round,turn,history,people,last,pending,tasks,deckSize,names,
       deck:{length:g.deck.length},trash:{length:g.trash.length},
@@ -34,11 +35,13 @@ function view(r,me) {
   }
   return data;
 }
-function roomsService({clock=Date.now,delay=1,grace=45000,ttl=1800000}={}) {
+function roomsService({clock=Date.now,delay=1,roundPause=5000,grace=45000,ttl=1800000}={}) {
   const rooms=new Map();
   const changed=(r,now)=>{
     r.rev++;
-    r.due=now+(r.game?.phase==='draw'?380:780)*delay;
+    // 离线、重连和换房主不能重置下一轮的期限。
+    r.nextAt=r.game?.phase==='round'?(r.nextAt??now+roundPause):null;
+    r.due=r.nextAt??now+(r.game?.phase==='draw'?380:780)*delay;
   };
   const elect=r=>{
     if(!r.players.includes(r.host)||ai(r.host)) r.host=r.players.find(p=>!ai(p))||null;
@@ -61,7 +64,8 @@ function roomsService({clock=Date.now,delay=1,grace=45000,ttl=1800000}={}) {
       }
       const g=r.game;
       if(!g||!r.host||now<r.due)continue;
-      if(g.phase==='draw')g.draw();
+      if(g.phase==='round')g.begin();
+      else if(g.phase==='draw')g.draw();
       else if(ai(r.players[g.turn])&&['turn','target','discover'].includes(g.phase))g.play(decide(g));
       else continue;
       changed(r,now);
@@ -78,7 +82,7 @@ function roomsService({clock=Date.now,delay=1,grace=45000,ttl=1800000}={}) {
       const host=seat(nickname(data.name),now);
       const r={players:[host],host,code:id,game:null,match:0,seen:now,rev:1};
       rooms.set(id,r);
-      return {...view(r,host),token:host.token};
+      return {...view(r,host,now),token:host.token};
     }
     const r=rooms.get(code);
     check(r,'房间不存在或已过期',404);
@@ -90,13 +94,13 @@ function roomsService({clock=Date.now,delay=1,grace=45000,ttl=1800000}={}) {
       const p=seat(name,now);
       r.players.push(p);
       r.seen=now;changed(r,now);
-      return {...view(r,p),token:p.token};
+      return {...view(r,p,now),token:p.token};
     }
     const p=r.players.find(x=>token&&x.token===token);
     check(p,'座位已失效，请重新加入',403);
     r.seen=p.seen=now;
     if(p.away) {p.away=false;elect(r);changed(r,now)}
-    if(op==='sync')return rev===r.rev?{same:true}:view(r,p);
+    if(op==='sync')return rev===r.rev?{same:true}:view(r,p,now);
     if(op==='leave') {depart(r,p);changed(r,now);return {left:true}}
     const g=r.game;
     if(op==='ready') {
@@ -123,8 +127,7 @@ function roomsService({clock=Date.now,delay=1,grace=45000,ttl=1800000}={}) {
           check(r.players.length>=2&&r.players.every(x=>x===p||x.ready),'至少 2 人，且全员准备后才能开局');
           r.game=new Table(random,r.players.map(x=>x.name));
           r.match++;
-        } else if(op==='next'&&g?.phase==='round') g.begin();
-        else if(op==='lobby'&&g?.phase==='over') {
+        } else if(op==='lobby'&&g?.phase==='over') {
           r.game=null;
           r.players=r.players.filter(x=>!x.away);
           r.players.forEach(x=>x.ready=x.bot);
@@ -134,7 +137,7 @@ function roomsService({clock=Date.now,delay=1,grace=45000,ttl=1800000}={}) {
       }
     }
     changed(r,now);
-    return view(r,p);
+    return view(r,p,now);
   }
   return {request,tick};
 }

@@ -115,6 +115,7 @@ const network=(()=>{
       if(modal.open&&(fresh||modal.dataset.required==='true'||prev?.game?.round!==game.round||ended))closeDialog();
       update();
     } else {
+      if(game.phase==='round')roundClock();
       render();
       if(ended&&prev.host!==room.host)review();
     }
