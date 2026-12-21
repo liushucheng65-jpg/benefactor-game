@@ -13,7 +13,7 @@
     <div class="brand"><i class="sound"><b></b><b></b><b></b><b></b><b></b></i>恩人来了！<small>炉石主播局</small></div>
     <div id="round"></div>
     <div class="tools">
-      <button id="audio" aria-pressed="true" title="切换游戏音效">音效开</button>
+      <button id="mix" popovertarget="mixer" aria-expanded="false" aria-label="声音设置"><i class="meters"><b></b><b></b><b></b></i><span>声音</span></button>
       <button id="speed" title="调整电脑与连翻速度">1× 速度</button>
       <button id="learn">新手教程</button>
       <button id="help">规则书</button>
@@ -21,6 +21,13 @@
       <button id="reset">重新开局</button>
     </div>
   </header>
+  <div id="mixer" popover aria-label="声音设置">
+    <div class="mixHead"><strong>声音设置</strong><button id="audio" class="minor">全部静音</button></div>
+    <label for="musicLevel">背景音乐 <output id="musicValue"></output></label>
+    <input type="range" id="musicLevel" min="0" max="100" value="32">
+    <label for="fxLevel">游戏音效 <output id="fxValue"></output></label>
+    <input type="range" id="fxLevel" min="0" max="100" value="68">
+  </div>
   <div id="hall" hidden></div>
   <div id="toast" role="status" hidden></div>
   <main>
@@ -43,6 +50,7 @@
   <script>/*TABLE*/</script>
   <script>/*BOTS*/</script>
   <div id="fx" popover="manual" aria-hidden="true" hidden></div>
+  <script>/*MUSIC*/</script>
   <script>/*AUDIO*/</script>
   <script>/*FX*/</script>
   <script>/*UI*/</script>

@@ -338,14 +338,32 @@ dialog .champion:before{content:"♛";font:34px Georgia;display:inline-block;mar
   .tools button{font-size:11px;padding-inline:4px}
   #round{top:48px;gap:5px}#round span{font-size:11px;padding-left:6px}
   .nav .brand{font-size:17px}
-}</style>
+}
+#mix,.meters,.mixHead,#mixer label{display:flex;align-items:center}
+#mix{justify-content:center;gap:6px}
+.meters{height:16px;gap:2px;transform:skew(-8deg);color:var(--green)}
+.meters b{background:currentColor;width:3px;height:8px;border-radius:6px}
+.meters b:nth-child(2){height:15px}
+.meters b:nth-child(3){height:11px}
+#mix.muted .meters b{height:3px;color:var(--sub)}
+#mixer{position:fixed;inset:auto;margin:0;min-width:min(300px,94vw);width:min(318px,94vw);max-height:85dvh;padding:19px 21px;color:var(--paper);background:#123433;border:1px solid #49736b;border-radius:16px;box-shadow:0 20px 60px #031514ad}
+.mixHead,#mixer label{justify-content:space-between}
+.mixHead{padding-bottom:12px;border-bottom:1px solid var(--line);font-size:17px}
+#mix[aria-expanded=true]{border-color:var(--green);color:var(--green)}
+#audio{font-size:12px;padding:6px 11px}
+#audio[aria-pressed=true]{color:var(--gold);border-color:#ffcf7a88}
+#mixer label{margin-top:15px;color:var(--paper);font-weight:650}
+#mixer output{color:var(--green);font:700 14px/1 Arial}
+#mixer input[type=range]{display:block;appearance:none;width:100%;height:30px;margin:4px 0 0;cursor:pointer;background:linear-gradient(90deg,var(--green) var(--level),#fffbdf2b var(--level)) no-repeat center/100% 4px}
+#mixer input::-webkit-slider-thumb{appearance:none;width:16px;height:16px;background:var(--paper);border-radius:50%;box-shadow:0 0 0 4px #64dabc24}
+@media(max-width:460px){.nav:has(#speed:not([hidden])) #mix .meters{display:none}}</style>
 </head>
 <body>
   <header class="nav">
     <div class="brand"><i class="sound"><b></b><b></b><b></b><b></b><b></b></i>恩人来了！<small>炉石主播局</small></div>
     <div id="round"></div>
     <div class="tools">
-      <button id="audio" aria-pressed="true" title="切换游戏音效">音效开</button>
+      <button id="mix" popovertarget="mixer" aria-expanded="false" aria-label="声音设置"><i class="meters"><b></b><b></b><b></b></i><span>声音</span></button>
       <button id="speed" title="调整电脑与连翻速度">1× 速度</button>
       <button id="learn">新手教程</button>
       <button id="help">规则书</button>
@@ -353,6 +371,13 @@ dialog .champion:before{content:"♛";font:34px Georgia;display:inline-block;mar
       <button id="reset">重新开局</button>
     </div>
   </header>
+  <div id="mixer" popover aria-label="声音设置">
+    <div class="mixHead"><strong>声音设置</strong><button id="audio" class="minor">全部静音</button></div>
+    <label for="musicLevel">背景音乐 <output id="musicValue"></output></label>
+    <input type="range" id="musicLevel" min="0" max="100" value="32">
+    <label for="fxLevel">游戏音效 <output id="fxValue"></output></label>
+    <input type="range" id="fxLevel" min="0" max="100" value="68">
+  </div>
   <div id="hall" hidden></div>
   <div id="toast" role="status" hidden></div>
   <main>
@@ -748,6 +773,75 @@ function decide(game,random=Math.random) {
 if(typeof module!=='undefined') module.exports=decide;</script>
   <div id="fx" popover="manual" aria-hidden="true" hidden></div>
   <script>'use strict';
+// 《灯下再来一手》· D 小调，轻摇摆，32 小节。节拍由音频时钟驱动。
+const tavern=(()=>{
+  const beat=60/94;
+  // 每个和弦由低音和三颗拨弦音组成，转位让中声部平滑衔接。
+  const chords=[
+    [38,57,62,65],[34,58,62,65],[41,57,60,65],[36,55,60,64],
+    [31,55,58,62],[33,55,61,64],[33,57,60,64],[40,55,60,64]
+  ];
+  const form=[0,1,2,3, 4,0,1,5, 0,1,2,7, 4,6,5,0,
+              1,3,2,6, 4,0,1,5, 0,3,1,2, 4,0,5,0];
+  // 八分音符的后半拍略向后放，空格留给低音与分解和弦。
+  const tune=[
+    [69,0,72,74,0,0,69,0], [65,0,0,62,0,0,0,0],
+    [0,0,65,67,69,0,72,0], [67,0,64,0,0,0,0,0],
+    [62,0,67,0,0,69,70,0], [69,0,65,0,62],
+    [0,0,65,0,70,0,69,67], [64,0,61,0,0,0,0,0],
+    [62,0,65,69,0,0,74,0], [72,70,0,0,65],
+    [],[0,0,0,0,67,0,64],
+    [62,0,0,65,67,0,70], [69,0,0,0,64,0,60],
+    [61,0,64,67,69,0,61], [62],
+    [0,0,70,72,74,0,77], [76,0,72,0,67],
+    [69,0,0,72,0,0,69], [64,0,0,0,0,0,0,0],
+    [70,0,69,67,0,0,62], [65,0,62],
+    [0,0,62,65,70,0,74], [73,0,69,0,64,0,61],
+    [62,0,0,0,69,0,74], [72,0,67,0,0,0,64],
+    [65,0,70,69,0,67,65], [60,0,0,0,0,0,0,0],
+    [0,0,58,62,67,0,70], [69,0,0,0,65,0,62],
+    [64,0,61,0,0,0,57], [62]
+  ];
+  const hz=n=>440*2**((n-69)/12);
+  function play(inst,n,time){
+    const bar=Math.floor(n/4)%form.length,b=n%4;
+    const [bass,low,mid,high]=chords[form[bar]],{voice}=inst;
+    const up=time+beat*.58,quiet=bar%8===7;
+    const string=(key,t,level,pan,len)=>{
+      const f=hz(key);
+      voice('sine',f*1.004,f,t,len,level,pan,.009);
+      voice('triangle',f*.999,f,t,len*.66,level*.44,pan,.005);
+      voice('sine',f*2.006,f*2,t,len*.37,level*.37,pan);
+      voice('sine',f*3,f*3,t,len*.15,level*.22,pan);
+      voice('hiss',f*4,f*1.2,t,.092,level*.25,pan);
+    };
+    if(b%2===0&&(!quiet||!b)){
+      const root=hz(b&&bar%4!==2?bass+7:bass);
+      voice('sine',root*1.015,root,time,1.76,.32,0,.022);
+      voice('triangle',root,root,time,.85,.13,-.08,.012);
+      voice('sine',105,56,time,.22,.15,0,.013);
+    }
+    if(!(quiet&&b>=2)){
+      const alt=bar%2;
+      string([low,high,mid,alt?low:high][b],time,.107,-.42,1.02);
+      if(b!==3||!alt)string([mid,low,high,mid][b],up,.084,.35,.82);
+      if(b%2){
+        voice('hiss',1800,530,time,.28,.07,.2,.018);
+        voice('sine',332,261,time,.096,.055,.23);
+      }
+      if(bar>=4)voice('hiss',6100,2900,up,.13,.043,-.3,.012);
+    }
+    for(let i=0;i<2;i++){
+      const key=tune[bar][b*2+i];
+      if(!key)continue;
+      const t=i?up:time;
+      string(key,t,i?.143:.185,.16,i?.83:1.63);
+      if(bar>=16&&bar<24)voice('sine',hz(key)/2,hz(key)/2,t,.9,.071,-.26,.055);
+    }
+  }
+  return {beat,play};
+})();</script>
+  <script>'use strict';
 // 原创合成音色。噪声源与牌局的随机数分离，离线单文件也能播放。
 function instruments(ctx,out) {
   const noise=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate);
@@ -842,13 +936,43 @@ function playCue(inst,kind,base,emphasis=false) {
   }
 }
 const sound=(()=>{
-  const toggle=document.getElementById('audio');
-  let ctx,main,fxBus,kit,enabled=true;
-  try {enabled=localStorage.getItem('enren:audio')!=='off'}catch {}
+  const $id=id=>document.getElementById(id);
+  const toggle=$id('audio'),mix=$id('mix'),panel=$id('mixer');
+  const music=$id('musicLevel'),sfx=$id('fxLevel');
+  let ctx,main,fxBus,bgm,duck,kit,band,enabled=true,clock=0,pulse=0,next=0;
+  try{
+    enabled=localStorage.getItem('enren:audio')!=='off';
+    music.value=localStorage.getItem('enren:musicLevel')??'32';
+    sfx.value=localStorage.getItem('enren:fxLevel')??'68';
+  }catch {}
+  function schedule(){
+    if(!ctx||ctx.state!=='running'||!enabled||!+music.value||document.hidden)return;
+    if(next<ctx.currentTime)next=ctx.currentTime+.04;
+    while(next<ctx.currentTime+.17){
+      tavern.play(band,pulse++,next);
+      next+=tavern.beat;
+    }
+  }
+  function updateClock(){
+    const active=enabled&&+music.value&&!document.hidden&&ctx?.state==='running';
+    if(!active) {clearInterval(clock);clock=0}
+    else if(!clock) {schedule();clock=setInterval(schedule,65)}
+  }
   function label(){
-    toggle.textContent=enabled?'音效开':'音效关';
-    toggle.setAttribute('aria-pressed',String(enabled));
-    if(main)main.gain.setTargetAtTime(enabled?1:0,ctx.currentTime,.012);
+    const hear=enabled&&(+music.value||+sfx.value);
+    mix.classList.toggle('muted',!hear);
+    mix.querySelector('span').textContent=hear?'声音':'静音';
+    toggle.textContent=enabled?'全部静音':'恢复声音';
+    toggle.setAttribute('aria-pressed',String(!enabled));
+    $id('musicValue').textContent=music.value+'%';
+    $id('fxValue').textContent=sfx.value+'%';
+    for(const el of [music,sfx])el.style.setProperty('--level',el.value+'%');
+    if(main){
+      main.gain.setTargetAtTime(enabled&&!document.hidden?1:0,ctx.currentTime,.016);
+      fxBus.gain.setTargetAtTime(+sfx.value/100,ctx.currentTime,.018);
+      bgm.gain.setTargetAtTime(+music.value*.006,ctx.currentTime,.05);
+    }
+    updateClock();
   }
   function unlock(){
     if(!enabled||!window.AudioContext||document.hidden)return;
@@ -859,23 +983,54 @@ const sound=(()=>{
         const limit=ctx.createDynamicsCompressor();
         limit.threshold.value=-10;limit.knee.value=6;limit.ratio.value=7;limit.attack.value=.002;limit.release.value=.18;
         main.connect(limit).connect(ctx.destination);
-        fxBus=ctx.createGain();fxBus.gain.value=.65;fxBus.connect(main);
+        fxBus=ctx.createGain();fxBus.gain.value=+sfx.value/100;fxBus.connect(main);
         kit=instruments(ctx,fxBus);
+        bgm=ctx.createGain();bgm.gain.value=+music.value*.006;
+        duck=ctx.createGain();bgm.connect(duck).connect(main);
+        const delay=ctx.createDelay(),soft=ctx.createBiquadFilter(),send=ctx.createGain();
+        delay.delayTime.value=tavern.beat*.75;soft.frequency.value=2100;send.gain.value=.14;
+        bgm.connect(delay).connect(soft).connect(send).connect(duck);
+        band=instruments(ctx,bgm);
+        ctx.onstatechange=updateClock;
       }
-      if(ctx.state==='suspended'||ctx.state==='interrupted')ctx.resume().catch(()=>{});
+      if(ctx.state==='suspended'||ctx.state==='interrupted')ctx.resume().then(updateClock).catch(()=>{});
+      updateClock();
     }catch{ return }
   }
+  const emphasisTime={meeting:.8,boom:1,saved:.76,seven:.91,win:2.2,turn:.4,choose:.43,round:.78};
   function cue(kind,delay=0,emphasis=false){
-    if(!enabled||!kit||ctx.state!=='running'||document.hidden)return;
-    playCue(kit,kind,ctx.currentTime+delay,emphasis);
+    if(!enabled||!+sfx.value||!kit||ctx.state!=='running'||document.hidden)return;
+    const t=ctx.currentTime;
+    playCue(kit,kind,t+delay,emphasis);
+    if(emphasis||emphasisTime[kind]){
+      duck.gain.cancelScheduledValues(t);
+      duck.gain.setTargetAtTime(.31,t,.024);
+      duck.gain.setTargetAtTime(1,t+delay+(emphasisTime[kind]||.66),.24);
+    }
   }
   label();
+  function save(){
+    try{
+      localStorage.setItem('enren:audio',enabled?'on':'off');
+      localStorage.setItem('enren:musicLevel',music.value);
+      localStorage.setItem('enren:fxLevel',sfx.value);
+    }catch {}
+    label();unlock();
+  }
   toggle.onclick=()=>{
     enabled=!enabled;
-    label();unlock();
-    try{localStorage.setItem('enren:audio',enabled?'on':'off')}catch {}
+    if(enabled&&!+sfx.value&&!+music.value){music.value=32;sfx.value=68}
+    save();
     if(enabled)cue('turn');
   };
+  for(const input of [music,sfx])input.oninput=()=>{if(+input.value)enabled=true;save()};
+  sfx.onchange=()=>cue('pick');
+  panel.addEventListener('beforetoggle',e=>{
+    mix.setAttribute('aria-expanded',String(e.newState==='open'));
+    panel.style.top=Math.max(6,mix.getBoundingClientRect().bottom+9)+'px';
+    panel.style.right='clamp(9px,'+(innerWidth-mix.getBoundingClientRect().right)+'px,max(3vw,100vw - 328px))';
+  });
+  document.addEventListener('visibilitychange',()=>{label();if(ctx&&!document.hidden)unlock()});
   window.addEventListener('pointerdown',unlock);
   window.addEventListener('keydown',unlock);
   document.addEventListener('click',e=>{

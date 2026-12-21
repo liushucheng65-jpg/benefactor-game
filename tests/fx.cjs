@@ -20,8 +20,7 @@ const original=await page.evaluate(()=>JSON.stringify(game));
 for(let i=1;i<8;i++)await page.click('[data-action="lesson:'+i+'"]');
 assert.equal(await page.evaluate(()=>JSON.stringify(game)),original);
 await page.click('[data-action="lesson:8"]');
-await page.click('#audio');
-if(await page.textContent('#audio')!=='音效开')await page.click('#audio');
+await page.click('#mix');await page.click('#audio');await page.click('#audio');await page.click('#mix');
 const demo=async(first,second,shield=false,won=false)=>page.evaluate(({first,second,shield,won})=>{
   if(modal.open)closeDialog();
   effects.reset();clearTimeout(timer);
@@ -48,7 +47,7 @@ await demo(11,11,false,true);await page.waitForSelector('.champion');
 assert.ok(await page.locator('.win .sparks i').count()>50);
 await page.waitForTimeout(750);await snap('win');
 await page.evaluate(()=>{closeDialog();effects.reset()});
-await page.click('#audio');
+await page.click('#mix');await page.click('#audio');await page.click('#mix');
 const count=await page.evaluate(()=>sounds);
 await page.emulateMedia({reducedMotion:'reduce'});
 await demo(13,2);
