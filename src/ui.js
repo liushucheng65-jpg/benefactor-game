@@ -285,7 +285,7 @@ function newGame() {
   effects.reset();
   game=new Table();
   update();
-  wheel.start(fast?1650:SPIN_MS);
+  wheel.start(fast?3000:SPIN_MS);
 }
 function dismiss() {
   if(modal.classList.contains('oracle'))return wheel.finish();

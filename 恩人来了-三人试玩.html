@@ -577,7 +577,9 @@ dialog.oracle{width:min(440px,95vw);max-height:96dvh;text-align:center;padding:2
 const NAMES = ['你', '小麦', '阿焰'];
 const CAST = ["谭涛","赤小兔","王师傅","瓦莉拉","春哥","方丈","墨衣","狗贼","啦啦啦","安德罗妮","神棍老师","驴鸽","衣锦夜行","戴佳伟"];
 const GOAL=200;
-const SPIN_MS=4800;
+// 一局只转三次。服务端在完整名单展示结束后才发牌。
+const SPIN_TURN_MS=1200, SPIN_PAUSE_MS=250, SPIN_HOLD_MS=3200;
+const SPIN_MS=3*SPIN_TURN_MS+2*SPIN_PAUSE_MS+SPIN_HOLD_MS;
 // 按人名等概率抽取，不消耗牌堆。数组顺序即转盘的三次落点。
 function drawPatrons(random) {
   const pool=CAST.slice(0,13).map((_,value)=>value);
@@ -1622,6 +1624,7 @@ const wheel=(()=>{
     stop();
     const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
     const duration=room?SPIN_MS:remaining;
+    const stride=SPIN_TURN_MS+SPIN_PAUSE_MS;
     const startAt=performance.now()-(duration-remaining);
     const targets=game.patrons;
     const slots=targets.map((_,i)=>'<div>第 '+(i+1)+' 位</div>').join('');
@@ -1640,9 +1643,10 @@ const wheel=(()=>{
     }
     function paint(now,initial=false){
       if(!active)return;
-      const progress=reduced?1:Math.min(1,(now-startAt)/duration);
-      const slot=Math.min(2,Math.floor(progress*4));
-      const pos=Math.min(1,Math.max(0,(progress*4-slot)/.84));
+      // 快速练习等比缩短各阶段。联机重连从服务端剩余时间还原当前进度。
+      const elapsed=reduced?SPIN_MS:Math.max(0,now-startAt)*SPIN_MS/duration;
+      const slot=Math.min(2,Math.floor(elapsed/stride));
+      const pos=Math.min(1,(elapsed-slot*stride)/SPIN_TURN_MS);
       const angle=angles[slot]+(angles[slot+1]-angles[slot])*(1-(1-pos)**2.4);
       rotor.setAttribute('transform','rotate('+angle+')');
       const tick=Math.round(angle/step);
@@ -1666,7 +1670,7 @@ const wheel=(()=>{
       frame=requestAnimationFrame(t=>paint(t));
     }
     paint(performance.now(),true);
-    end=setTimeout(finish,reduced?Math.min(remaining,1500):remaining);
+    end=setTimeout(finish,reduced&&!room?Math.min(remaining,SPIN_HOLD_MS):remaining);
   }
   return {start,stop,finish};
 })();</script>
@@ -1957,7 +1961,7 @@ function newGame() {
   effects.reset();
   game=new Table();
   update();
-  wheel.start(fast?1650:SPIN_MS);
+  wheel.start(fast?3000:SPIN_MS);
 }
 function dismiss() {
   if(modal.classList.contains('oracle'))return wheel.finish();

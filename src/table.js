@@ -3,7 +3,9 @@
 const NAMES = ['你', '小麦', '阿焰'];
 const CAST = ["谭涛","赤小兔","王师傅","瓦莉拉","春哥","方丈","墨衣","狗贼","啦啦啦","安德罗妮","神棍老师","驴鸽","衣锦夜行","戴佳伟"];
 const GOAL=200;
-const SPIN_MS=4800;
+// 一局只转三次。服务端在完整名单展示结束后才发牌。
+const SPIN_TURN_MS=1200, SPIN_PAUSE_MS=250, SPIN_HOLD_MS=3200;
+const SPIN_MS=3*SPIN_TURN_MS+2*SPIN_PAUSE_MS+SPIN_HOLD_MS;
 // 按人名等概率抽取，不消耗牌堆。数组顺序即转盘的三次落点。
 function drawPatrons(random) {
   const pool=CAST.slice(0,13).map((_,value)=>value);

@@ -31,6 +31,7 @@ const wheel=(()=>{
     stop();
     const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
     const duration=room?SPIN_MS:remaining;
+    const stride=SPIN_TURN_MS+SPIN_PAUSE_MS;
     const startAt=performance.now()-(duration-remaining);
     const targets=game.patrons;
     const slots=targets.map((_,i)=>'<div>第 '+(i+1)+' 位</div>').join('');
@@ -49,9 +50,10 @@ const wheel=(()=>{
     }
     function paint(now,initial=false){
       if(!active)return;
-      const progress=reduced?1:Math.min(1,(now-startAt)/duration);
-      const slot=Math.min(2,Math.floor(progress*4));
-      const pos=Math.min(1,Math.max(0,(progress*4-slot)/.84));
+      // 快速练习等比缩短各阶段。联机重连从服务端剩余时间还原当前进度。
+      const elapsed=reduced?SPIN_MS:Math.max(0,now-startAt)*SPIN_MS/duration;
+      const slot=Math.min(2,Math.floor(elapsed/stride));
+      const pos=Math.min(1,(elapsed-slot*stride)/SPIN_TURN_MS);
       const angle=angles[slot]+(angles[slot+1]-angles[slot])*(1-(1-pos)**2.4);
       rotor.setAttribute('transform','rotate('+angle+')');
       const tick=Math.round(angle/step);
@@ -75,7 +77,7 @@ const wheel=(()=>{
       frame=requestAnimationFrame(t=>paint(t));
     }
     paint(performance.now(),true);
-    end=setTimeout(finish,reduced?Math.min(remaining,1500):remaining);
+    end=setTimeout(finish,reduced&&!room?Math.min(remaining,SPIN_HOLD_MS):remaining);
   }
   return {start,stop,finish};
 })();
