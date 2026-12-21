@@ -6,6 +6,12 @@ const page=await browser.newPage();
 await page.setViewportSize({width:1100,height:690});
 await page.addInitScript(()=>{
   window.sounds=0;
+  window.slamStarts=[];
+  const start=AudioBufferSourceNode.prototype.start;
+  AudioBufferSourceNode.prototype.start=function(t,...args){
+    if(Math.abs(this.buffer?.duration-1.3)<.01)window.slamStarts.push(t-this.context.currentTime);
+    return start.call(this,t,...args);
+  };
   const osc=AudioContext.prototype.createOscillator;
   AudioContext.prototype.createOscillator=function(){window.sounds++;return osc.call(this)};
 });
@@ -36,14 +42,24 @@ const demo=async(first,second,shield=false,won=false)=>page.evaluate(({first,sec
   if(!shield&&!won)game.advance();
   update();clearTimeout(timer);
 },{first,second,shield,won});
+await page.evaluate(()=>slamStarts.length=0);
 await demo(13,10);await page.waitForSelector('#fx.meeting .duel b',{state:'attached',strict:false});
 assert.deepEqual(await page.locator('.duel b').allTextContents(),['13','10']);
+const media=await page.evaluate(()=>!!window.gameMedia?.poses);
+if(media){
+  await page.waitForFunction(()=>slamStarts.length>0,null,{timeout:2000});
+  assert.equal(await page.locator('.slamActor').count(),1);
+  assert.ok(await page.evaluate(()=>slamStarts[0]>=0&&slamStarts[0]<=.31));
+}
 await page.waitForTimeout(220);await snap('impact1');
 await page.waitForTimeout(370);await snap('impact2');
 assert.match(await page.innerText('.impact'),/恩人相遇/);
 assert.ok(await page.evaluate(()=>sounds>0));
 await demo(7,13,true);assert.match(await page.innerText('.impact'),/救场成功/);
-await demo(9,9);assert.match(await page.innerText('.impact'),/同名爆炸/);
+if(media)await page.waitForFunction(()=>slamStarts.length===2,null,{timeout:2000});
+await demo(9,9);
+assert.equal(await page.locator('.slamActor').count(),0);
+assert.match(await page.innerText('.impact'),/同名爆炸/);
 await demo(11,11,false,true);await page.waitForSelector('.champion');
 assert.ok(await page.locator('.win .sparks i').count()>50);
 await page.waitForTimeout(750);await snap('win');
@@ -54,6 +70,11 @@ await page.emulateMedia({reducedMotion:'reduce'});
 await demo(13,2);
 assert.equal(await page.isVisible('.duel'),false);
 assert.equal(await page.evaluate(()=>sounds),count);
+if(media){
+  assert.equal(await page.evaluate(()=>slamStarts.length),2);
+  assert.equal(await page.locator('.slamActor i').evaluate(el=>el.getAnimations().length),0);
+  console.log('戴佳伟拍桌音频触发两次，同名及静音时未触发');
+}
 console.log('验证恩人双向相撞、救场、同名、胜利、合成音效、静音与减少动态效果');
 assert.deepEqual(errors,[]);
 } finally {await browser.close()}

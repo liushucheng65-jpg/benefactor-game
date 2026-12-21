@@ -107,6 +107,7 @@ const sound=(()=>{
   const $id=id=>document.getElementById(id);
   const toggle=$id('audio'),mix=$id('mix'),panel=$id('mixer');
   const music=$id('musicLevel'),sfx=$id('fxLevel');
+  let clip,playingClip,requestId=0,softKit;
   let ctx,main,fxBus,bgm,duck,kit,band,enabled=true,clock=0,pulse=0,next=0;
   try{
     enabled=localStorage.getItem('enren:audio')!=='off';
@@ -169,6 +170,7 @@ const sound=(()=>{
   }
   function label(){
     const ready=enabled&&+sfx.value>0;
+    if(!ready||document.hidden)stopClip();
     for(const button of samples.children)button.disabled=!ready;
     status.textContent=ready?'点击即可试听':'音效已静音';
     const hear=enabled&&(+music.value||+sfx.value);
@@ -197,6 +199,13 @@ const sound=(()=>{
         main.connect(limit).connect(ctx.destination);
         fxBus=ctx.createGain();fxBus.gain.value=+sfx.value/100;fxBus.connect(main);
         kit=instruments(ctx,fxBus);
+        // 拍桌原声峰值约 -17 dB，保留喊话，压低叠加的合成爆炸。
+        const soft=ctx.createGain();soft.gain.value=.28;soft.connect(fxBus);
+        softKit=instruments(ctx,soft);
+        if(window.gameMedia?.slam){
+          const wav=Uint8Array.from(atob(window.gameMedia.slam),c=>c.charCodeAt(0));
+          clip=ctx.decodeAudioData(wav.buffer).catch(()=>null);
+        }
         duck=ctx.createGain();duck.connect(main);
         ctx.onstatechange=updateClock;
       }
@@ -216,6 +225,33 @@ const sound=(()=>{
       duck.gain.setTargetAtTime(1,t+delay+(emphasisTime[kind]||.66),.24);
     }
   }
+  function stopClip(){
+    requestId++;
+    if(playingClip){playingClip.stop();playingClip=null}
+  }
+  function meeting(saved=false,impact=.41){
+    stopClip();
+    if(!clip){cue('meeting');cue(saved?'saved':'boom',impact);return}
+    if(!enabled||!+sfx.value||ctx.state!=='running'||document.hidden)return;
+    // 原片落掌在 0.12 秒。让原声的撞击与双牌相撞同拍。
+    const id=requestId,t=ctx.currentTime,start=t+Math.max(0,impact-.12);
+    duck.gain.cancelScheduledValues(t);
+    duck.gain.setTargetAtTime(.23,t,.025);
+    duck.gain.setTargetAtTime(1,start+1.29,.2);
+    playCue(softKit,'meeting',t);
+    playCue(softKit,saved?'saved':'boom',t+impact);
+    clip.then(buffer=>{
+      if(id!==requestId||document.hidden||!enabled||!+sfx.value)return;
+      if(!buffer){cue('meeting');return}
+      const skipped=Math.max(0,ctx.currentTime-start);
+      if(skipped>=buffer.duration)return;
+      const src=ctx.createBufferSource(),level=ctx.createGain();
+      src.buffer=buffer;level.gain.value=1.65;
+      src.connect(level).connect(fxBus);
+      src.onended=()=>{if(playingClip===src)playingClip=null;level.disconnect()};
+      playingClip=src;src.start(Math.max(start,ctx.currentTime),skipped);
+    });
+  }
   const samples=$id('samples'),status=$id('soundStatus');
   const clips={freeze:'冻结',triple:'连翻三张',steal:'窃取',swap:'交换',drop:'弃牌',give:'转赠',minus:'减分',half:'除二',
     meeting:'恩人相遇',boom:'同名爆炸',saved:'救场',win:'胜利'};
@@ -233,12 +269,12 @@ const sound=(()=>{
     samples.querySelector('.listening')?.classList.remove('listening');
     el.classList.add('listening');
     status.textContent='正在试听 · '+clips[key];
-    cue(key,0,!!signals.color(key));
-    if(key==='meeting')cue('boom',.41);
+    if(key==='meeting')meeting();
+    else {stopClip();cue(key,0,!!signals.color(key))}
     done=setTimeout(()=>{
       el.classList.remove('listening');
       status.textContent=enabled&&+sfx.value?'点击即可试听':'音效已静音';
-    },key==='win'?1990:900);
+    },key==='win'?1990:key==='meeting'?1680:900);
   };
   label();
   function save(){
@@ -263,7 +299,7 @@ const sound=(()=>{
     panel.style.right='clamp(9px,'+(innerWidth-mix.getBoundingClientRect().right)+'px,max(3vw,100vw - 328px))';
   });
   document.addEventListener('visibilitychange',()=>{label();if(ctx&&!document.hidden)unlock()});
-  window.addEventListener('pagehide',()=>{paused=true;updateClock()});
+  window.addEventListener('pagehide',()=>{paused=true;stopClip();updateClock()});
   window.addEventListener('pageshow',()=>{paused=false;if(ctx)unlock()});
   window.addEventListener('focus',()=>{if(ctx)unlock()});
   window.addEventListener('pointerdown',unlock);
@@ -271,5 +307,5 @@ const sound=(()=>{
   document.addEventListener('click',e=>{
     if(e.target.closest('[data-action^="target:"],[data-action^="pick:"],[data-action="undo"],[data-net="ready"]'))cue('pick');
   });
-  return {cue};
+  return {cue,meeting,stopClip};
 })();

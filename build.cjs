@@ -21,9 +21,13 @@ fs.writeFileSync(path.join(__dirname,'恩人来了-三人试玩.html'),page+'\n'
 const mediaRoot=path.join(__dirname,'assets');
 const source=path.join(mediaRoot,'game-media.js');
 const portraits=Array.from({length:14},(_,i)=>i+'.webp');
-const complete=portraits.every(file=>fs.existsSync(path.join(mediaRoot,file)));
+const complete=[...portraits,'slam.webp','slam.wav'].every(file=>fs.existsSync(path.join(mediaRoot,file)));
 const readAsset=file=>fs.readFileSync(path.join(mediaRoot,file)).toString('base64');
-const media=complete?{faces:portraits.map(file=>'data:image/webp;base64,'+readAsset(file))}:{};
+const media=complete?{
+  faces:portraits.map(file=>'data:image/webp;base64,'+readAsset(file)),
+  poses:'data:image/webp;base64,'+readAsset('slam.webp'),
+  slam:readAsset('slam.wav')
+}:{};
 const data='window.gameMedia='+JSON.stringify(media)+';';
 if(fs.existsSync(mediaRoot))fs.writeFileSync(source,data);
 const embedded=page.replace('<script src="assets/game-media.js"></script>',()=>'<script>'+data+'</script>');

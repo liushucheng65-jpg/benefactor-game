@@ -7,7 +7,7 @@ const effects=(()=>{
     layer.hidden=true;layer.replaceChildren();
   }
   function reset(index=0) {
-    signals.clear();clearTimeout(end);busy=false;queue=[];cursor=index;hide();
+    sound.stopClip();signals.clear();clearTimeout(end);busy=false;queue=[];cursor=index;hide();
   }
   function particles(win,saved) {
     const colors=win?['#fff2bf','#ffa955','#43edb2','#ffcf56','#f48473']:
@@ -61,15 +61,23 @@ const effects=(()=>{
       const title=document.querySelector('#modal .reward');
       if(title)title.classList.add('champion');
     } else {
-      if(meet)cue('meeting');
-      cue(saved?'saved':'boom',delay/1000);
+      if(meet)sound.meeting(saved,delay/1000);
+      else cue(saved?'saved':'boom',delay/1000);
+      const slam=meet&&window.gameMedia?.poses;
+      if(slam){
+        layer.classList.add('slamming');
+        duration=delay+1570;
+      }
       const cards=meet?'<div class="duel"><b>'+first+'</b><b>'+second+'</b></div>':'';
       const title=saved?'救场成功':meet?'恩人相遇！':'同名爆炸！';
       const subtitle=CAST[first]+' × '+CAST[second];
       const outcome=who+(saved?' · 消耗第二次机会':' · 本轮 0 分');
-      layer.innerHTML=cards+'<div class="shock"><div class="ring"></div>'+particles(false,saved)+
+      const motion=slam?'<div class="slamActor"><i></i></div>':'';
+      layer.innerHTML=motion+cards+'<div class="shock"><div class="ring"></div>'+particles(false,saved)+
         '<div class="impact"><span>'+subtitle+'</span><strong>'+title+'</strong><small>'+outcome+'</small></div></div>';
     }
+    const pose=layer.querySelector('.slamActor i');
+    if(pose)pose.style.backgroundImage='url("'+window.gameMedia.poses+'")';
     if(layer.showPopover)layer.showPopover();
     end=setTimeout(()=>{hide();busy=false;run()},duration);
   }
@@ -116,5 +124,6 @@ const effects=(()=>{
     if(busy){if(!document.querySelector('.tutorial[open]'))return;reset(cursor)}
     queue.push({...fx,who:'你'});run();
   }
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)reset(cursor)});
   return {reset,read,sample,endSample:()=>reset(cursor)};
 })();

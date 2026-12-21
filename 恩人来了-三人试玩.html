@@ -431,6 +431,20 @@ dialog .champion:before{content:"♛";font:34px Georgia;display:inline-block;mar
 @keyframes radiate{from{opacity:0;transform:translate(-50%,-50%) scale(.25)}30%{opacity:1}to{transform:translate(-50%,-50%) rotate(50deg)}}
 @keyframes bondStamp{0%{opacity:0;transform:scale(1.45)}58%{opacity:1;transform:scale(.94)}80%{transform:scale(1.04)}100%{transform:scale(1)}}
 @media(prefers-reduced-motion:reduce){.sunburst{display:none}}
+/* 四格逐帧动作。第一拍与双牌相撞同步，后两格对齐原片喊话。 */
+#fx.slamming{--actor:min(220px,50vw,30dvh);animation-duration:1.57s;background:radial-gradient(ellipse min(95vw,420px) min(50dvh,350px) at 50% 48%,#041515ee 18%,transparent)}
+.slamming .shock{top:calc(50% + var(--actor)*.39)}
+.slamActor{position:absolute;bottom:calc(50% - var(--actor)*.02);left:50%;margin-left:calc(var(--actor)*-.5);width:var(--actor);height:var(--actor);filter:drop-shadow(0 5px 5px #0009);animation:slamEntrance .46s both}
+.slamActor i{display:block;width:100%;height:100%;background-size:200% 200%;background-repeat:no-repeat;animation:slamPoses 1.3s .29s steps(1,end) both}
+.slamming .shock .ring{top:calc(var(--actor)*-.4)}
+@keyframes slamEntrance{0%,30%{opacity:0;transform:translateY(14px)}65%,86%{opacity:1;transform:none}92%{transform:translateY(5px)}100%{transform:none}}
+@keyframes slamPoses{
+  0%{background-position:0 0}
+  9.23%{background-position:100% 0}
+  23%,39%,67%,78%{background-position:0 100%}
+  34%,51%,73%,86%,100%{background-position:100% 100%}
+}
+@media(prefers-reduced-motion:reduce){.slamActor i{background-position:100% 0}}
 #signal{position:fixed;inset:0;margin:0;padding:0;background:transparent;overflow:hidden;border:0;max-width:none;max-height:none;width:100%;height:100%;pointer-events:none;z-index:92;color:var(--spell);--life:1.93s;animation:clearSpell var(--life) both}
 #signal.signal-swap{--life:2.47s}
 #signal::backdrop{pointer-events:none;background:transparent}
@@ -1233,6 +1247,7 @@ const sound=(()=>{
   const $id=id=>document.getElementById(id);
   const toggle=$id('audio'),mix=$id('mix'),panel=$id('mixer');
   const music=$id('musicLevel'),sfx=$id('fxLevel');
+  let clip,playingClip,requestId=0,softKit;
   let ctx,main,fxBus,bgm,duck,kit,band,enabled=true,clock=0,pulse=0,next=0;
   try{
     enabled=localStorage.getItem('enren:audio')!=='off';
@@ -1295,6 +1310,7 @@ const sound=(()=>{
   }
   function label(){
     const ready=enabled&&+sfx.value>0;
+    if(!ready||document.hidden)stopClip();
     for(const button of samples.children)button.disabled=!ready;
     status.textContent=ready?'点击即可试听':'音效已静音';
     const hear=enabled&&(+music.value||+sfx.value);
@@ -1323,6 +1339,13 @@ const sound=(()=>{
         main.connect(limit).connect(ctx.destination);
         fxBus=ctx.createGain();fxBus.gain.value=+sfx.value/100;fxBus.connect(main);
         kit=instruments(ctx,fxBus);
+        // 拍桌原声峰值约 -17 dB，保留喊话，压低叠加的合成爆炸。
+        const soft=ctx.createGain();soft.gain.value=.28;soft.connect(fxBus);
+        softKit=instruments(ctx,soft);
+        if(window.gameMedia?.slam){
+          const wav=Uint8Array.from(atob(window.gameMedia.slam),c=>c.charCodeAt(0));
+          clip=ctx.decodeAudioData(wav.buffer).catch(()=>null);
+        }
         duck=ctx.createGain();duck.connect(main);
         ctx.onstatechange=updateClock;
       }
@@ -1342,6 +1365,33 @@ const sound=(()=>{
       duck.gain.setTargetAtTime(1,t+delay+(emphasisTime[kind]||.66),.24);
     }
   }
+  function stopClip(){
+    requestId++;
+    if(playingClip){playingClip.stop();playingClip=null}
+  }
+  function meeting(saved=false,impact=.41){
+    stopClip();
+    if(!clip){cue('meeting');cue(saved?'saved':'boom',impact);return}
+    if(!enabled||!+sfx.value||ctx.state!=='running'||document.hidden)return;
+    // 原片落掌在 0.12 秒。让原声的撞击与双牌相撞同拍。
+    const id=requestId,t=ctx.currentTime,start=t+Math.max(0,impact-.12);
+    duck.gain.cancelScheduledValues(t);
+    duck.gain.setTargetAtTime(.23,t,.025);
+    duck.gain.setTargetAtTime(1,start+1.29,.2);
+    playCue(softKit,'meeting',t);
+    playCue(softKit,saved?'saved':'boom',t+impact);
+    clip.then(buffer=>{
+      if(id!==requestId||document.hidden||!enabled||!+sfx.value)return;
+      if(!buffer){cue('meeting');return}
+      const skipped=Math.max(0,ctx.currentTime-start);
+      if(skipped>=buffer.duration)return;
+      const src=ctx.createBufferSource(),level=ctx.createGain();
+      src.buffer=buffer;level.gain.value=1.65;
+      src.connect(level).connect(fxBus);
+      src.onended=()=>{if(playingClip===src)playingClip=null;level.disconnect()};
+      playingClip=src;src.start(Math.max(start,ctx.currentTime),skipped);
+    });
+  }
   const samples=$id('samples'),status=$id('soundStatus');
   const clips={freeze:'冻结',triple:'连翻三张',steal:'窃取',swap:'交换',drop:'弃牌',give:'转赠',minus:'减分',half:'除二',
     meeting:'恩人相遇',boom:'同名爆炸',saved:'救场',win:'胜利'};
@@ -1359,12 +1409,12 @@ const sound=(()=>{
     samples.querySelector('.listening')?.classList.remove('listening');
     el.classList.add('listening');
     status.textContent='正在试听 · '+clips[key];
-    cue(key,0,!!signals.color(key));
-    if(key==='meeting')cue('boom',.41);
+    if(key==='meeting')meeting();
+    else {stopClip();cue(key,0,!!signals.color(key))}
     done=setTimeout(()=>{
       el.classList.remove('listening');
       status.textContent=enabled&&+sfx.value?'点击即可试听':'音效已静音';
-    },key==='win'?1990:900);
+    },key==='win'?1990:key==='meeting'?1680:900);
   };
   label();
   function save(){
@@ -1389,7 +1439,7 @@ const sound=(()=>{
     panel.style.right='clamp(9px,'+(innerWidth-mix.getBoundingClientRect().right)+'px,max(3vw,100vw - 328px))';
   });
   document.addEventListener('visibilitychange',()=>{label();if(ctx&&!document.hidden)unlock()});
-  window.addEventListener('pagehide',()=>{paused=true;updateClock()});
+  window.addEventListener('pagehide',()=>{paused=true;stopClip();updateClock()});
   window.addEventListener('pageshow',()=>{paused=false;if(ctx)unlock()});
   window.addEventListener('focus',()=>{if(ctx)unlock()});
   window.addEventListener('pointerdown',unlock);
@@ -1397,7 +1447,7 @@ const sound=(()=>{
   document.addEventListener('click',e=>{
     if(e.target.closest('[data-action^="target:"],[data-action^="pick:"],[data-action="undo"],[data-net="ready"]'))cue('pick');
   });
-  return {cue};
+  return {cue,meeting,stopClip};
 })();</script>
   <script>'use strict';
 const effects=(()=>{
@@ -1408,7 +1458,7 @@ const effects=(()=>{
     layer.hidden=true;layer.replaceChildren();
   }
   function reset(index=0) {
-    signals.clear();clearTimeout(end);busy=false;queue=[];cursor=index;hide();
+    sound.stopClip();signals.clear();clearTimeout(end);busy=false;queue=[];cursor=index;hide();
   }
   function particles(win,saved) {
     const colors=win?['#fff2bf','#ffa955','#43edb2','#ffcf56','#f48473']:
@@ -1462,15 +1512,23 @@ const effects=(()=>{
       const title=document.querySelector('#modal .reward');
       if(title)title.classList.add('champion');
     } else {
-      if(meet)cue('meeting');
-      cue(saved?'saved':'boom',delay/1000);
+      if(meet)sound.meeting(saved,delay/1000);
+      else cue(saved?'saved':'boom',delay/1000);
+      const slam=meet&&window.gameMedia?.poses;
+      if(slam){
+        layer.classList.add('slamming');
+        duration=delay+1570;
+      }
       const cards=meet?'<div class="duel"><b>'+first+'</b><b>'+second+'</b></div>':'';
       const title=saved?'救场成功':meet?'恩人相遇！':'同名爆炸！';
       const subtitle=CAST[first]+' × '+CAST[second];
       const outcome=who+(saved?' · 消耗第二次机会':' · 本轮 0 分');
-      layer.innerHTML=cards+'<div class="shock"><div class="ring"></div>'+particles(false,saved)+
+      const motion=slam?'<div class="slamActor"><i></i></div>':'';
+      layer.innerHTML=motion+cards+'<div class="shock"><div class="ring"></div>'+particles(false,saved)+
         '<div class="impact"><span>'+subtitle+'</span><strong>'+title+'</strong><small>'+outcome+'</small></div></div>';
     }
+    const pose=layer.querySelector('.slamActor i');
+    if(pose)pose.style.backgroundImage='url("'+window.gameMedia.poses+'")';
     if(layer.showPopover)layer.showPopover();
     end=setTimeout(()=>{hide();busy=false;run()},duration);
   }
@@ -1517,6 +1575,7 @@ const effects=(()=>{
     if(busy){if(!document.querySelector('.tutorial[open]'))return;reset(cursor)}
     queue.push({...fx,who:'你'});run();
   }
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)reset(cursor)});
   return {reset,read,sample,endSample:()=>reset(cursor)};
 })();</script>
   <script>'use strict';

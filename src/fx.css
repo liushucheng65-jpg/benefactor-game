@@ -94,3 +94,17 @@ dialog .champion:before{content:"♛";font:34px Georgia;display:inline-block;mar
 @keyframes radiate{from{opacity:0;transform:translate(-50%,-50%) scale(.25)}30%{opacity:1}to{transform:translate(-50%,-50%) rotate(50deg)}}
 @keyframes bondStamp{0%{opacity:0;transform:scale(1.45)}58%{opacity:1;transform:scale(.94)}80%{transform:scale(1.04)}100%{transform:scale(1)}}
 @media(prefers-reduced-motion:reduce){.sunburst{display:none}}
+/* 四格逐帧动作。第一拍与双牌相撞同步，后两格对齐原片喊话。 */
+#fx.slamming{--actor:min(220px,50vw,30dvh);animation-duration:1.57s;background:radial-gradient(ellipse min(95vw,420px) min(50dvh,350px) at 50% 48%,#041515ee 18%,transparent)}
+.slamming .shock{top:calc(50% + var(--actor)*.39)}
+.slamActor{position:absolute;bottom:calc(50% - var(--actor)*.02);left:50%;margin-left:calc(var(--actor)*-.5);width:var(--actor);height:var(--actor);filter:drop-shadow(0 5px 5px #0009);animation:slamEntrance .46s both}
+.slamActor i{display:block;width:100%;height:100%;background-size:200% 200%;background-repeat:no-repeat;animation:slamPoses 1.3s .29s steps(1,end) both}
+.slamming .shock .ring{top:calc(var(--actor)*-.4)}
+@keyframes slamEntrance{0%,30%{opacity:0;transform:translateY(14px)}65%,86%{opacity:1;transform:none}92%{transform:translateY(5px)}100%{transform:none}}
+@keyframes slamPoses{
+  0%{background-position:0 0}
+  9.23%{background-position:100% 0}
+  23%,39%,67%,78%{background-position:0 100%}
+  34%,51%,73%,86%,100%{background-position:100% 100%}
+}
+@media(prefers-reduced-motion:reduce){.slamActor i{background-position:100% 0}}
