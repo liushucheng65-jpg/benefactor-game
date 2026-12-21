@@ -115,6 +115,30 @@ assert.equal(points(row(13,13,1,2,3,4,5)),41);
   assert.equal(h.events.at(-1).fx.kind,'meeting');
   assert.equal(h.events.at(-1).fx.saved,true);
 }
+// 多人在场可选自己。单人在场自动冻结、连翻、弃唯一一张，多张则仍需本人选择。
+{
+  for(const kind of ['freeze','triple']){
+    const h=setup([[4],[3],[2]],[kind,1,8,0]);
+    flip(h);assert.deepEqual(h.targets(h.pending),[['p0'],['p1'],['p2']]);
+    use(h,0);finish(h);
+    assert.equal(h.people[0].state,kind==='freeze'?'freeze':'live');
+    assert.equal(h.turn,1);
+  }
+  const solo=(r,stream)=>{
+    const h=setup([r],stream);h.people[1].state=h.people[2].state='stop';
+    flip(h);return h;
+  };
+  let h=solo([8,0],['freeze']);assert.equal(h.phase,'round');assert.equal(h.history[0][0],16);
+  h=solo([1],['triple',3,5,7,9]);finish(h);
+  assert.equal(h.deck.length,1);assert.equal(score(h.people[0]),16);
+  h=solo([1],['triple',3,'freeze',5]);finish(h);
+  assert.equal(h.history[0][0],4);assert.equal(h.deck.length,1);
+  h=solo([12],['drop']);assert.equal(score(h.people[0]),0);assert.equal(h.phase,'turn');
+  h=solo([8,0],['drop']);assert.equal(h.phase,'target');assert.equal(h.moves().length,2);
+  use(h,h.people[0].row[1]);assert.equal(score(h.people[0]),8);
+  h=solo([],['drop']);assert.equal(h.phase,'turn');assert.equal(h.trash.length,1);
+  for(const key of ['half','−2','give'])assert.equal(h.targets(card(key)).length,0);
+}
 // 发牌时可以拿到辅助牌。弃掉没有目标的牌，绝不补抽。
 let g=new Table();
 g.deck=row('steal','chance',0,9).reverse();

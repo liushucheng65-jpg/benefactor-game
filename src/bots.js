@@ -54,8 +54,8 @@ function decide(game,random=Math.random) {
       case 'drop':u=net(a.p,benefit(a.p,null,a.c));break;
       case 'give':u=benefit(self,null,a.c)+net(b.p,benefit(b.p,a.c));break;
       case 'discover':u=5;break;
-      case 'freeze':u=12-score(a.p)*.58;break;
-      case 'triple':u=score(a.p)*.7-6-(a.p.row.some(x=>x.kind==='chance')?9:0);break;
+      case 'freeze':u=a.p===self?(lead?100:bank>=stopAt?12:-8):12-score(a.p)*.58;break;
+      case 'triple':u=a.p===self?(chase||protectedNow&&bank<10?10:-risk*bank):score(a.p)*.7-6-(a.p.row.some(x=>x.kind==='chance')?9:0);break;
       case 'chance':u=13;break;
       default: {
         const p=a?a.p:self;

@@ -4,7 +4,7 @@ const modal=$('modal');
 const dots=['#68dabb','#aac6f3','#fab497','#dac2ff','#e9df98','#97ecfa'];
 const tags=['玩家','稳健','冒险'];
 const brief={
-  chance:'抵消一次爆炸',freeze:'让对手立即停牌',triple:'让对手连翻 3 张',steal:'拿走对手的 1 张牌',
+  chance:'抵消一次爆炸',freeze:'任一在场玩家立即锁分',triple:'任一在场玩家连翻 3 张',steal:'拿走对手的 1 张牌',
   swap:'交换两人各 1 张牌',drop:'弃掉场上 1 张牌',give:'送对手自己的 1 张牌',discover:'翻开两张，任选一张'
 };
 const states={bust:'爆炸',freeze:'已冻结',stop:'已停牌'};
@@ -164,7 +164,9 @@ function aidMenu(chosen=[]) {
   let content='<p>'+c.desc+'</p>';
   if(chosen.length)content+='<h3>已选　'+chosen.map(choiceName).join('　↔　')+'</h3>';
   if(!ready) {
-    const instruction=keys[0][0]==='p'?'请选择一名对手':chosen.length?'再选另一人的一张牌':'请选择一张牌';
+    const canSelf=keys.includes('p'+mySeat);
+    const soloDrop=c.kind==='drop'&&game.people.filter(live).length===1;
+    const instruction=keys[0][0]==='p'?(canSelf?'选择玩家，可以选自己':'请选择一名对手'):soloDrop?'只剩你在场，请弃掉自己的一张牌':chosen.length?'再选另一人的一张牌':'请选择一张牌';
     content+='<h3>'+instruction+'</h3>';
     for(const p of game.people){
       const list=keys.filter(key=>game.ref(key).p===p);
@@ -172,7 +174,7 @@ function aidMenu(chosen=[]) {
       content+='<div class="choice">'+(list[0][0]==='c'?'<b>'+p.name+'</b>':'')+
         list.map(key=>{
           const item=game.ref(key);
-          return action('target:'+key,item.c?cardLabel(item.c):item.p.name+' · '+score(item.p)+' 分','pick');
+          return action('target:'+key,item.c?cardLabel(item.c):(item.p.i===mySeat?'自己':item.p.name)+' · '+score(item.p)+' 分','pick');
         }).join('')+'</div>';
     }
   } else {

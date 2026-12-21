@@ -11,8 +11,8 @@ function drawPatrons(random) {
 }
 const ACTIONS = [
   ['chance', '第二次机会', 2, '留在自己面前。自动挡一次爆炸，弃掉它和引爆的那张新牌。'],
-  ['freeze', '冻结', 2, '指定一名对手立即停牌，锁定其当前得分。'],
-  ['triple', '连翻三张', 2, '指定一名对手从混合牌堆连翻 3 张，主播和辅助牌都算。'],
+  ['freeze', '冻结', 2, '指定一名在场玩家立即锁分，可以选自己。'],
+  ['triple', '连翻三张', 2, '指定一名在场玩家连翻 3 张，可以选自己。主播和辅助牌都算。'],
   ['steal', '窃取', 2, '从一名对手面前拿走 1 张牌，放入自己面前。'],
   ['swap', '交换', 2, '选两名不同玩家，各拿 1 张牌互换。可以交换两名对手的牌。'],
   ['drop', '弃牌', 2, '弃掉任意玩家面前的 1 张牌，也可以去掉自己的减分牌。'],
@@ -144,7 +144,8 @@ class Table {
     const seats=other.map(p=>['p'+p.i]);
     const cards=list=>list.flatMap(p=>p.row.map(c=>['c'+c.id]));
     switch(card.kind) {
-      case 'freeze': case 'triple': case 'half': return seats;
+      case 'freeze': case 'triple': return players.map(p=>['p'+p.i]);
+      case 'half': return seats;
       case 'add': return card.value<0?seats:[[]];
       case 'steal': return cards(other);
       case 'drop': return cards(players);
@@ -214,11 +215,11 @@ class Table {
     if(!['chance','add','half','double'].includes(c.kind)) this.trash.push(c);
     switch(c.kind) {
       case 'freeze':
-        log('对'+a.p.name+'使用冻结。');
+        log('对'+(a.p===me?'自己':a.p.name)+'使用冻结。');
         this.lock(a.p,'freeze');
         break;
       case 'triple':
-        log('让'+a.p.name+'连翻三张。');
+        log('让'+(a.p===me?'自己':a.p.name)+'连翻三张。');
         this.tasks.unshift(...Array.from({length:3},()=>({seat:a.p.i,source:'triple'})));
         break;
       case 'steal':
@@ -268,6 +269,9 @@ class Table {
       if(choices.length===0) {
         this.log(c.name+'没有可选目标，直接弃掉。',p.i);
         this.trash.push(c);
+      } else if(choices.length===1&&['freeze','triple','drop'].includes(c.kind)&&
+                this.people.filter(live).length===1) {
+        this.applyAid(c,choices[0]);
       } else if(choices[0].length) {
         this.pending=c;
         this.phase='target';
