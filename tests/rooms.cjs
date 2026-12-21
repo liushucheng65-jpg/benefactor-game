@@ -23,7 +23,15 @@ const decide=require('../src/bots.js');
   assert.equal(back.game.deck.length,114);
   t++;tick();
   assert.equal(send(b).spinIn,undefined);
-  assert.equal(send(b).game.deck.length,113);
+  const first=send(a).game;
+  // 首张为「发现」时立即取出两张候选，只有行动者可见。
+  const discover=first.last.card.kind==='discover';
+  assert.equal(first.deck.length,discover?111:113);
+  if(discover){
+    assert.equal(first.phase,'discover');
+    assert.equal(first.options.length,2);
+    assert.deepEqual(send(b).game.options,[]);
+  }
 }
 // 结算中房主离线，剩余玩家无须确认，也不会重置 5 秒倒计时。
 {
