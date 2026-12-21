@@ -2,6 +2,35 @@ const assert=require('node:assert/strict');
 const {createServer,roomsService}=require('../online/server.cjs');
 const {Table}=require('../src/table.js');
 const decide=require('../src/bots.js');
+// 结算中房主离线，剩余玩家无须确认，也不会重置 5 秒倒计时。
+{
+  let now=0;
+  const service=roomsService({clock:()=>now,delay:0,grace:2400});
+  const owner=service.request({op:'create',name:'主'});
+  const code=owner.code;
+  const guest=service.request({op:'join',name:'客',code});
+  const send=(seat,op='sync',extra={})=>service.request({op,token:seat.token,code,...extra});
+  const ready=send(guest,'ready',{ready:true});
+  let state=send(owner,'start',{rev:ready.rev});
+  for(let i=0;i<80&&state.game.phase!=='round';i++){
+    const g=Object.assign(Object.create(Table.prototype),state.game);
+    if(g.phase==='draw')service.tick();
+    else send(g.turn?guest:owner,'move',{rev:state.rev,move:g.phase==='turn'?{kind:'stop'}:g.moves()[0]});
+    state=send(guest);
+  }
+  assert.equal(state.nextIn,5000);
+  // 让本例中房主的认定掉线时间恰好落在这五秒内。
+  now=2000;send(guest);now=2500;service.tick();
+  assert.equal(send(guest).nextIn,2500);
+  const after=send(guest);
+  assert.equal(after.host,1);
+  now=4000;send(guest);now=4999;service.tick();assert.equal(send(guest).game.round,1);
+  now=5000;service.tick();
+  const next=send(guest).game;
+  assert.equal(next.round,2);assert.equal(next.phase,'draw');
+  assert.equal(next.deck.length,state.game.deck.length);
+  console.log('房主在结算期间离线，仍按原定 5 秒自动开轮');
+}
 let t=0;
 const {request,tick}=roomsService({clock:()=>t,delay:0,roundPause:10,grace:100,ttl:5000});
 const host=request({op:'create',name:'林'});
