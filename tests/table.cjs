@@ -57,6 +57,9 @@ assert.deepEqual(g.moves(),[{kind:'single'},{kind:'stop'}]);
 g=setup([[5],[12,11],[11,12]],['swap']);
 flip(g);use(g,g.people[1].row[0],g.people[2].row[0]);
 assert.deepEqual(g.people.map(p=>p.state),['live','bust','bust']);
+const incident=g.events.map(e=>e.fx).filter(Boolean).slice(-3);
+assert.deepEqual(incident.map(x=>x.kind),['aid','repeat','repeat']);
+assert.deepEqual(incident[0],{kind:'aid',action:'swap',name:'交换',targets:[1,2],cards:['衣锦夜行（12）','驴哥（11）']});
 g=setup([[13,5,'chance'],[7,8]],['swap']);
 flip(g);use(g,g.people[0].row[1],g.people[1].row[0]);
 assert.equal(score(g.people[0]),13);
@@ -141,6 +144,20 @@ g=setup([[0],[1],[1]],[]);
 g.history=[[199,199,199]];
 pass(g);pass(g);pass(g);
 assert.equal(g.phase,'over');assert.deepEqual(g.totals(),[199,200,200]);
+for(const [key,action,target] of [['freeze','freeze',1],['triple','triple',1],['steal','steal',1],
+    ['give','give',1],['drop','drop',0],['−6','minus',1],['half','half',1]]) {
+  const h=setup([[4],[6]],[key]);
+  flip(h);
+  const from=h.people[target].row[0];
+  use(h,...(key==='give'?[h.people[0].row[0],1]:['steal','drop'].includes(key)?[from]:[target]));
+  const hit=h.events.find(e=>e.fx?.kind==='aid');
+  assert.equal(hit.seat,0);
+  assert.equal(hit.fx.action,action);
+  assert.deepEqual(hit.fx.targets,[target]);
+  assert.deepEqual(hit.fx.cards,key==='steal'?['墨衣（6）']:['give','drop'].includes(key)?['春哥（4）']:[]);
+}
+const reveal=setup([[1],[4]],['discover',12,10]);flip(reveal);
+assert.ok(!JSON.stringify(reveal.events).includes('衣锦夜行'));
 // 上轮弃牌与牌列均留在弃牌堆。最后一张余牌照旧发给轮换先手。
 g=setup([[13],[8],[2]],[9]);
 g.trash=row(4);

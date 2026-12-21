@@ -466,13 +466,13 @@ class Table {
     this.pending=null;
     this.last=null;
     this.people=this.names.map((name,i)=>({name,i,row:[],state:'live'}));
-    this.log('第 '+this.round+' 轮开局，'+this.names[this.nextSeat]+'先手。');
+    this.log('第 '+this.round+' 轮开局，'+this.names[this.nextSeat]+'先手。',-1,{kind:'start'});
     this.advance();
   }
   take() {
     if(!this.deck.length && this.trash.length) {
       this.deck=shuffle(this.trash.splice(0),this.random);
-      this.log('牌堆已用完，弃牌洗回。');
+      this.log('牌堆已用完，弃牌洗回。',-1,{kind:'shuffle'});
     }
     return this.deck.pop();
   }
@@ -525,7 +525,7 @@ class Table {
   lock(p,state) {
     p.state=state;
     const why={bust:'爆炸',stop:'停牌',freeze:'被冻结'}[state];
-    this.log(p.name+why+'，本轮 '+score(p)+' 分。',p.i);
+    this.log(p.name+why+'，本轮 '+score(p)+' 分。',p.i,state==='stop'?{kind:'stop'}:undefined);
   }
   receive(p,c) {
     const cause=clash(p.row,c);
@@ -546,14 +546,19 @@ class Table {
     }
     const before=distinct(p.row);
     p.row.push(c);
-    if(before<7 && distinct(p.row)>=7) this.log(p.name+'集齐七位，暂加 15 分，可继续翻牌。',p.i);
+    if(before<7 && distinct(p.row)>=7) this.log(p.name+'集齐七位，暂加 15 分，可继续翻牌。',p.i,{kind:'seven'});
   }
   applyAid(c,args) {
     const me=this.people[this.turn];
     const [a,b]=args.map(t=>this.ref(t));
     const remove=({p,c})=>p.row.splice(p.row.indexOf(c),1)[0];
     const label=t=>t.p.name+'的'+describe(t.c);
-    const log=msg=>this.log(me.name+msg,me.i);
+    // 在移牌、判爆之前记录公开目标。交换的两张牌按原持有者分别标注。
+    const log=msg=>this.log(me.name+msg,me.i,{
+      kind:'aid',action:c.kind==='add'?'minus':c.kind,name:c.name,
+      targets:(c.kind==='give'?[b]:b?[a,b]:[a]).map(t=>t.p.i),
+      cards:[a,b].filter(t=>t?.c).map(t=>describe(t.c))
+    });
     if(!['chance','add','half','double'].includes(c.kind)) this.trash.push(c);
     switch(c.kind) {
       case 'freeze':
@@ -592,7 +597,7 @@ class Table {
   resolve(c,source) {
     const p=this.people[this.turn];
     this.last={seat:p.i,card:c,source};
-    this.log(p.name+(source==='pick'?'选择了':'翻到')+describe(c)+'。',p.i,{kind:'draw'});
+    this.log(p.name+(source==='pick'?'选择了':'翻到')+describe(c)+'。',p.i,{kind:'draw',card:c.kind,value:c.value,source});
     if(c.kind==='cast') {
       this.receive(p,c);
     } else if(c.kind==='discover') {
@@ -659,7 +664,7 @@ class Table {
     if(!this.people.some(live)) {
       this.history.push(this.people.map(score));
       this.phase=this.totals().some(n=>n>=GOAL)?'over':'round';
-      this.log('第 '+this.round+' 轮结算完成。',-1,this.phase==='over'?{kind:'win'}:undefined);
+      this.log('第 '+this.round+' 轮结算完成。',-1,this.phase==='over'?{kind:'win'}:{kind:'round'});
       return;
     }
     this.turn=this.nextSeat;
@@ -870,7 +875,7 @@ const effects=(()=>{
     for(const {fx,seat} of table.events.slice(-diff)) {
       if(!fx)continue;
       if(fx.kind==='draw') {if(!busy)cue('draw');continue}
-      queue.push({...fx,who:table.names[seat]});
+      if(['win','meeting','repeat'].includes(fx.kind))queue.push({...fx,who:table.names[seat]});
     }
     run();
   }

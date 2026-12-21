@@ -126,7 +126,7 @@ const effects=(()=>{
     for(const {fx,seat} of table.events.slice(-diff)) {
       if(!fx)continue;
       if(fx.kind==='draw') {if(!busy)cue('draw');continue}
-      queue.push({...fx,who:table.names[seat]});
+      if(['win','meeting','repeat'].includes(fx.kind))queue.push({...fx,who:table.names[seat]});
     }
     run();
   }
