@@ -1,0 +1,23 @@
+@media(max-width:1050px) {
+  body {
+    --top:max(98px,calc(env(safe-area-inset-top,0px) + 48px));
+    --bottom:max(78px,calc(env(safe-area-inset-bottom,0px) + 50px));
+    --available:calc(100dvh - var(--top) - var(--bottom));
+    padding-block:var(--top) var(--bottom);
+  }
+  .game {height:calc(var(--available) - 90px)}
+  dialog#modal {top:var(--top);bottom:var(--bottom);max-height:var(--available);overflow:auto}
+  .book iframe {height:calc(var(--available) - 80px)}
+  #mixer {max-height:calc(var(--available) - 100px)}
+}
+@media(max-width:700px) {
+  .nav:has(#speed:not([hidden])) {height:88px}
+  .nav:has(#speed:not([hidden])) .tools {margin-top:7px}
+  .nav:has(#speed:not([hidden]))+div~main .game {height:calc(var(--available) - 94px);min-height:487px}
+  .felt {padding-block:6px}
+  .center {padding-block:7px}
+  #bar {padding-block:7px;gap:5px}
+}
+@media(max-height:525px) and (max-width:1050px) {
+  body {--top:55px;--bottom:50px}
+}
