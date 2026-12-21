@@ -420,14 +420,6 @@ dialog .champion:before{content:"♛";font:34px Georgia;display:inline-block;mar
 #mixer input[type=range]{display:block;appearance:none;width:100%;height:30px;margin:4px 0 0;cursor:pointer;background:linear-gradient(90deg,var(--green) var(--level),#fffbdf2b var(--level)) no-repeat center/100% 4px}
 #mixer input::-webkit-slider-thumb{appearance:none;width:16px;height:16px;background:var(--paper);border-radius:50%;box-shadow:0 0 0 4px #64dabc24}
 @media(max-width:460px){.nav:has(#speed:not([hidden])) #mix .meters{display:none}}
-.audition{border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;margin-top:10px;padding:15px 0 11px}
-.audition small{color:var(--sub);font-size:12px}
-#samples{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
-#samples button{display:grid;justify-items:center;align-content:center;gap:5px;background:#071f2088;color:#e7f5f0;font-size:12px;padding:10px 0;border-radius:8px;border:1px solid var(--line)}
-#samples svg{width:21px;height:21px;color:var(--inkTone)}
-#samples button:hover:not(:disabled),#samples button.listening{border-color:var(--inkTone);color:var(--inkTone)}
-#samples button.listening{box-shadow:inset 0 -3px 0 var(--inkTone)}
-#samples button:disabled{opacity:.5}
 #mixer{overflow:auto;max-height:min(85dvh,calc(100dvh - 110px))}
 /* 两牌合拢，七牌展开。全屏层仅显示提醒，不能拦截牌桌操作。 */
 #fx.bond{--light:#a3f6dc;--fire:#27b895;--size:min(78px,17vw,13dvh);background:radial-gradient(ellipse min(95vw,410px) 225px at center,#031619f7 12%,#04191dc2 52%,transparent);animation:fadeFx 1.5s both}
@@ -583,8 +575,6 @@ dialog.oracle{width:min(440px,95vw);max-height:96dvh;text-align:center;padding:2
     <input type="range" id="musicLevel" min="0" max="100" value="32">
     <label for="fxLevel">游戏音效 <output id="fxValue"></output></label>
     <input type="range" id="fxLevel" min="0" max="100" value="68">
-    <div class="audition"><b>音效试听</b><small id="soundStatus" role="status"></small></div>
-    <div id="samples"></div>
   </div>
   <section id="requests" hidden aria-live="polite"></section>
   <div id="hall" hidden></div>
@@ -1357,10 +1347,7 @@ const sound=(()=>{
     }
   }
   function label(){
-    const ready=enabled&&+sfx.value>0;
-    if(!ready||document.hidden)stopClip();
-    for(const button of samples.children)button.disabled=!ready;
-    status.textContent=ready?'点击即可试听':'音效已静音';
+    if(!enabled||!+sfx.value||document.hidden)stopClip();
     const hear=enabled&&(+music.value||+sfx.value);
     mix.classList.toggle('muted',!hear);
     mix.querySelector('span').textContent=hear?'声音':'静音';
@@ -1440,30 +1427,6 @@ const sound=(()=>{
       playingClip=src;src.start(Math.max(start,ctx.currentTime),skipped);
     });
   }
-  const samples=$id('samples'),status=$id('soundStatus');
-  const clips={freeze:'冻结',triple:'连翻三张',steal:'窃取',swap:'交换',drop:'弃牌',give:'转赠',minus:'减分',half:'除二',
-    meeting:'恩人相遇',boom:'同名爆炸',saved:'救场',win:'胜利'};
-  samples.innerHTML=Object.entries(clips).map(([key,title])=>{
-    const ink=signals.color(key);
-    return '<button data-listen="'+key+'" style="--inkTone:'+(ink||'var(--gold)')+'">'+
-      (ink?signals.icon(key):'')+title+'</button>';
-  }).join('');
-  let done;
-  samples.onclick=e=>{
-    const el=e.target.closest('button[data-listen]');
-    if(!el||el.disabled)return;
-    clearTimeout(done);
-    const key=el.dataset.listen;
-    samples.querySelector('.listening')?.classList.remove('listening');
-    el.classList.add('listening');
-    status.textContent='正在试听 · '+clips[key];
-    if(key==='meeting')meeting();
-    else {stopClip();cue(key,0,!!signals.color(key))}
-    done=setTimeout(()=>{
-      el.classList.remove('listening');
-      status.textContent=enabled&&+sfx.value?'点击即可试听':'音效已静音';
-    },key==='win'?1990:key==='meeting'?1680:900);
-  };
   label();
   function save(){
     try{
@@ -1477,10 +1440,8 @@ const sound=(()=>{
     enabled=!enabled;
     if(enabled&&!+sfx.value&&!+music.value){music.value=32;sfx.value=68}
     save();
-    if(enabled)cue('turn');
   };
   for(const input of [music,sfx])input.oninput=()=>{if(+input.value)enabled=true;save()};
-  sfx.onchange=()=>cue('pick');
   panel.addEventListener('beforetoggle',e=>{
     mix.setAttribute('aria-expanded',String(e.newState==='open'));
     panel.style.top=Math.max(6,mix.getBoundingClientRect().bottom+9)+'px';
@@ -2087,7 +2048,7 @@ $('speed').onclick=()=>{
   schedule();
 };
 $('mixer').addEventListener('beforetoggle',e=>{
-  // 单人练习期间试听时暂停电脑，联机牌桌仍由服务器推进。
+  // 单人练习打开声音设置时暂停电脑，联机牌桌仍由服务器推进。
   if(room||!game)return;
   if(e.newState==='open')clearTimeout(timer);
   else schedule();

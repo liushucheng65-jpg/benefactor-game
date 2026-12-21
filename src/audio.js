@@ -169,10 +169,7 @@ const sound=(()=>{
     }
   }
   function label(){
-    const ready=enabled&&+sfx.value>0;
-    if(!ready||document.hidden)stopClip();
-    for(const button of samples.children)button.disabled=!ready;
-    status.textContent=ready?'点击即可试听':'音效已静音';
+    if(!enabled||!+sfx.value||document.hidden)stopClip();
     const hear=enabled&&(+music.value||+sfx.value);
     mix.classList.toggle('muted',!hear);
     mix.querySelector('span').textContent=hear?'声音':'静音';
@@ -252,30 +249,6 @@ const sound=(()=>{
       playingClip=src;src.start(Math.max(start,ctx.currentTime),skipped);
     });
   }
-  const samples=$id('samples'),status=$id('soundStatus');
-  const clips={freeze:'冻结',triple:'连翻三张',steal:'窃取',swap:'交换',drop:'弃牌',give:'转赠',minus:'减分',half:'除二',
-    meeting:'恩人相遇',boom:'同名爆炸',saved:'救场',win:'胜利'};
-  samples.innerHTML=Object.entries(clips).map(([key,title])=>{
-    const ink=signals.color(key);
-    return '<button data-listen="'+key+'" style="--inkTone:'+(ink||'var(--gold)')+'">'+
-      (ink?signals.icon(key):'')+title+'</button>';
-  }).join('');
-  let done;
-  samples.onclick=e=>{
-    const el=e.target.closest('button[data-listen]');
-    if(!el||el.disabled)return;
-    clearTimeout(done);
-    const key=el.dataset.listen;
-    samples.querySelector('.listening')?.classList.remove('listening');
-    el.classList.add('listening');
-    status.textContent='正在试听 · '+clips[key];
-    if(key==='meeting')meeting();
-    else {stopClip();cue(key,0,!!signals.color(key))}
-    done=setTimeout(()=>{
-      el.classList.remove('listening');
-      status.textContent=enabled&&+sfx.value?'点击即可试听':'音效已静音';
-    },key==='win'?1990:key==='meeting'?1680:900);
-  };
   label();
   function save(){
     try{
@@ -289,10 +262,8 @@ const sound=(()=>{
     enabled=!enabled;
     if(enabled&&!+sfx.value&&!+music.value){music.value=32;sfx.value=68}
     save();
-    if(enabled)cue('turn');
   };
   for(const input of [music,sfx])input.oninput=()=>{if(+input.value)enabled=true;save()};
-  sfx.onchange=()=>cue('pick');
   panel.addEventListener('beforetoggle',e=>{
     mix.setAttribute('aria-expanded',String(e.newState==='open'));
     panel.style.top=Math.max(6,mix.getBoundingClientRect().bottom+9)+'px';

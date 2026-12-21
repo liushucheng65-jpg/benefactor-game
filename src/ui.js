@@ -368,7 +368,7 @@ $('speed').onclick=()=>{
   schedule();
 };
 $('mixer').addEventListener('beforetoggle',e=>{
-  // 单人练习期间试听时暂停电脑，联机牌桌仍由服务器推进。
+  // 单人练习打开声音设置时暂停电脑，联机牌桌仍由服务器推进。
   if(room||!game)return;
   if(e.newState==='open')clearTimeout(timer);
   else schedule();
