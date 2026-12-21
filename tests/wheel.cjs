@@ -9,6 +9,12 @@ const {pathToFileURL}=require('node:url');
   await p.goto(pathToFileURL('恩人来了-三人试玩.html').href);
   const roster=await p.evaluate(()=>game.patrons);
   assert.equal(await p.locator('.sector').count(),13);
+  const art=await p.evaluate(()=>!!window.gameMedia?.faces);
+  if(art)assert.ok(await p.evaluate(async()=>{
+    const hub=document.querySelector('.hub img');
+    await hub.decode();
+    return hub.src===window.gameMedia.faces[13]&&!hub.closest('.rotor');
+  }));
   const arrivals=[];
   for(let i=1;i<=3;i++){
     await p.waitForFunction(n=>document.querySelectorAll('.chosen').length===n,i);
@@ -19,7 +25,15 @@ const {pathToFileURL}=require('node:url');
     const pos=await p.locator('.sector .digit').nth(roster[i-1]).boundingBox();
     const dial=await p.locator('.dial').boundingBox();
     assert.ok(Math.abs(pos.x+pos.width/2-dial.x-dial.width/2)<3&&pos.y<dial.y+50);
-    if(process.env.PREVIEW&&i===3)await p.screenshot({path:'tmp/pdfs/spin54.png'});
+    if(i===3){
+      assert.equal(await p.locator('.revealedAll .chosen').count(),3);
+      assert.deepEqual(await p.locator('.chosen strong').allTextContents(),await p.evaluate(()=>game.patrons.map(v=>CAST[v])));
+      if(art)assert.deepEqual(await p.evaluate(()=>[...document.querySelectorAll('.chosen img')].map(i=>gameMedia.faces.indexOf(i.src))),roster);
+      if(process.env.PREVIEW){
+        await p.waitForTimeout(1100);
+        await p.screenshot({path:'tmp/pdfs/spin54.png'});
+      }
+    }
   }
   await p.waitForFunction(()=>!modal.open);
   const hold=await p.evaluate(()=>performance.now())-arrivals[2];
@@ -34,6 +48,15 @@ const {pathToFileURL}=require('node:url');
   await p.evaluate(()=>newGame());
   assert.equal(await p.locator('.lit').count(),3);
   assert.notDeepEqual(await p.evaluate(()=>game.patrons),roster);
+  for(const [width,height] of [[320,568],[568,320],[1280,720]]){
+    await p.setViewportSize({width,height});
+    assert.ok(await p.evaluate(()=>{
+      const h=document.querySelector('#title');
+      return h.clientHeight<=parseFloat(getComputedStyle(h).lineHeight)+1&&
+        modal.scrollWidth<=modal.clientWidth&&modal.scrollHeight<=modal.clientHeight&&
+        !modal.getAnimations({subtree:true}).length;
+    }),'转盘排版和减少动态效果 '+width);
+  }
   await p.click('[data-action=skipSpin]');
   assert.equal(await p.locator('.oracle[open]').count(),0);
   await p.waitForFunction(()=>game.deck.length<114);

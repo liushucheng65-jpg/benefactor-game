@@ -3,20 +3,26 @@
 const wheel=(()=>{
   let frame,end,active=false;
   const step=360/13;
+  function portrait(value){
+    const src=window.gameMedia?.faces?.[value];
+    return src?'<img alt="" draggable="false" src="'+src+'">':'';
+  }
   function disc(){
     const a=Math.PI/13,x=149*Math.sin(a),y=149*Math.cos(a);
     const wedge='M0 0 L'+(-x)+' '+(-y)+' A149 149 0 0 1 '+x+' '+(-y)+' Z';
     const slices=CAST.slice(0,13).map((name,v)=>
       '<g class="sector" transform="rotate('+step*v+')"><path d="'+wedge+'"/>'+
       '<circle cy="-128" r="14"/><text y="-122" class="digit">'+v+'</text>'+
-      [...name].map((ch,i)=>'<text y="'+(-93+(4-name.length)*8+i*17)+'">'+ch+'</text>').join('')+'</g>').join('');
+      [...name].map((ch,i)=>'<text y="'+(-96+(4-name.length)*8+i*16)+'">'+ch+'</text>').join('')+'</g>').join('');
+    const dai=portrait(13);
     const studs=Array.from({length:26},(_,i)=>'<circle transform="rotate('+step*i/2+')" cy="-156" r="'+(i%2?2.6:1.4)+'" fill="#ffe5a7"/>').join('');
     return '<div class="dial" aria-hidden="true"><svg viewBox="-166 -166 332 332">'+
       '<g class="rotor"><circle r="162" fill="#163d3c" stroke="#e5b46a" stroke-width="3"/>'+studs+slices+
       '<circle r="149" fill="none" stroke="#daa862" stroke-width="2"/></g>'+
-      '<circle r="37" fill="#103639" stroke="#fed489" stroke-width="3"/><circle r="30" stroke="#a98149" fill="#091f25"/>'+
+      '<circle r="41" fill="#103639" stroke="#fed489" stroke-width="2"/><circle r="36" stroke="#a98149" fill="#091f25"/>'+
       '<path d="M0 -29L7 -7 24 0 7 7 0 29 -7 7 -24 0 -7 -7Z" fill="#f4c275"/>'+
-      '<path d="M0 -18L5 0 0 18 -5 0Z" fill="#174849"/><circle r="5" fill="#fff9c7"/></svg><i></i></div>';
+      '<path d="M0 -18L5 0 0 18 -5 0Z" fill="#174849"/><circle r="5" fill="#fff9c7"/></svg>'+
+      (dai?'<div class="hub">'+dai+'</div>':'')+'<i></i></div>';
   }
   function stop(){
     active=false;
@@ -35,8 +41,9 @@ const wheel=(()=>{
     const startAt=performance.now()-(duration-remaining);
     const targets=game.patrons;
     const slots=targets.map((_,i)=>'<div>第 '+(i+1)+' 位</div>').join('');
-    openDialog('尤格萨隆转盘','<p>从其余 13 位主播中选出本局的三位恩人</p>'+disc()+
-      '<div class="drawn" aria-live="polite">'+slots+'</div><div class="spinFoot"><span>任一位遇上戴佳伟就爆</span>'+
+    openDialog('尤格萨隆转盘',disc()+
+      '<p class="spinLabel">本局恩人</p><div class="drawn" aria-live="polite">'+slots+'</div>'+
+      '<div class="spinFoot"><span>任一位遇上戴佳伟就爆</span>'+
       action('skipSpin','跳过动画','minor')+'</div>',true,'oracle');
     active=true;
     const rotor=modal.querySelector('.rotor'),wedges=rotor.querySelectorAll('.sector');
@@ -65,12 +72,13 @@ const wheel=(()=>{
       while(landed<n){
         const v=targets[landed],label=slotsOut[landed];
         wedges[v].classList.add('lit');
-        label.innerHTML='<b>'+v+'</b>'+CAST[v];
-        label.className='chosen';
+        label.innerHTML=portrait(v)+'<b>'+v+'</b> <strong>'+CAST[v]+'</strong>';
+        label.className=initial?'chosen':'chosen reveal';
         if(!initial&&landed===n-1)sound.cue(['wheelOne','wheelTwo','wheelThree'][landed]);
         landed++;
       }
       if(landed===3){
+        modal.classList.add('revealedAll');
         modal.querySelector('.spinFoot button').textContent='查看牌桌';
         return;
       }

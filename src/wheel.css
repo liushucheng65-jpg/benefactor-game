@@ -3,10 +3,11 @@ dialog.oracle{width:min(440px,95vw);max-height:96dvh;text-align:center;padding:2
 .oracle .titlebar{justify-content:center;gap:14px;margin-bottom:3px}
 .oracle .titlebar:before,.oracle .titlebar:after{content:"";width:40px;height:1px;background:linear-gradient(90deg,transparent,#efc580)}
 .oracle .titlebar:after{transform:scaleX(-1)}
-.oracle .titlebar h2{font-size:24px;letter-spacing:2px;color:#ffdb98}
-.oracle p{font-size:13px;color:#b6d6ca}
-.dial{width:min(100%,350px,calc(96dvh - 234px));min-width:192px;margin:20px auto 13px;position:relative;filter:drop-shadow(0 8px 10px #02151777)}
+.oracle .titlebar h2{font-size:clamp(20px,6.4vw,24px);white-space:nowrap;letter-spacing:2px;color:#ffdb98}
+.dial{width:min(100%,350px,calc(96dvh - 295px));min-width:184px;margin:19px auto 7px;position:relative;filter:drop-shadow(0 8px 10px #02151777)}
 .dial svg{width:100%;display:block}
+.hub{position:absolute;inset:37.6%;border-radius:50%;background:linear-gradient(155deg,#fff5be,#d69846 56%,#854023);padding:1.2%;box-shadow:0 2px 7px #071e21aa,inset 0 0 0 2px #ffe8ad,inset 0 0 0 4px #5b331d}
+.hub img{display:block;width:100%;height:100%;border-radius:50%}
 .dial i{position:absolute;top:-3%;left:45%;width:10%;aspect-ratio:1;background:linear-gradient(110deg,#ffdf8c 46%,#ef9448 47%);clip-path:polygon(50% 0,100% 28%,50% 100%,0 28%)}
 .sector path{fill:#18524c;stroke:#c7ad708a;stroke-width:1}
 .sector:nth-of-type(even) path{fill:#113e3e}
@@ -16,15 +17,37 @@ dialog.oracle{width:min(440px,95vw);max-height:96dvh;text-align:center;padding:2
 .sector.lit path{fill:#ffc76e}
 .sector.lit text:not(.digit){fill:#3e2417}
 .sector.lit circle{fill:#72351e;stroke:#fff2bd}
-.drawn{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
-.drawn div{display:flex;align-items:center;justify-content:center;gap:6px;min-height:46px;border-radius:9px;color:#a1bbb5;background:#061b2080;border:1px dashed #ffe1a34f;font-size:13px}
-.drawn .chosen{animation:revealName .34s both;background:linear-gradient(#fff0c4,#f8c67a);color:#432a17;border:1px solid #ffe7ac;font-size:15px;font-weight:800}
-.chosen b{font:900 18px Arial;color:#963d22}
-@keyframes revealName{0%{transform:scale(.76);opacity:.35}62%{transform:scale(1.08);box-shadow:0 0 22px #ffcb74aa}100%{transform:scale(1)}}
+.spinLabel{display:flex;align-items:center;justify-content:center;gap:10px;font-size:14px;font-weight:700;color:#ffdc99;letter-spacing:2px;margin:0 auto 8px}
+.spinLabel:before,.spinLabel:after{content:"";height:1px;flex:1;background:linear-gradient(90deg,transparent,#ffd7809c)}
+.spinLabel:after{transform:scaleX(-1)}
+.drawn{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.drawn div{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;height:clamp(80px,13dvh,102px);border-radius:11px;color:#b1c9bf;background:#061b2066;border:1px dashed #ffe1a35c;font-size:13px}
+.drawn .chosen{overflow:hidden;background:radial-gradient(ellipse at 50% 80%,#ffd580,#fff3d4);color:#432a17;border:1px solid #ffe7ac;box-shadow:0 3px 5px #0317175e}
+.drawn img{height:72%;width:80%;object-fit:contain;object-position:bottom;position:absolute;bottom:25%}
+.drawn b{font:900 24px/1 Arial;color:#8c3719}
+.drawn img+b{position:absolute;top:4px;left:6px;font-size:22px;text-shadow:0 1px 2px #ffedbf;-webkit-text-stroke:3px #fff0c9;paint-order:stroke fill}
+.drawn strong{font-size:16px;line-height:1.2}
+.drawn img~strong{position:absolute;bottom:0;width:100%;height:27%;display:grid;place-items:center;background:#ffedc2;border-top:1px solid #dbac62}
+.drawn .reveal{animation:revealName .32s both}
+@keyframes revealName{0%{transform:translateY(5px) scale(.88);opacity:.4}65%{transform:scale(1.04)}100%{transform:none}}
+.revealedAll .chosen{border-color:#fff2b6;box-shadow:0 0 0 1px #efb34d,0 0 16px #ffc3574d}
+.revealedAll .chosen.reveal:after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 25%,#fff9dc8c,transparent 75%);transform:translateX(150%);animation:gleam .68s .24s backwards}
+@keyframes gleam{from{transform:translateX(-150%)}to{transform:translateX(150%)}}
 .spinFoot{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:12px;font-size:13px;color:#cee2d9}
-.spinFoot button{padding:7px 12px}
+.spinFoot button{padding:7px 12px;white-space:nowrap}
+.spinFoot button:focus-visible{outline:1px solid #ffdb98;outline-offset:2px}
 @media(max-width:420px){
   dialog.oracle{padding:18px 14px 14px}
-  .drawn{gap:4px}.drawn .chosen{font-size:clamp(12px,3.4vw,14px);gap:3px}
-  .chosen b{font-size:16px}
+  .drawn{gap:7px}
+  .drawn strong{font-size:clamp(13px,3.9vw,15px)}
+  .drawn img+b{font-size:18px;left:4px}
+  .drawn img{left:13%}
+}
+@media(max-height:500px) and (min-width:540px){
+  dialog.oracle[open]{display:grid;grid-template-columns:minmax(0,1fr) minmax(255px,1.1fr);width:min(95vw,670px);column-gap:16px;align-items:center;padding:14px 18px}
+  .oracle .titlebar{grid-column:2}
+  .oracle .titlebar h2{font-size:20px}
+  .dial{grid-row:1/5;width:min(100%,calc(96dvh - 50px));margin:12px auto 0}
+  .drawn{gap:6px}.drawn strong{font-size:13px}.drawn img+b{font-size:18px;left:4px}
+  .spinFoot{font-size:12px}
 }
