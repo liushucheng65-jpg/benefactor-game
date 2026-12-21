@@ -121,8 +121,8 @@ console.log('六人整局 '+steps+' 步、回房、断线托管、房主转移�
  try {
    const root='http://127.0.0.1:'+server.address().port;
    const post=(data,origin=root)=>fetch(root+'/api',{method:'POST',headers:{origin,'Content-Type':'application/json'},body:JSON.stringify(data)});
-   assert.deepEqual(await fetch(root+'/health').then(r=>r.json()),{app:'enren',version:'0.5.2',ok:true});
-   assert.match(await fetch(root+'/').then(r=>r.text()),/炉石主播局 v0\.5\.2/);
+   assert.deepEqual(await fetch(root+'/health').then(r=>r.json()),{app:'enren',version:'0.5.3',ok:true});
+   assert.match(await fetch(root+'/').then(r=>r.text()),/炉石主播局 v0\.5\.3/);
    assert.equal((await fetch(root+'/src/table.js')).status,404);
    assert.equal((await post({},'https://example.com')).status,403);
    assert.equal((await post('x'.repeat(3000))).status,413);
