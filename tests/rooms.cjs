@@ -13,9 +13,10 @@ const decide=require('../src/bots.js');
   const ready=send(guest,'ready',{ready:true});
   let state=send(owner,'start',{rev:ready.rev});
   for(let i=0;i<80&&state.game.phase!=='round';i++){
-    const g=Object.assign(Object.create(Table.prototype),state.game);
+    const current=state.game.turn?guest:owner;
+    const g=Object.assign(Object.create(Table.prototype),send(current).game);
     if(g.phase==='draw')service.tick();
-    else send(g.turn?guest:owner,'move',{rev:state.rev,move:g.phase==='turn'?{kind:'stop'}:g.moves()[0]});
+    else send(current,'move',{rev:state.rev,move:g.phase==='turn'?{kind:'stop'}:g.moves()[0]});
     state=send(guest);
   }
   assert.equal(state.nextIn,5000);
