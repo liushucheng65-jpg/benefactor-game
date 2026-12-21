@@ -215,7 +215,7 @@ function createServer(opts={}) {
     try {
       const route=req.url.split('?')[0];
       if(req.method==='GET'&&route==='/')return send(page,200,'text/html');
-      if(req.method==='GET'&&route==='/health')return send({ok:true,app:'enren',version:'0.5.1'});
+      if(req.method==='GET'&&route==='/health')return send({ok:true,app:'enren',version:'0.5.2'});
       check(req.method==='POST'&&route==='/api','找不到页面',404);
       check(req.headers['content-type']?.split(';')[0]==='application/json','请求格式不正确',415);
       if(req.headers.origin)check(['http://','https://'].some(s=>req.headers.origin===s+req.headers.host),'来源无效',403);
