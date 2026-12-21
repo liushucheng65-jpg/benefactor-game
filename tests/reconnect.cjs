@@ -1,0 +1,60 @@
+const {roomsService,createServer}=require('../online/server.cjs');
+const {chromium}=require('playwright');
+const assert=require('node:assert/strict');
+let t=0;
+const s=roomsService({clock:()=>t,grace:30,lobbyGrace:100});
+const device={device:'a',ip:'wifi'},shared={device:'b',ip:'wifi'};
+const host=s.request({op:'create',name:'甲'},device);
+const code=host.code;
+const friend=s.request({op:'join',name:'乙',code},shared);
+assert.notEqual(host.token,friend.token);
+assert.throws(()=>s.request({op:'sync',code},{ip:'wifi'}),/失效/);
+t=18;s.request({op:'sync',code},shared);t=32;s.tick();
+const away=s.request({op:'sync',code},shared);
+assert.equal(away.players[0].away,true);
+assert.equal(away.host,1);
+const back=s.request({op:'sync',code},{...device,ip:'mobile'});
+assert.equal(back.token,host.token);assert.equal(back.self,0);
+assert.equal(back.players[0].away,false);
+assert.ok(!JSON.stringify(back).includes('mobile'));
+t+=101;s.tick();
+assert.throws(()=>s.request({op:'sync',code},device),/过期/);
+console.log('同 IP 分座、换网络回座、房主换人及大厅过期通过');
+(async()=>{
+  const server=createServer({grace:3500,delay:1});
+  await new Promise(done=>server.listen(0,'127.0.0.1',done));
+  const root='http://127.0.0.1:'+server.address().port+'/';
+  const browser=await chromium.launch({executablePath:process.env.CHROME_PATH||'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true,args:['--disable-background-networking']});
+  try {
+    const a=await browser.newPage();
+    const mobile=await browser.newContext({viewport:{width:390,height:820},isMobile:true,hasTouch:true});
+    let b=await mobile.newPage();
+    a.setDefaultTimeout(9000);mobile.setDefaultTimeout(9000);
+    await a.goto(root);await a.fill('#nickname','一号');await a.click('[data-net=create]');
+    const roomCode=await a.innerText('.roomHead strong');
+    await b.goto(root+'?room='+roomCode);
+    await b.fill('#nickname','手机用户');await b.click('[data-net=join]');
+    await b.click('[data-net=ready]');await a.click('[data-net=start]');
+    await b.waitForSelector('.scores');
+    const before=await b.evaluate(()=>room.players[mySeat].id);
+    assert.ok((await mobile.cookies()).some(c=>c.httpOnly&&c.name==='enrenLocal'));
+    assert.equal(await b.evaluate(()=>Object.values(localStorage).some(v=>v.includes('token'))),false);
+    await b.evaluate(()=>window.dispatchEvent(new Event('pagehide')));
+    await a.waitForFunction(()=>room.players[1].away);
+    await b.evaluate(()=>window.dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true})));
+    await a.waitForFunction(()=>!room.players[1].away);
+    await mobile.setOffline(true);
+    await b.waitForSelector('#toast:not([hidden])');
+    await mobile.setOffline(false);await b.waitForSelector('#toast',{state:'hidden'});
+    for(const url of [root,root+'?room='+roomCode]){
+      await b.close();b=await mobile.newPage();await b.goto(url);
+      await b.waitForSelector('.scores');
+      assert.equal(await b.evaluate(()=>room.players[mySeat].id),before);
+      assert.equal(await b.evaluate(()=>mySeat),1);
+    }
+    await b.click('#reset');await b.click('[data-action=exit]');
+    await b.waitForSelector('#entry');await b.reload();await b.waitForSelector('#entry');
+    await a.waitForFunction(()=>room.players[1].bot);
+    console.log('模拟手机切出托管、页面恢复、断网、关闭标签后从首页及邀请回座、主动退出通过');
+  }finally{await browser.close();server.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});

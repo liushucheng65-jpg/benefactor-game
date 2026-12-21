@@ -2,7 +2,7 @@
 // file: 保留离线试玩。通过站点访问时，由服务器分配座位并推进游戏。
 const network=(()=>{
   const hall=$('hall'),main=document.querySelector('main');
-  let auth=null,poll,notice,waiting=false,lost=false,epoch=0;
+  let auth=null,poll,notice,waiting=false,lost=false,epoch=0,lastPoll,asleep=false;
   const store=(k,value)=>{
     try {
       const db=k==='seat'?sessionStorage:localStorage;
@@ -43,6 +43,8 @@ const network=(()=>{
     clearTimeout(timer);clearTimeout(poll);epoch++;
     if(modal.open)closeDialog();
     effects.reset();
+    if(auth&&store('recent')===auth.code)store('recent',null);
+    lastPoll?.abort();lastPoll=null;
     auth=room=game=null;
     store('seat',null);mySeat=0;lastIds.clear();
     waiting=false;lost=false;
@@ -76,25 +78,28 @@ const network=(()=>{
     layout('lobby');
     const {host,players,code}=room;
     const owner=host===mySeat,ready=players[mySeat].ready;
-    const canStart=players.length>=2&&players.every((p,i)=>i===host||p.ready);
+    const canStart=players.length>=2&&players.every((p,i)=>i===host||(!p.away&&p.ready));
     const slots=Array.from({length:6},(_,i)=>{
       const p=players[i];
       if(!p)return '<div class="spot vacant"><i>+</i>等待加入</div>';
       return '<div class="spot"><span class="badge" style="background:'+dots[i]+'">'+(i+1)+'</span><b>'+p.name+(i===mySeat?'（你）':'')+'</b>'+
         (owner&&p.bot?'<button data-net="remove" data-index="'+i+'">移除电脑</button>':
-          '<small>'+(i===host?'房主':p.bot?'电脑':p.ready?'已准备':'未准备')+'</small>'+kickButton(i))+'</div>';
+          '<small>'+(i===host?'房主':p.bot?'电脑':p.away?'暂离':p.ready?'已准备':'未准备')+'</small>'+kickButton(i))+'</div>';
     }).join('');
     hall.innerHTML='<section class="panel waiting"><div class="roomHead"><div><div class="kicker">房间码</div><strong>'+code+'</strong></div>'+
       '<button class="minor" data-net="copy">复制房间码</button><button class="secondary" data-net="invite">复制邀请链接</button></div>'+
       '<h2>房间成员 <span>'+players.length+' / 6</span></h2><div class="slots">'+slots+'</div>'+
-      '<p>至少 2 人，所有人准备后由房主开局。刷新本页可回到原座位。</p>'+
+      '<p>至少 2 人，所有人准备后由房主开局。用原浏览器重新打开可找回座位。</p>'+
       '<div class="footer"><button class="minor" data-net="leave">离开房间</button>'+
       (owner?'<button class="minor" data-net="add" '+(players.length>=6?'disabled':'')+'>添加电脑</button>'+
         '<button class="primary" data-net="start" '+(!canStart?'disabled':'')+'>开始游戏</button>':
         '<button class="'+(ready?'secondary':'primary')+'" data-net="ready">'+(ready?'取消准备':'准备')+'</button>')+'</div></section>';
   }
   function applyState(next) {
-    if(next.same||room&&next.rev<=room.rev)return;
+    if(next.same||room&&next.rev<=room.rev){
+      if(game?.phase==='round'&&next.nextIn!=null){room.nextIn=next.nextIn;roundClock()}
+      return;
+    }
     const prev=room;
     room=next;mySeat=room.self;
     if(!next.game) {
@@ -122,11 +127,13 @@ const network=(()=>{
   }
   async function send(op,extra={}) {
     const sync=op==='sync';
+    if(sync&&asleep)return;
     if(waiting)return;
     if(!sync)waiting=true;
     const id=++epoch;
     clearTimeout(poll);
     const abort=new AbortController(),timeout=setTimeout(()=>abort.abort(),6000);
+    lastPoll?.abort();lastPoll=sync?abort:null;
     let soon=false;
     try {
       const result=await fetch('./api',{method:'POST',headers:{'Content-Type':'application/json'},
@@ -134,13 +141,17 @@ const network=(()=>{
       const next=await result.json();
       if(id!==epoch)return;
       if(!result.ok) {
-        if(auth&&(result.status===410||result.status===404||sync&&result.status===403))reset();
+        if(auth&&(result.status===410||result.status===404||sync&&result.status===403)){
+          const code=auth.code;
+          reset();
+          if(result.status===403)$('code').value=code;
+        }
         soon=true;toast(next.error);return;
       }
       if(next.left){reset();return}
       if(next.token) {
         auth={code:next.code,token:next.token};delete next.token;
-        store('seat',auth);store('name',extra.name);
+        store('seat',auth);store('recent',auth.code);store('name',next.players[next.self].name);
         history.replaceState(null,'',location.pathname+'?room='+auth.code);
       }
       if(lost||!sync)toast('');
@@ -156,7 +167,7 @@ const network=(()=>{
       clearTimeout(timeout);
       if(id===epoch) {
         waiting=false;
-        if(auth)poll=setTimeout(()=>send('sync'),soon?20:lost?1500:game?420:850);
+        if(auth&&!asleep)poll=setTimeout(()=>send('sync'),soon?20:lost?1500:game?420:850);
       }
     }
   }
@@ -181,7 +192,7 @@ const network=(()=>{
     removal=null;
   }
   function confirmExit() {
-    openDialog('离开房间？','<p>离开后将放弃这个座位，未结束的对局由电脑接手。刷新页面可以保留座位。</p><div class="footer">'+
+    openDialog('离开房间？','<p>离开后将放弃这个座位，未结束的对局由电脑接手。切到后台或用原浏览器重新打开都能保留座位。</p><div class="footer">'+
       action('close','留下','minor')+action('exit','离开房间')+'</div>');
   }
   async function copy(link) {
@@ -202,9 +213,26 @@ const network=(()=>{
       else if(op==='remove')send(op,{index:+btn.dataset.index});
       else send(op);
     };
-    const saved=store('seat');
-    if(saved?.token&&(!invite()||invite()===saved.code)) {
-      auth=saved;layout('lobby');
+    const pause=()=>{
+      asleep=true;clearTimeout(poll);
+      if(lastPoll){epoch++;lastPoll.abort();lastPoll=null}
+    };
+    const resume=()=>{
+      if(document.hidden)return;
+      asleep=false;
+      if(!auth||waiting)return;
+      clearTimeout(poll);
+      poll=setTimeout(()=>send('sync',{rev:null}),40);
+    };
+    document.addEventListener('visibilitychange',()=>document.hidden?pause():resume());
+    window.addEventListener('pagehide',pause);
+    window.addEventListener('pageshow',e=>{if(e.persisted)resume()});
+    window.addEventListener('online',resume);
+    const saved=store('seat'),recent=store('recent');
+    const previous=saved?.token&&(!invite()||invite()===saved.code)?saved:
+      recent&&(!invite()||invite()===recent)?{code:recent}:null;
+    if(previous) {
+      auth=previous;layout('lobby');
       hall.innerHTML='<p>正在找回座位…</p><button class="minor" id="forget">回大厅</button>';
       $('forget').onclick=reset;
       send('sync');

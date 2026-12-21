@@ -35,7 +35,7 @@ function view(r,me,now) {
   }
   return data;
 }
-function roomsService({clock=Date.now,delay=1,roundPause=5000,grace=45000,ttl=1800000}={}) {
+function roomsService({clock=Date.now,delay=1,roundPause=5000,grace=45000,lobbyGrace=180000,ttl=1800000}={}) {
   const rooms=new Map();
   const changed=(r,now)=>{
     r.rev++;
@@ -48,7 +48,7 @@ function roomsService({clock=Date.now,delay=1,roundPause=5000,grace=45000,ttl=18
   };
   function depart(r,p) {
     if(!r.game) r.players.splice(r.players.indexOf(p),1);
-    else {p.bot=true;p.token=null;p.away=false;p.retired=true}
+    else {p.bot=true;p.token=null;p.away=false;p.retired=true;p.device=null;p.ip=null}
     elect(r);
     if(r.players.every(x=>x.bot)) rooms.delete(r.code);
   }
@@ -57,9 +57,13 @@ function roomsService({clock=Date.now,delay=1,roundPause=5000,grace=45000,ttl=18
     for(const r of rooms.values()) {
       if(now-r.seen>=ttl){rooms.delete(r.code);continue}
       for(const p of [...r.players]) {
-        if(ai(p)||now-p.seen<grace)continue;
-        if(!r.game) depart(r,p);
-        else {p.away=true;elect(r)}
+        if(p.bot||now-p.seen<grace)continue;
+        if(!r.game&&now-p.seen>=lobbyGrace)depart(r,p);
+        else if(!p.away){
+          p.away=true;
+          if(!r.game)p.ready=false;
+          elect(r);
+        } else continue;
         changed(r,now);
       }
       const g=r.game;
@@ -71,7 +75,7 @@ function roomsService({clock=Date.now,delay=1,roundPause=5000,grace=45000,ttl=18
       changed(r,now);
     }
   }
-  function request(data) {
+  function request(data,{device,ip}={}) {
     check(data && typeof data==='object','请求无效');
     const {op,token,code,rev,move}=data;
     const now=clock();
@@ -79,20 +83,28 @@ function roomsService({clock=Date.now,delay=1,roundPause=5000,grace=45000,ttl=18
       check(rooms.size<600,'房间已满，请稍后重试',503);
       let id;
       do {id=String(randomInt(100000,1000000))} while(rooms.has(id));
-      const host=seat(nickname(data.name),now);
+      const host={...seat(nickname(data.name),now),device,ip};
       const r={players:[host],host,code:id,removed:new Set(),game:null,match:0,seen:now,rev:1};
       rooms.set(id,r);
       return {...view(r,host,now),token:host.token};
     }
     const r=rooms.get(code);
     check(r,'房间不存在或已过期',404);
+    // 新标签页只凭本机应用的私有凭证找回本人的座位。IP 改变不影响回座。
+    const known=device&&r.players.find(x=>!x.bot&&x.device===device);
+    if(known&&(op==='join'||op==='sync'&&!token)){
+      r.seen=known.seen=now;
+      known.ip=ip;
+      if(known.away){known.away=false;elect(r);changed(r,now)}
+      return {...view(r,known,now),token:known.token};
+    }
     if(op==='join') {
       check(!r.game,'对局已经开始，请等房主返回房间',409);
       check(r.players.length<6,'房间已满，最多 6 人',409);
       const name=nickname(data.name);
       check(!r.players.some(p=>p.name===name),'房间里已有同名玩家，请换个昵称',409);
-      const p=seat(name,now);
-      r.players.push(p);
+      const p={...seat(name,now),device,ip};
+      r.players.push(p);elect(r);
       r.seen=now;changed(r,now);
       return {...view(r,p,now),token:p.token};
     }
@@ -100,6 +112,8 @@ function roomsService({clock=Date.now,delay=1,roundPause=5000,grace=45000,ttl=18
     const p=r.players.find(x=>token&&x.token===token);
     check(p,'座位已失效，请重新加入',403);
     r.seen=p.seen=now;
+    if(ip)p.ip=ip;
+    if(device&&!p.device)p.device=device;
     if(p.away) {p.away=false;elect(r);changed(r,now)}
     if(op==='sync')return rev===r.rev?{same:true}:view(r,p,now);
     if(op==='leave') {depart(r,p);changed(r,now);return {left:true}}
@@ -189,7 +203,16 @@ function createServer(opts={}) {
         limit={until:time+60000,create:0,requests:0};budgets.set(ip,limit);
       }
       check(++limit.requests<=3600&&(data?.op!=='create'||++limit.create<=20),'操作频繁，请稍后再试',429);
-      send(service.request(data));
+      // 不在邀请链接或 localStorage 中保存登录凭证。只把短期设备标识发给原浏览器。
+      const secure=req.socket.encrypted||addr==='127.0.0.1'&&req.headers['x-forwarded-proto']==='https';
+      const cookieName=secure?'__Host-enren':'enrenLocal';
+      const cookie=(req.headers.cookie||'').split(';').map(v=>v.trim()).find(c=>c.startsWith(cookieName+'='));
+      let device=cookie?.slice(cookieName.length+1);
+      if(!/^[a-f0-9]{48}$/.test(device||''))device=randomBytes(24).toString('hex');
+      const result=service.request(data,{device,ip});
+      if(result.token||!cookie)res.setHeader('Set-Cookie',
+        cookieName+'='+device+'; Path=/; HttpOnly; SameSite=Lax; Max-Age=86400'+(secure?'; Secure':''));
+      send(result);
     } catch(error) {
       if(!error.status)console.error(error.message);
       send({error:error.status?error.message:'服务暂时不可用'},error.status||500);
