@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Enren 0.5.4 | Ubuntu + systemd + Caddy | run as ubuntu (not root)
+# Enren 0.5.5 | Ubuntu + systemd + Caddy | run as ubuntu (not root)
 set -Eeuo pipefail
 umask 077
 domain=enren.gamexliu.top
@@ -120,7 +120,7 @@ sudo install -o root -g root -m 644 "$unit" "$service"
 sudo systemctl daemon-reload
 sudo systemctl enable "$unit"
 sudo systemctl restart "$unit"
-curl -fsS --retry 8 --retry-connrefused --retry-delay 1 http://127.0.0.1:3217/health | grep -F '"app":"enren","version":"0.5.4"'
+curl -fsS --retry 8 --retry-connrefused --retry-delay 1 http://127.0.0.1:3217/health | grep -F '"app":"enren","version":"0.5.5"'
 systemctl is-active --quiet "$unit"
 if ((add)); then
   sudo cmp "$cfg" "$backup/Caddyfile.before"

@@ -22,7 +22,7 @@ const {createServer}=require('../online/server.cjs'),{pathToFileURL}=require('no
   await p.click('[data-net=practice]');
   await p.click('[data-action=skipSpin]');
   await p.evaluate(()=>clearTimeout(timer));
-  for(const url of [null,'恩人来了-三人试玩.html','release/enren-v0.5.4.html']){
+  for(const url of [null,'恩人来了-三人试玩.html','release/enren-v0.5.5.html']){
     if(url){await p.goto(pathToFileURL(url).href);await p.click('[data-action=skipSpin]')}
     const count=await p.evaluate(async()=>{
       clearTimeout(timer);
