@@ -49,6 +49,13 @@ function playCue(inst,kind,base,emphasis=false) {
     case 'draw':slip(0,-.12);tap(.075,282,.14);break;
     case 'shuffle':for(let i=0;i<7;i++)slip(i*.051,i%2?.4:-.4);tap(.38);break;
     case 'pick':tap(0,510,.16);bell(880,base+.024,.19,.08);break;
+    case 'wheelTick':tap(0,530,.095);break;
+    case 'wheelOne':case 'wheelTwo':case 'wheelThree':{
+      const hz={wheelOne:440,wheelTwo:554,wheelThree:659}[kind];
+      tap(0,190,.2);bell(hz,base,.54,.17);bell(hz*2,base+.045,.42,.065);
+      if(kind==='wheelThree')bell(880,base+.11,.6,.1);
+      break;
+    }
     case 'start':tap(0,230);chime([330,494,660],.068,.56,.16,.08);break;
     case 'turn':chime([587,880],.085,.42,.14);break;
     case 'choose':chime([660,784,988],.058,.32,.105);break;

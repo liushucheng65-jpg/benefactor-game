@@ -55,6 +55,9 @@ const before=await pages[2].evaluate(()=>mySeat);
 await pages[2].reload();
 await pages[2].waitForFunction(()=>!!game);
 assert.equal(await pages[2].evaluate(()=>mySeat),before);
+const lists=await Promise.all(pages.map(p=>p.evaluate(()=>game.patrons.join(','))));
+assert.equal(new Set(lists).size,1);
+await Promise.all(pages.map(p=>p.waitForSelector('.oracle[open]',{state:'hidden'})));
 await snap(pages[5],'sixmobile');await snap(a,'six');
 for(const p of pages) {
   assert.equal(await p.locator('.rivals section').count(),5);
@@ -92,7 +95,7 @@ await pages[3].click('#reset');await pages[3].click('[data-action="exit"]');
 await pages[3].waitForSelector('#nickname');
 await a.waitForFunction(()=>room.players.some(p=>p.bot));
 await click(pages[3],'practice');await pages[3].waitForFunction(()=>game&&game.people.length===3&&!room);
-await pages[3].click('#home');await pages[3].click('[data-action="exit"]');await pages[3].waitForSelector('#nickname');
+await pages[3].click('[data-action=skipSpin]');await pages[3].click('#home');await pages[3].click('[data-action="exit"]');await pages[3].waitForSelector('#nickname');
 assert.deepEqual(errors,[]);
 console.log('六浏览器建房、邀请、准备、重连、跨轮同步、离开托管和离线练习通过',summary[0]);
 }finally{await browser.close();server.close()}

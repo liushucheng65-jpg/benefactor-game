@@ -1,0 +1,30 @@
+dialog.oracle{width:min(440px,95vw);max-height:96dvh;text-align:center;padding:22px 24px 16px;overflow-x:hidden;border:1px solid #ccab6d;background:radial-gradient(ellipse at 50% 42%,#267164,#0d3333 62%,#092427);box-shadow:0 18px 70px #010f14af,inset 0 0 0 5px #0e2929,inset 0 0 0 6px #ffd99136}
+.oracle::backdrop{background:#031416d9;backdrop-filter:blur(8px)}
+.oracle .titlebar{justify-content:center;gap:14px;margin-bottom:3px}
+.oracle .titlebar:before,.oracle .titlebar:after{content:"";width:40px;height:1px;background:linear-gradient(90deg,transparent,#efc580)}
+.oracle .titlebar:after{transform:scaleX(-1)}
+.oracle .titlebar h2{font-size:24px;letter-spacing:2px;color:#ffdb98}
+.oracle p{font-size:13px;color:#b6d6ca}
+.dial{width:min(100%,350px,calc(96dvh - 234px));min-width:192px;margin:20px auto 13px;position:relative;filter:drop-shadow(0 8px 10px #02151777)}
+.dial svg{width:100%;display:block}
+.dial i{position:absolute;top:-3%;left:45%;width:10%;aspect-ratio:1;background:linear-gradient(110deg,#ffdf8c 46%,#ef9448 47%);clip-path:polygon(50% 0,100% 28%,50% 100%,0 28%)}
+.sector path{fill:#18524c;stroke:#c7ad708a;stroke-width:1}
+.sector:nth-of-type(even) path{fill:#113e3e}
+.sector circle{fill:#092d30;stroke:#bfaa71;stroke-width:1}
+.sector text{fill:#f4f0d6;text-anchor:middle;font-weight:700;font-size:14px}
+.sector .digit{fill:#ffd789;font:800 17px Arial}
+.sector.lit path{fill:#ffc76e}
+.sector.lit text:not(.digit){fill:#3e2417}
+.sector.lit circle{fill:#72351e;stroke:#fff2bd}
+.drawn{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.drawn div{display:flex;align-items:center;justify-content:center;gap:6px;min-height:46px;border-radius:9px;color:#a1bbb5;background:#061b2080;border:1px dashed #ffe1a34f;font-size:13px}
+.drawn .chosen{animation:revealName .34s both;background:linear-gradient(#fff0c4,#f8c67a);color:#432a17;border:1px solid #ffe7ac;font-size:15px;font-weight:800}
+.chosen b{font:900 18px Arial;color:#963d22}
+@keyframes revealName{0%{transform:scale(.76);opacity:.35}62%{transform:scale(1.08);box-shadow:0 0 22px #ffcb74aa}100%{transform:scale(1)}}
+.spinFoot{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:12px;font-size:13px;color:#cee2d9}
+.spinFoot button{padding:7px 12px}
+@media(max-width:420px){
+  dialog.oracle{padding:18px 14px 14px}
+  .drawn{gap:4px}.drawn .chosen{font-size:clamp(12px,3.4vw,14px);gap:3px}
+  .chosen b{font-size:16px}
+}

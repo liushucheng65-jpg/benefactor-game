@@ -3,6 +3,7 @@
 const NAMES = ['你', '小麦', '阿焰'];
 const CAST = ["谭涛","赤小兔","王师傅","瓦莉拉","春哥","方丈","墨衣","狗贼","啦啦啦","安德罗妮","神棍老师","驴鸽","衣锦夜行","戴佳伟"];
 const GOAL=200;
+const SPIN_MS=4800;
 // 按人名等概率抽取，不消耗牌堆。数组顺序即转盘的三次落点。
 function drawPatrons(random) {
   const pool=CAST.slice(0,13).map((_,value)=>value);
@@ -304,5 +305,5 @@ class Table {
     this.phase='turn';
   }
 }
-const Rules={GOAL,NAMES,CAST,drawPatrons,ACTIONS,makeDeck,actors,distinct,describe,clash,points,live,score,Table};
+const Rules={GOAL,SPIN_MS,NAMES,CAST,drawPatrons,ACTIONS,makeDeck,actors,distinct,describe,clash,points,live,score,Table};
 if(typeof module!=='undefined') module.exports=Rules;

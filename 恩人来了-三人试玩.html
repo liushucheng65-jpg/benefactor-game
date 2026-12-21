@@ -430,6 +430,36 @@ dialog .champion:before{content:"♛";font:34px Georgia;display:inline-block;mar
 @media(prefers-reduced-motion:reduce){
   .signalPaths,.hitFlare{display:none}
   #signal .seatMark{box-shadow:none;opacity:.9}
+}
+dialog.oracle{width:min(440px,95vw);max-height:96dvh;text-align:center;padding:22px 24px 16px;overflow-x:hidden;border:1px solid #ccab6d;background:radial-gradient(ellipse at 50% 42%,#267164,#0d3333 62%,#092427);box-shadow:0 18px 70px #010f14af,inset 0 0 0 5px #0e2929,inset 0 0 0 6px #ffd99136}
+.oracle::backdrop{background:#031416d9;backdrop-filter:blur(8px)}
+.oracle .titlebar{justify-content:center;gap:14px;margin-bottom:3px}
+.oracle .titlebar:before,.oracle .titlebar:after{content:"";width:40px;height:1px;background:linear-gradient(90deg,transparent,#efc580)}
+.oracle .titlebar:after{transform:scaleX(-1)}
+.oracle .titlebar h2{font-size:24px;letter-spacing:2px;color:#ffdb98}
+.oracle p{font-size:13px;color:#b6d6ca}
+.dial{width:min(100%,350px,calc(96dvh - 234px));min-width:192px;margin:20px auto 13px;position:relative;filter:drop-shadow(0 8px 10px #02151777)}
+.dial svg{width:100%;display:block}
+.dial i{position:absolute;top:-3%;left:45%;width:10%;aspect-ratio:1;background:linear-gradient(110deg,#ffdf8c 46%,#ef9448 47%);clip-path:polygon(50% 0,100% 28%,50% 100%,0 28%)}
+.sector path{fill:#18524c;stroke:#c7ad708a;stroke-width:1}
+.sector:nth-of-type(even) path{fill:#113e3e}
+.sector circle{fill:#092d30;stroke:#bfaa71;stroke-width:1}
+.sector text{fill:#f4f0d6;text-anchor:middle;font-weight:700;font-size:14px}
+.sector .digit{fill:#ffd789;font:800 17px Arial}
+.sector.lit path{fill:#ffc76e}
+.sector.lit text:not(.digit){fill:#3e2417}
+.sector.lit circle{fill:#72351e;stroke:#fff2bd}
+.drawn{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.drawn div{display:flex;align-items:center;justify-content:center;gap:6px;min-height:46px;border-radius:9px;color:#a1bbb5;background:#061b2080;border:1px dashed #ffe1a34f;font-size:13px}
+.drawn .chosen{animation:revealName .34s both;background:linear-gradient(#fff0c4,#f8c67a);color:#432a17;border:1px solid #ffe7ac;font-size:15px;font-weight:800}
+.chosen b{font:900 18px Arial;color:#963d22}
+@keyframes revealName{0%{transform:scale(.76);opacity:.35}62%{transform:scale(1.08);box-shadow:0 0 22px #ffcb74aa}100%{transform:scale(1)}}
+.spinFoot{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:12px;font-size:13px;color:#cee2d9}
+.spinFoot button{padding:7px 12px}
+@media(max-width:420px){
+  dialog.oracle{padding:18px 14px 14px}
+  .drawn{gap:4px}.drawn .chosen{font-size:clamp(12px,3.4vw,14px);gap:3px}
+  .chosen b{font-size:16px}
 }</style>
 </head>
 <body>
@@ -479,6 +509,7 @@ dialog .champion:before{content:"♛";font:34px Georgia;display:inline-block;mar
 const NAMES = ['你', '小麦', '阿焰'];
 const CAST = ["谭涛","赤小兔","王师傅","瓦莉拉","春哥","方丈","墨衣","狗贼","啦啦啦","安德罗妮","神棍老师","驴鸽","衣锦夜行","戴佳伟"];
 const GOAL=200;
+const SPIN_MS=4800;
 // 按人名等概率抽取，不消耗牌堆。数组顺序即转盘的三次落点。
 function drawPatrons(random) {
   const pool=CAST.slice(0,13).map((_,value)=>value);
@@ -780,7 +811,7 @@ class Table {
     this.phase='turn';
   }
 }
-const Rules={GOAL,NAMES,CAST,drawPatrons,ACTIONS,makeDeck,actors,distinct,describe,clash,points,live,score,Table};
+const Rules={GOAL,SPIN_MS,NAMES,CAST,drawPatrons,ACTIONS,makeDeck,actors,distinct,describe,clash,points,live,score,Table};
 if(typeof module!=='undefined') module.exports=Rules;</script>
   <script>'use strict';
 const botRules=typeof module!=='undefined'?require('./table.js'):Rules;
@@ -1075,6 +1106,13 @@ function playCue(inst,kind,base,emphasis=false) {
     case 'draw':slip(0,-.12);tap(.075,282,.14);break;
     case 'shuffle':for(let i=0;i<7;i++)slip(i*.051,i%2?.4:-.4);tap(.38);break;
     case 'pick':tap(0,510,.16);bell(880,base+.024,.19,.08);break;
+    case 'wheelTick':tap(0,530,.095);break;
+    case 'wheelOne':case 'wheelTwo':case 'wheelThree':{
+      const hz={wheelOne:440,wheelTwo:554,wheelThree:659}[kind];
+      tap(0,190,.2);bell(hz,base,.54,.17);bell(hz*2,base+.045,.42,.065);
+      if(kind==='wheelThree')bell(880,base+.11,.6,.1);
+      break;
+    }
     case 'start':tap(0,230);chime([330,494,660],.068,.56,.16,.08);break;
     case 'turn':chime([587,880],.085,.42,.14);break;
     case 'choose':chime([660,784,988],.058,.32,.105);break;
@@ -1387,6 +1425,87 @@ const effects=(()=>{
   return {reset,read,sample,endSample:()=>reset(cursor)};
 })();</script>
   <script>'use strict';
+// 服务器只发名单和剩余时间。根据已过时间直接定位指针，重连不补播旧落点。
+const wheel=(()=>{
+  let frame,end,active=false;
+  const step=360/13;
+  function disc(){
+    const a=Math.PI/13,x=149*Math.sin(a),y=149*Math.cos(a);
+    const wedge='M0 0 L'+(-x)+' '+(-y)+' A149 149 0 0 1 '+x+' '+(-y)+' Z';
+    const slices=CAST.slice(0,13).map((name,v)=>
+      '<g class="sector" transform="rotate('+step*v+')"><path d="'+wedge+'"/>'+
+      '<circle cy="-128" r="14"/><text y="-122" class="digit">'+v+'</text>'+
+      [...name].map((ch,i)=>'<text y="'+(-93+(4-name.length)*8+i*17)+'">'+ch+'</text>').join('')+'</g>').join('');
+    const studs=Array.from({length:26},(_,i)=>'<circle transform="rotate('+step*i/2+')" cy="-156" r="'+(i%2?2.6:1.4)+'" fill="#ffe5a7"/>').join('');
+    return '<div class="dial" aria-hidden="true"><svg viewBox="-166 -166 332 332">'+
+      '<g class="rotor"><circle r="162" fill="#163d3c" stroke="#e5b46a" stroke-width="3"/>'+studs+slices+
+      '<circle r="149" fill="none" stroke="#daa862" stroke-width="2"/></g>'+
+      '<circle r="37" fill="#103639" stroke="#fed489" stroke-width="3"/><circle r="30" stroke="#a98149" fill="#091f25"/>'+
+      '<path d="M0 -29L7 -7 24 0 7 7 0 29 -7 7 -24 0 -7 -7Z" fill="#f4c275"/>'+
+      '<path d="M0 -18L5 0 0 18 -5 0Z" fill="#174849"/><circle r="5" fill="#fff9c7"/></svg><i></i></div>';
+  }
+  function stop(){
+    active=false;
+    cancelAnimationFrame(frame);clearTimeout(end);
+  }
+  function finish(){
+    if(!active)return;
+    closeDialog();
+    schedule();
+  }
+  function start(remaining){
+    stop();
+    const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const duration=room?SPIN_MS:remaining;
+    const startAt=performance.now()-(duration-remaining);
+    const targets=game.patrons;
+    const slots=targets.map((_,i)=>'<div>第 '+(i+1)+' 位</div>').join('');
+    openDialog('尤格萨隆转盘','<p>从其余 13 位主播中选出本局的三位恩人</p>'+disc()+
+      '<div class="drawn" aria-live="polite">'+slots+'</div><div class="spinFoot"><span>任一位遇上戴佳伟就爆</span>'+
+      action('skipSpin','跳过动画','minor')+'</div>',true,'oracle');
+    active=true;
+    const rotor=modal.querySelector('.rotor'),wedges=rotor.querySelectorAll('.sector');
+    const slotsOut=modal.querySelectorAll('.drawn div');
+    let lastTick=-Infinity,previous,landed=0;
+    // 旋转方向一致，减速到选中扇区正中，短暂停留再起转。
+    const angles=[0];
+    for(const v of targets){
+      const from=angles.at(-1);
+      angles.push(from+360+(360-(from+v*step)%360)%360);
+    }
+    function paint(now,initial=false){
+      if(!active)return;
+      const progress=reduced?1:Math.min(1,(now-startAt)/duration);
+      const slot=Math.min(2,Math.floor(progress*4));
+      const pos=Math.min(1,Math.max(0,(progress*4-slot)/.84));
+      const angle=angles[slot]+(angles[slot+1]-angles[slot])*(1-(1-pos)**2.4);
+      rotor.setAttribute('transform','rotate('+angle+')');
+      const tick=Math.round(angle/step);
+      if(previous!==undefined&&previous!==tick&&pos<.94&&now-lastTick>68){
+        sound.cue('wheelTick');lastTick=now;
+      }
+      previous=tick;
+      const n=slot+(pos===1?1:0);
+      while(landed<n){
+        const v=targets[landed],label=slotsOut[landed];
+        wedges[v].classList.add('lit');
+        label.innerHTML='<b>'+v+'</b>'+CAST[v];
+        label.className='chosen';
+        if(!initial&&landed===n-1)sound.cue(['wheelOne','wheelTwo','wheelThree'][landed]);
+        landed++;
+      }
+      if(landed===3){
+        modal.querySelector('.spinFoot button').textContent='查看牌桌';
+        return;
+      }
+      frame=requestAnimationFrame(t=>paint(t));
+    }
+    paint(performance.now(),true);
+    end=setTimeout(finish,reduced?Math.min(remaining,1500):remaining);
+  }
+  return {start,stop,finish};
+})();</script>
+  <script>'use strict';
 const $=id=>document.getElementById(id);
 const modal=$('modal');
 const dots=['#68dabb','#aac6f3','#fab497','#dac2ff','#e9df98','#97ecfa'];
@@ -1517,7 +1636,11 @@ function openDialog(title,body,required=false,type='') {
   if(!modal.open)modal.showModal();
   modal.scrollTop=0;
 }
-function closeDialog() {if(modal.classList.contains('tutorial'))effects.endSample();modal.close();modal.replaceChildren()}
+function closeDialog() {
+  if(modal.classList.contains('tutorial'))effects.endSample();
+  if(modal.classList.contains('oracle'))wheel.stop();
+  modal.close();modal.replaceChildren();
+}
 function inspect(i) {
   const p=game.people[i];
   const summary=actors(p.row).reduce((v,c)=>v+c.value,0);
@@ -1654,8 +1777,10 @@ function newGame() {
   effects.reset();
   game=new Table();
   update();
+  wheel.start(fast?1650:SPIN_MS);
 }
 function dismiss() {
+  if(modal.classList.contains('oracle'))return wheel.finish();
   if(modal.dataset.required==='true')return;
   closeDialog();
   schedule();
@@ -1672,6 +1797,7 @@ document.addEventListener('click',e=>{
   const [cmd,val]=btn.dataset.action.split(':');
   if(modal.open&&!modal.contains(btn))return;
   switch(cmd) {
+    case 'skipSpin':wheel.finish();break;
     case 'lesson':lesson(+val);break;
     case 'stop':case 'single':if(human())play({kind:cmd});break;
     case 'inspect':inspect(+val);break;
@@ -1872,6 +1998,7 @@ const network=(()=>{
     if(changed) {
       if(modal.open&&(fresh||modal.dataset.required==='true'||prev?.game?.round!==game.round||ended))closeDialog();
       update();
+      if(fresh&&room.spinIn>0)wheel.start(room.spinIn);
     } else {
       if(game.phase==='round')roundClock();
       render();

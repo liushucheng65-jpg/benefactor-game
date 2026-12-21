@@ -15,6 +15,7 @@ await page.goto(pathToFileURL(path.resolve('恩人来了-三人试玩.html')).hr
 await page.evaluate(()=>document.fonts.ready);
 
 const snap=async name=>{if(process.env.PREVIEW)await page.screenshot({path:'tmp/pdfs/'+name+'.png'})};
+await page.click('[data-action=skipSpin]');
 await page.click('#learn');
 const original=await page.evaluate(()=>JSON.stringify(game));
 for(let i=1;i<8;i++)await page.click('[data-action="lesson:'+i+'"]');

@@ -2,6 +2,24 @@ const assert=require('node:assert/strict');
 const {createServer,roomsService}=require('../online/server.cjs');
 const {Table}=require('../src/table.js');
 const decide=require('../src/bots.js');
+// 抽签倒计时不因同步而改变，第一次发牌不能抢在转盘前。
+{
+  let t=0;
+  const {request,tick}=roomsService({clock:()=>t});
+  const a=request({op:'create',name:'甲'});
+  const b=request({op:'join',name:'乙',code:a.code});
+  const send=(seat,op='sync',opts={})=>request({code:a.code,token:seat.token,op,...opts});
+  const start=send(a,'start',{rev:send(b,'ready',{ready:true}).rev});
+  assert.ok(start.spinIn>3000);
+  t=start.spinIn-1;tick();
+  const back=send(b);
+  assert.equal(back.spinIn,1);
+  assert.deepEqual(back.game.patrons,start.game.patrons);
+  assert.equal(back.game.deck.length,114);
+  t++;tick();
+  assert.equal(send(b).spinIn,undefined);
+  assert.equal(send(b).game.deck.length,113);
+}
 // 结算中房主离线，剩余玩家无须确认，也不会重置 5 秒倒计时。
 {
   let now=0;

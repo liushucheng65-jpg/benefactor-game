@@ -97,6 +97,7 @@ await click('close');await click('ledger');
 assert.match(await page.locator('dialog').innerText(),/小麦 · 第 3 轮/);
 await click('close');await click('review');await click('new');
 console.log('打破七张限制、奖励与反超验证通过。');
+await click('skipSpin');
 await page.click('#speed');
 let steps=0;
 while(steps++<400){

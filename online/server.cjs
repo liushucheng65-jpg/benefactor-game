@@ -3,7 +3,7 @@ const http=require('node:http');
 const fs=require('node:fs');
 const path=require('node:path');
 const {randomBytes,randomInt}=require('node:crypto');
-const {Table}=require('../src/table.js');
+const {Table,SPIN_MS}=require('../src/table.js');
 const decide=require('../src/bots.js');
 
 function check(ok,message,status=400) {
@@ -28,6 +28,7 @@ function view(r,me,now) {
   if(r.host===me)data.claims=r.players.filter(p=>p.claim&&!p.claim.approved).map(p=>({id:p.claim.id,name:p.name}));
   // 只发送可见的牌和数量。选择「发现」前只有行动者知道候选。
   if(g) {
+    if(now<r.spinUntil)data.spinIn=r.spinUntil-now;
     if(g.phase==='round')data.nextIn=Math.max(0,r.nextAt-now);
     const {phase,round,turn,history,people,last,pending,tasks,deckSize,names,patrons}=g;
     data.game={phase,round,turn,history,people,last,pending,tasks,deckSize,names,patrons,
@@ -70,7 +71,7 @@ function roomsService({clock=Date.now,delay=1,roundPause=5000,grace=45000,lobbyG
         changed(r,now);
       }
       const g=r.game;
-      if(!g||!r.host||now<r.due)continue;
+      if(!g||!r.host||now<r.due||now<r.spinUntil)continue;
       if(g.phase==='round')g.begin();
       else if(g.phase==='draw')g.draw();
       else if(ai(r.players[g.turn])&&['turn','target','discover'].includes(g.phase))g.play(decide(g));
@@ -181,6 +182,8 @@ function roomsService({clock=Date.now,delay=1,roundPause=5000,grace=45000,lobbyG
         } else if(op==='start'&&!g) {
           check(r.players.length>=2&&r.players.every(x=>x===p||x.ready),'至少 2 人，且全员准备后才能开局');
           r.game=new Table(random,r.players.map(x=>x.name));
+          // 同桌只用一个截止时间，刷新、换房主、回座都不会延长转盘。
+          r.spinUntil=now+SPIN_MS*Math.min(1,delay);
           r.match++;
         } else if(op==='lobby'&&g?.phase==='over') {
           r.game=null;

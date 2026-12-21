@@ -129,7 +129,11 @@ function openDialog(title,body,required=false,type='') {
   if(!modal.open)modal.showModal();
   modal.scrollTop=0;
 }
-function closeDialog() {if(modal.classList.contains('tutorial'))effects.endSample();modal.close();modal.replaceChildren()}
+function closeDialog() {
+  if(modal.classList.contains('tutorial'))effects.endSample();
+  if(modal.classList.contains('oracle'))wheel.stop();
+  modal.close();modal.replaceChildren();
+}
 function inspect(i) {
   const p=game.people[i];
   const summary=actors(p.row).reduce((v,c)=>v+c.value,0);
@@ -266,8 +270,10 @@ function newGame() {
   effects.reset();
   game=new Table();
   update();
+  wheel.start(fast?1650:SPIN_MS);
 }
 function dismiss() {
+  if(modal.classList.contains('oracle'))return wheel.finish();
   if(modal.dataset.required==='true')return;
   closeDialog();
   schedule();
@@ -284,6 +290,7 @@ document.addEventListener('click',e=>{
   const [cmd,val]=btn.dataset.action.split(':');
   if(modal.open&&!modal.contains(btn))return;
   switch(cmd) {
+    case 'skipSpin':wheel.finish();break;
     case 'lesson':lesson(+val);break;
     case 'stop':case 'single':if(human())play({kind:cmd});break;
     case 'inspect':inspect(+val);break;

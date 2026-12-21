@@ -130,6 +130,7 @@ const network=(()=>{
     if(changed) {
       if(modal.open&&(fresh||modal.dataset.required==='true'||prev?.game?.round!==game.round||ended))closeDialog();
       update();
+      if(fresh&&room.spinIn>0)wheel.start(room.spinIn);
     } else {
       if(game.phase==='round')roundClock();
       render();
