@@ -58,12 +58,12 @@ const network=(()=>{
       '<section class="poster"><div class="kicker">2 – 6 人　 /　 200 分决胜</div>'+
       '<h1>再翻一张？</h1><p>同名会爆，戴佳伟除外。<br>开局转盘抽出三位恩人。</p>'+
       '<div class="fan" aria-hidden="true">'+[11,13,6].map(value=>face({kind:'cast',name:CAST[value],value})).join('')+'</div></section>'+
-      '<form id="entry" class="panel"><h2>联机大厅</h2>'+
+      '<form id="entry" class="panel"><div class="entryHead"><h2>联机大厅</h2><button type="button" data-net="teach">第一次玩？<b>先看教程 →</b></button></div>'+
       '<label for="nickname">你的昵称</label><input id="nickname" placeholder="取个名字吧" maxlength="8" autocomplete="nickname" required>'+
       '<button type="button" class="primary" data-net="create">创建房间</button>'+
       '<div class="or">加入房间 · 同网同名可申请回座</div>'+
       '<div class="join"><input id="code" aria-label="房间码" inputmode="numeric" placeholder="6 位房间码" maxlength="6" autocomplete="off"><button type="button" data-net="join" class="secondary">加入</button></div>'+
-      '<button type="button" class="practice" data-net="practice">单人练习　·　与两位电脑对战　→</button></form></div>'+
+      '<button type="button" class="practice" data-net="practice"><span>一个人玩？</span>人机练习 · 对战两位电脑 →</button></form></div>'+
       '<footer><a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener">苏ICP备2026094307号-2</a></footer>';
     $('nickname').value=store('name')||'';
     if(/^\d{6}$/.test(invite()))$('code').value=invite();
@@ -230,7 +230,8 @@ const network=(()=>{
       const btn=e.target.closest('[data-net]');
       if(!btn||btn.disabled)return;
       const op=btn.dataset.net;
-      if(op==='practice'){tableSeats(3);layout('local');newGame()}
+      if(op==='teach')lesson();
+      else if(op==='practice'){tableSeats(3);layout('local');newGame()}
       else if(op==='create'||op==='join')enter(op);
       else if(op==='copy'||op==='invite')copy(op==='invite');
       else if(op==='ready')send(op,{ready:!room.players[mySeat].ready});

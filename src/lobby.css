@@ -55,6 +55,10 @@ body:is([data-mode=home],[data-mode=lobby]){background:radial-gradient(ellipse a
 [data-mode=play] .rivals .who .ai{display:none}
 :is([data-seats="5"],[data-seats="6"]) .rivals [id^=seat]{padding-inline:3px;--w:clamp(48px,4.4vw,77px)}
 :is([data-seats="5"],[data-seats="6"]) .rivals .name{max-width:72%}
+@media(min-width:901px){
+  .fan{--w:clamp(108px,11.4vw,122px);height:54%}
+  .fan .card:not(.dai){bottom:20px}
+}
 @media(max-width:900px){
   .tools button{padding-inline:8px}
   .fan{--w:12.8vw;height:50%}
@@ -106,3 +110,10 @@ body:is([data-mode=home],[data-mode=lobby]){background:radial-gradient(ellipse a
 #requests strong{color:var(--gold)}
 #requests span{color:var(--sub);font-size:12px}
 #requests button[data-yes]{color:var(--ink);background:var(--green)}
+.entryHead{display:flex;justify-content:space-between;align-items:center;gap:4px;flex-wrap:wrap;margin-bottom:4px}
+.entryHead h2{margin:0}
+.entryHead button,.practice span{font-size:13px;font-weight:500;color:var(--sub);padding:6px 0}
+.entryHead b{color:var(--gold);margin-left:4px}
+.practice span{margin-right:6px}
+@media(max-width:370px){.entryHead button,.practice,.practice span{font-size:12px}}
+@media(min-width:701px) and (max-width:840px){.entryHead h2{font-size:21px}.entryHead button,.practice,.practice span{font-size:12px}}

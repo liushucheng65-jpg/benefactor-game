@@ -15,6 +15,10 @@ const {createServer}=require('../online/server.cjs'),{pathToFileURL}=require('no
   await snap('hall53');
   await p.setViewportSize({width:375,height:812});
   await snap('hallMobile53');
+  await p.click('[data-net=teach]');
+  assert.equal(await p.locator('.tutorial[open]').count(),1);
+  await p.click('[data-action="close"]');
+  assert.equal(await p.inputValue('#nickname'),'');
   await p.click('[data-net=practice]');
   await p.click('[data-action=skipSpin]');
   await p.evaluate(()=>clearTimeout(timer));
