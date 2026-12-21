@@ -116,6 +116,9 @@ const sound=(()=>{
     else if(!clock) {schedule();clock=setInterval(schedule,65)}
   }
   function label(){
+    const ready=enabled&&+sfx.value>0;
+    for(const button of samples.children)button.disabled=!ready;
+    status.textContent=ready?'点击即可试听':'音效已静音';
     const hear=enabled&&(+music.value||+sfx.value);
     mix.classList.toggle('muted',!hear);
     mix.querySelector('span').textContent=hear?'声音':'静音';
@@ -165,6 +168,30 @@ const sound=(()=>{
       duck.gain.setTargetAtTime(1,t+delay+(emphasisTime[kind]||.66),.24);
     }
   }
+  const samples=$id('samples'),status=$id('soundStatus');
+  const clips={freeze:'冻结',triple:'连翻三张',steal:'窃取',swap:'交换',drop:'弃牌',give:'转赠',minus:'减分',half:'除二',
+    meeting:'恩人相遇',boom:'同名爆炸',saved:'救场',win:'胜利'};
+  samples.innerHTML=Object.entries(clips).map(([key,title])=>{
+    const ink=signals.color(key);
+    return '<button data-listen="'+key+'" style="--inkTone:'+(ink||'var(--gold)')+'">'+
+      (ink?signals.icon(key):'')+title+'</button>';
+  }).join('');
+  let done;
+  samples.onclick=e=>{
+    const el=e.target.closest('button[data-listen]');
+    if(!el||el.disabled)return;
+    clearTimeout(done);
+    const key=el.dataset.listen;
+    samples.querySelector('.listening')?.classList.remove('listening');
+    el.classList.add('listening');
+    status.textContent='正在试听 · '+clips[key];
+    cue(key,0,!!signals.color(key));
+    if(key==='meeting')cue('boom',.41);
+    done=setTimeout(()=>{
+      el.classList.remove('listening');
+      status.textContent=enabled&&+sfx.value?'点击即可试听':'音效已静音';
+    },key==='win'?1990:900);
+  };
   label();
   function save(){
     try{

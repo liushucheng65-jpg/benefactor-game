@@ -60,3 +60,12 @@ dialog .champion:before{content:"♛";font:34px Georgia;display:inline-block;mar
 #mixer input[type=range]{display:block;appearance:none;width:100%;height:30px;margin:4px 0 0;cursor:pointer;background:linear-gradient(90deg,var(--green) var(--level),#fffbdf2b var(--level)) no-repeat center/100% 4px}
 #mixer input::-webkit-slider-thumb{appearance:none;width:16px;height:16px;background:var(--paper);border-radius:50%;box-shadow:0 0 0 4px #64dabc24}
 @media(max-width:460px){.nav:has(#speed:not([hidden])) #mix .meters{display:none}}
+.audition{border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;margin-top:10px;padding:15px 0 11px}
+.audition small{color:var(--sub);font-size:12px}
+#samples{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+#samples button{display:grid;justify-items:center;align-content:center;gap:5px;background:#071f2088;color:#e7f5f0;font-size:12px;padding:10px 0;border-radius:8px;border:1px solid var(--line)}
+#samples svg{width:21px;height:21px;color:var(--inkTone)}
+#samples button:hover:not(:disabled),#samples button.listening{border-color:var(--inkTone);color:var(--inkTone)}
+#samples button.listening{box-shadow:inset 0 -3px 0 var(--inkTone)}
+#samples button:disabled{opacity:.5}
+#mixer{overflow:auto;max-height:min(85dvh,calc(100dvh - 110px))}

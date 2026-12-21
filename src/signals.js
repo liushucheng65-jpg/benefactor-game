@@ -13,7 +13,7 @@ const signals=(()=>{
     half:['#e6b6ff','M4 16H28M14 7A2 2 0 1 1 18 7A2 2 0 1 1 14 7M14 25A2 2 0 1 1 18 25A2 2 0 1 1 14 25']
   };
   const icon=action=>'<svg viewBox="0 0 32 32" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="'+ink[action][1]+'"/></svg>';
-  const color=action=>ink[action][0];
+  const color=action=>ink[action]?.[0];
   let timer,active=null;
   function clear(){
     clearTimeout(timer);active=null;

@@ -55,6 +55,7 @@ const music=await page.evaluate(async()=>{
 assert.ok(music.every(m=>m.peak<1&&m.power>5));
 console.log('32 小节完整渲染通过，峰值',Math.max(...music.map(m=>m.peak)));
 await page.evaluate(()=>{clearTimeout(timer);window.beats=0;const play=tavern.play;tavern.play=(...args)=>{window.beats++;play(...args)}});
+await page.evaluate(()=>{if(modal.open)closeDialog()});
 await page.click('#mix');
 await page.waitForFunction(()=>window.beats>1);
 const setLevel=(key,n)=>page.locator('#'+key).evaluate((input,n)=>{
@@ -77,12 +78,19 @@ await page.waitForTimeout(930);
 assert.equal(await page.evaluate(()=>window.beats),mark);
 await setLevel('musicLevel',25);await setLevel('fxLevel',59);
 await page.waitForFunction(n=>window.beats>n,mark);
+const before=await page.evaluate(()=>JSON.stringify(game));
+await page.click('[data-listen=freeze]');
+assert.match(await page.locator('#soundStatus').innerText(),/正在试听.*冻结/);
+assert.equal(await page.locator('#samples button').count(),12);
+assert.equal(await page.evaluate(()=>JSON.stringify(game)),before);
 if(process.env.PREVIEW)await page.screenshot({path:'tmp/pdfs/mix.png'});
 await page.click('#audio');
 assert.equal(await page.textContent('#audio'),'恢复声音');
+assert.equal(await page.locator('#samples button:disabled').count(),12);
 await page.reload();
 assert.deepEqual(await page.evaluate(()=>['musicLevel','fxLevel','audio'].map(k=>localStorage.getItem('enren:'+k))),['25','59','off']);
 assert.equal(await page.locator('#mix span').innerText(),'静音');
+await page.evaluate(()=>{clearTimeout(timer);if(modal.open)closeDialog()});
 await page.setViewportSize({width:360,height:780});
 await page.click('#mix');
 const bounds=await page.locator('#mixer').boundingBox();

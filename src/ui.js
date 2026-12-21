@@ -308,5 +308,11 @@ $('speed').onclick=()=>{
   $('speed').textContent=(fast?'快速':'1× 速度');
   schedule();
 };
+$('mixer').addEventListener('beforetoggle',e=>{
+  // 单人练习期间试听时暂停电脑，联机牌桌仍由服务器推进。
+  if(room||!game)return;
+  if(e.newState==='open')clearTimeout(timer);
+  else schedule();
+});
 window.addEventListener('resize',fit);
 if(!webMode)newGame();
