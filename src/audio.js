@@ -64,7 +64,11 @@ function playCue(inst,kind,base,emphasis=false) {
     case 'plus':chime([523,784],.07,.36,.125);break;
     case 'double':chime([392,587,784,1175],.07,.52,.18);break;
     case 'chance':chime([494,740,988],.065,.72,.15);break;
-    case 'seven':chime([392,494,587,784,988],.074,.72,.18);tap(0);break;
+    case 'bond':tap(0,375,.16);chime([554,740,1109],.09,.53,.15);break;
+    case 'seven':
+      [330,392,494,587,660,784,988].forEach((f,i)=>bell(f,base+i*.078,.38,.115));
+      tap(.54,145,.35);chime([392,494,587,784],.036,1.05,.165,.54);
+      bell(1568,base+.82,.72,.08);break;
     case 'freeze':
       v('hiss',8100,1800,0,.6,.27,0,.05);
       [1568,2349,1976,1175,1318].forEach((hz,i)=>bell(hz,base+[.02,.06,.13,.2,.31][i],.75,.115,i%2?.36:-.36));
@@ -201,7 +205,7 @@ const sound=(()=>{
       updateClock();
     }catch{ return }
   }
-  const emphasisTime={meeting:.8,boom:1,saved:.76,seven:.91,win:2.2,turn:.4,choose:.43,round:.78};
+  const emphasisTime={meeting:.8,boom:1,saved:.76,bond:.55,seven:1.3,win:2.2,turn:.4,choose:.43,round:.78};
   function cue(kind,delay=0,emphasis=false){
     if(!enabled||!+sfx.value||!kit||ctx.state!=='running'||document.hidden)return;
     const t=ctx.currentTime;

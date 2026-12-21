@@ -23,17 +23,39 @@ const effects=(()=>{
     }
     return '<div class="sparks">'+result+'</div>';
   }
+  function celebrate({ids,values,who},reduced){
+    const awards=BONDS.filter(b=>ids.includes(b.id));
+    const [main,...extra]=awards,seven=main.id==='seven';
+    const cards=seven?values:main.pair;
+    const caption=seven?'七位不同主播':cards.map(v=>CAST[v]).join(' × ');
+    const fan=cards.map((v,i)=>{
+      const offset=i-(cards.length-1)/2;
+      return '<i style="--i:'+i+';--a:'+offset*(seven?12:19)+'deg;--dx:'+offset*(seven?67:98)+'%;--dy:'+offset*offset*4+'%"><b>'+v+'</b><span>'+CAST[v]+'</span></i>';
+    }).join('');
+    layer.className='bond '+main.id;
+    layer.style.setProperty('--impact',seven?'.54s':'.24s');
+    layer.innerHTML=(seven&&!reduced?'<div class="sunburst"></div><div class="ring"></div>'+particles(false,false):'')+
+      '<div class="award"><div class="bondHand">'+fan+'</div>'+
+      '<span>'+who+' · '+caption+'</span><div class="bondTitle"><strong>'+main.name+'</strong><b>+'+main.bonus+'</b></div>'+
+      (extra.length?'<em>同时达成 '+bondText(extra)+'　共 +'+bonusTotal(awards)+'</em>':'')+'</div>';
+    cue(seven?'seven':'bond');
+    return seven?2280:1500;
+  }
   function run() {
     if(busy||!queue.length)return;
     busy=true;
-    const {kind,first,second,saved,who}=queue.shift();
+    const item=queue.shift();
+    const {kind,first,second,saved,who}=item;
     const win=kind==='win',meet=kind==='meeting';
     const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
     const delay=reduced?0:meet?410:120;
     layer.className=kind+(saved?' saved':'');
     layer.style.setProperty('--impact',delay+'ms');
     layer.hidden=false;
-    if(win) {
+    let duration=win?2900:delay+1230;
+    if(kind==='bond') {
+      duration=celebrate(item,reduced);
+    } else if(win) {
       cue('win');
       layer.innerHTML=reduced?'':particles(true);
       const title=document.querySelector('#modal .reward');
@@ -49,7 +71,7 @@ const effects=(()=>{
         '<div class="impact"><span>'+subtitle+'</span><strong>'+title+'</strong><small>'+outcome+'</small></div></div>';
     }
     if(layer.showPopover)layer.showPopover();
-    end=setTimeout(()=>{hide();busy=false;run()},win?2900:delay+1230);
+    end=setTimeout(()=>{hide();busy=false;run()},duration);
   }
   function read(table) {
     const count=table.eventCount??table.events.length;
@@ -58,11 +80,11 @@ const effects=(()=>{
     if(diff<=0||document.hidden)return;
     // 网络重连不追播上一轮的声音，也不堆叠快速模式的一串翻牌声。
     const fresh=table.events.slice(-Math.min(diff,16)).filter(e=>e.round===table.round&&e.fx);
-    if(fresh.some(e=>e.fx.kind==='start'))signals.clear();
-    const hasHit=fresh.some(e=>['win','meeting','repeat'].includes(e.fx.kind));
+    if(fresh.some(e=>e.fx.kind==='start'))reset(count);
+    const hasHit=fresh.some(e=>['win','meeting','repeat','bond'].includes(e.fx.kind));
     let offset=0;
     for(const {fx,seat} of fresh) {
-      if(['win','meeting','repeat'].includes(fx.kind)) {
+      if(['win','meeting','repeat','bond'].includes(fx.kind)) {
         queue.push({...fx,who:table.names[seat]});continue;
       }
       if(fx.kind==='aid'){

@@ -14,7 +14,7 @@ await page.goto(pathToFileURL(path.resolve('恩人来了-三人试玩.html')).hr
 await page.evaluate(()=>document.fonts.ready);
 
 const rendered=await page.evaluate(async()=>{
-  const cues='draw shuffle pick start turn choose stop round plus double chance seven freeze triple steal swap give drop minus half meeting saved win boom'.split(' ');
+  const cues='draw shuffle pick start turn choose stop round plus double chance seven freeze triple steal swap give drop minus half meeting saved win boom wheelTick wheelOne wheelTwo wheelThree bond'.split(' ');
   const ctx=new OfflineAudioContext(2,24000*cues.length*3,24000);
   const inst=instruments(ctx,ctx.destination);
   cues.forEach((name,i)=>playCue(inst,name,i*3+.02,i>=12&&i<20));

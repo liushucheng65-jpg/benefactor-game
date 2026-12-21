@@ -394,6 +394,31 @@ dialog .champion:before{content:"♛";font:34px Georgia;display:inline-block;mar
 #samples button.listening{box-shadow:inset 0 -3px 0 var(--inkTone)}
 #samples button:disabled{opacity:.5}
 #mixer{overflow:auto;max-height:min(85dvh,calc(100dvh - 110px))}
+/* 两牌合拢，七牌展开。全屏层仅显示提醒，不能拦截牌桌操作。 */
+#fx.bond{--light:#a3f6dc;--fire:#27b895;--size:min(78px,17vw,13dvh);background:radial-gradient(ellipse min(95vw,410px) 225px at center,#031619f7 12%,#04191dc2 52%,transparent);animation:fadeFx 1.5s both}
+#fx.bond.seven{--light:#ffe199;--fire:#ef842a;background:radial-gradient(ellipse min(110vw,560px) min(52dvh,390px) at center,#221608f0,#0b1818d9 51%,transparent);animation-duration:2.28s}
+#fx.dogs{--light:#ffcdab;--fire:#eb7b48}
+#fx.six{--light:#cee0ff;--fire:#729cf9}
+#fx.luck{--light:#eacedf;--fire:#c27ae7}
+.award,.sunburst{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center}
+.sunburst{width:min(155vw,850px);aspect-ratio:1;border-radius:50%;background:repeating-conic-gradient(#ffbb473f 0 3deg,transparent 3deg 12deg,#ffecaa22 12deg 13deg,transparent 13deg 18deg);mask-image:radial-gradient(black 5%,transparent 68%);animation:radiate 2.2s .38s both}
+.award{width:100%;display:grid;justify-items:center;gap:7px;filter:drop-shadow(0 5px 8px #041316aa)}
+.bondHand{width:var(--size);height:calc(var(--size)*1.29);position:relative;margin-bottom:6px}
+.seven .bondHand{margin-bottom:calc(var(--size)*.34)}
+.bondHand i{position:absolute;inset:0;display:grid;align-content:center;gap:2px;border:2px solid #fff9df;border-radius:14%;color:#143437;background:linear-gradient(155deg,#fffdec,var(--light));box-shadow:inset 0 0 0 3px #23483b35,0 4px 14px #00171982,0 0 10px var(--fire);font-style:normal;transform:translate(var(--dx),var(--dy)) rotate(var(--a));animation:arrive .4s calc(var(--i)*.052s) cubic-bezier(.15,.85,.36,1.16) both}
+.bondHand b{font:900 calc(var(--size)*.48)/1 Arial}
+.bondHand span{font-size:calc(var(--size)*.2);font-weight:800}
+.seven .bondHand i{color:#6a300e}
+.award>span,.award>em{z-index:1;border:1px solid #fff3;border-radius:20px;padding:4px 15px;background:#082529f5;color:#fff6db;font-size:clamp(13px,3.6vw,16px);font-weight:700}
+.award>em{font-style:normal;background:#ffe4ac;color:#5e3215;animation:bondStamp .35s .83s both}
+.bondTitle{display:flex;align-items:center;gap:.25em;font-size:clamp(36px,9vw,56px);line-height:1.18;font-weight:950;color:var(--light);text-shadow:0 3px 0 #062324,0 0 25px var(--fire);animation:bondStamp .4s var(--impact) both}
+.bondTitle strong{font-weight:1000;letter-spacing:.04em;transform:skew(-7deg)}
+.bondTitle b{font:900 .77em Arial;color:#fffbe7}
+.seven .bondTitle{font-size:clamp(40px,13vw,86px);text-shadow:0 3px #a64f1c,0 6px #421d14,0 0 28px #ed8d2f}
+@keyframes arrive{from{opacity:0;transform:translate(calc(var(--dx)*1.8),-120%) rotate(calc(var(--a)*2)) scale(.42)}}
+@keyframes radiate{from{opacity:0;transform:translate(-50%,-50%) scale(.25)}30%{opacity:1}to{transform:translate(-50%,-50%) rotate(50deg)}}
+@keyframes bondStamp{0%{opacity:0;transform:scale(1.45)}58%{opacity:1;transform:scale(.94)}80%{transform:scale(1.04)}100%{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.sunburst{display:none}}
 #signal{position:fixed;inset:0;margin:0;padding:0;background:transparent;overflow:hidden;border:0;max-width:none;max-height:none;width:100%;height:100%;pointer-events:none;z-index:92;color:var(--spell);--life:1.93s;animation:clearSpell var(--life) both}
 #signal.signal-swap{--life:2.47s}
 #signal::backdrop{pointer-events:none;background:transparent}
@@ -1148,7 +1173,11 @@ function playCue(inst,kind,base,emphasis=false) {
     case 'plus':chime([523,784],.07,.36,.125);break;
     case 'double':chime([392,587,784,1175],.07,.52,.18);break;
     case 'chance':chime([494,740,988],.065,.72,.15);break;
-    case 'seven':chime([392,494,587,784,988],.074,.72,.18);tap(0);break;
+    case 'bond':tap(0,375,.16);chime([554,740,1109],.09,.53,.15);break;
+    case 'seven':
+      [330,392,494,587,660,784,988].forEach((f,i)=>bell(f,base+i*.078,.38,.115));
+      tap(.54,145,.35);chime([392,494,587,784],.036,1.05,.165,.54);
+      bell(1568,base+.82,.72,.08);break;
     case 'freeze':
       v('hiss',8100,1800,0,.6,.27,0,.05);
       [1568,2349,1976,1175,1318].forEach((hz,i)=>bell(hz,base+[.02,.06,.13,.2,.31][i],.75,.115,i%2?.36:-.36));
@@ -1285,7 +1314,7 @@ const sound=(()=>{
       updateClock();
     }catch{ return }
   }
-  const emphasisTime={meeting:.8,boom:1,saved:.76,seven:.91,win:2.2,turn:.4,choose:.43,round:.78};
+  const emphasisTime={meeting:.8,boom:1,saved:.76,bond:.55,seven:1.3,win:2.2,turn:.4,choose:.43,round:.78};
   function cue(kind,delay=0,emphasis=false){
     if(!enabled||!+sfx.value||!kit||ctx.state!=='running'||document.hidden)return;
     const t=ctx.currentTime;
@@ -1378,17 +1407,39 @@ const effects=(()=>{
     }
     return '<div class="sparks">'+result+'</div>';
   }
+  function celebrate({ids,values,who},reduced){
+    const awards=BONDS.filter(b=>ids.includes(b.id));
+    const [main,...extra]=awards,seven=main.id==='seven';
+    const cards=seven?values:main.pair;
+    const caption=seven?'七位不同主播':cards.map(v=>CAST[v]).join(' × ');
+    const fan=cards.map((v,i)=>{
+      const offset=i-(cards.length-1)/2;
+      return '<i style="--i:'+i+';--a:'+offset*(seven?12:19)+'deg;--dx:'+offset*(seven?67:98)+'%;--dy:'+offset*offset*4+'%"><b>'+v+'</b><span>'+CAST[v]+'</span></i>';
+    }).join('');
+    layer.className='bond '+main.id;
+    layer.style.setProperty('--impact',seven?'.54s':'.24s');
+    layer.innerHTML=(seven&&!reduced?'<div class="sunburst"></div><div class="ring"></div>'+particles(false,false):'')+
+      '<div class="award"><div class="bondHand">'+fan+'</div>'+
+      '<span>'+who+' · '+caption+'</span><div class="bondTitle"><strong>'+main.name+'</strong><b>+'+main.bonus+'</b></div>'+
+      (extra.length?'<em>同时达成 '+bondText(extra)+'　共 +'+bonusTotal(awards)+'</em>':'')+'</div>';
+    cue(seven?'seven':'bond');
+    return seven?2280:1500;
+  }
   function run() {
     if(busy||!queue.length)return;
     busy=true;
-    const {kind,first,second,saved,who}=queue.shift();
+    const item=queue.shift();
+    const {kind,first,second,saved,who}=item;
     const win=kind==='win',meet=kind==='meeting';
     const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
     const delay=reduced?0:meet?410:120;
     layer.className=kind+(saved?' saved':'');
     layer.style.setProperty('--impact',delay+'ms');
     layer.hidden=false;
-    if(win) {
+    let duration=win?2900:delay+1230;
+    if(kind==='bond') {
+      duration=celebrate(item,reduced);
+    } else if(win) {
       cue('win');
       layer.innerHTML=reduced?'':particles(true);
       const title=document.querySelector('#modal .reward');
@@ -1404,7 +1455,7 @@ const effects=(()=>{
         '<div class="impact"><span>'+subtitle+'</span><strong>'+title+'</strong><small>'+outcome+'</small></div></div>';
     }
     if(layer.showPopover)layer.showPopover();
-    end=setTimeout(()=>{hide();busy=false;run()},win?2900:delay+1230);
+    end=setTimeout(()=>{hide();busy=false;run()},duration);
   }
   function read(table) {
     const count=table.eventCount??table.events.length;
@@ -1413,11 +1464,11 @@ const effects=(()=>{
     if(diff<=0||document.hidden)return;
     // 网络重连不追播上一轮的声音，也不堆叠快速模式的一串翻牌声。
     const fresh=table.events.slice(-Math.min(diff,16)).filter(e=>e.round===table.round&&e.fx);
-    if(fresh.some(e=>e.fx.kind==='start'))signals.clear();
-    const hasHit=fresh.some(e=>['win','meeting','repeat'].includes(e.fx.kind));
+    if(fresh.some(e=>e.fx.kind==='start'))reset(count);
+    const hasHit=fresh.some(e=>['win','meeting','repeat','bond'].includes(e.fx.kind));
     let offset=0;
     for(const {fx,seat} of fresh) {
-      if(['win','meeting','repeat'].includes(fx.kind)) {
+      if(['win','meeting','repeat','bond'].includes(fx.kind)) {
         queue.push({...fx,who:table.names[seat]});continue;
       }
       if(fx.kind==='aid'){
@@ -1878,6 +1929,7 @@ function lesson(step=0) {
     '</p><div class="footer">'+(step?action('lesson:0','重学','minor'):'')+action('lesson:'+(step+1),button)+'</div>',false,'tutorial');
   if(step===2)effects.sample({kind:'meeting',first:13,second:hit});
   if(step===4||step===5)effects.sample({kind:'repeat',first:8,second:8,saved:step===4});
+  if(step===6)effects.sample({kind:'bond',ids:bonds(pack).map(b=>b.id),values:cards});
   if(step===7)effects.sample({kind:'win'});
 }
 $('learn').onclick=()=>lesson();

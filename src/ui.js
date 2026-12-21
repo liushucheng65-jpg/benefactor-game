@@ -344,6 +344,7 @@ function lesson(step=0) {
     '</p><div class="footer">'+(step?action('lesson:0','重学','minor'):'')+action('lesson:'+(step+1),button)+'</div>',false,'tutorial');
   if(step===2)effects.sample({kind:'meeting',first:13,second:hit});
   if(step===4||step===5)effects.sample({kind:'repeat',first:8,second:8,saved:step===4});
+  if(step===6)effects.sample({kind:'bond',ids:bonds(pack).map(b=>b.id),values:cards});
   if(step===7)effects.sample({kind:'win'});
 }
 $('learn').onclick=()=>lesson();
