@@ -102,3 +102,7 @@ body:is([data-mode=home],[data-mode=lobby]){background:radial-gradient(ellipse a
 .scores .kick{padding:4px 6px}
 .spot:has(.kick){gap:7px}
 .scores .name .nick{min-width:0}
+#requests>div{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:10px;padding:10px;background:#173c36;border-block:1px solid #4b7667}
+#requests strong{color:var(--gold)}
+#requests span{color:var(--sub);font-size:12px}
+#requests button[data-yes]{color:var(--ink);background:var(--green)}

@@ -45,6 +45,7 @@ const network=(()=>{
     effects.reset();
     if(auth&&store('recent')===auth.code)store('recent',null);
     lastPoll?.abort();lastPoll=null;
+    $('requests').hidden=true;$('requests').replaceChildren();
     auth=room=game=null;
     store('seat',null);mySeat=0;lastIds.clear();
     waiting=false;lost=false;
@@ -60,7 +61,7 @@ const network=(()=>{
       '<form id="entry" class="panel"><h2>联机大厅</h2>'+
       '<label for="nickname">你的昵称</label><input id="nickname" placeholder="取个名字吧" maxlength="8" autocomplete="nickname" required>'+
       '<button type="button" class="primary" data-net="create">创建房间</button>'+
-      '<div class="or">或加入好友的房间</div>'+
+      '<div class="or">加入房间 · 同网同名可申请回座</div>'+
       '<div class="join"><input id="code" aria-label="房间码" inputmode="numeric" placeholder="6 位房间码" maxlength="6" autocomplete="off"><button type="button" data-net="join" class="secondary">加入</button></div>'+
       '<button type="button" class="practice" data-net="practice">单人练习　·　与两位电脑对战　→</button></form></div>'+
       '<footer><a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener">苏ICP备2026094307号-2</a></footer>';
@@ -95,13 +96,23 @@ const network=(()=>{
         '<button class="primary" data-net="start" '+(!canStart?'disabled':'')+'>开始游戏</button>':
         '<button class="'+(ready?'secondary':'primary')+'" data-net="ready">'+(ready?'取消准备':'准备')+'</button>')+'</div></section>';
   }
+  function claims(items=[]){
+    $('requests').hidden=!items.length;
+    $('requests').innerHTML=items.map(x=>'<div><strong>「'+x.name+'」申请从同一网络的新浏览器回座</strong>'+
+      '<span>请核实本人后再同意</span><button class="minor" data-no="'+x.id+'">拒绝</button>'+
+      '<button class="minor" data-yes="'+x.id+'">同意回座</button></div>').join('');
+  }
+  $('requests').onclick=e=>{
+    const {yes,no}=e.target.dataset;
+    if(yes||no)send('reviewClaim',{id:yes||no,approve:!!yes});
+  };
   function applyState(next) {
     if(next.same||room&&next.rev<=room.rev){
       if(game?.phase==='round'&&next.nextIn!=null){room.nextIn=next.nextIn;roundClock()}
       return;
     }
     const prev=room;
-    room=next;mySeat=room.self;
+    room=next;mySeat=room.self;claims(room.claims);
     if(!next.game) {
       if(game&&modal.open)closeDialog();
       game=null;effects.reset();lastIds.clear();
@@ -149,6 +160,18 @@ const network=(()=>{
         soon=true;toast(next.error);return;
       }
       if(next.left){reset();return}
+      if(next.waiting){
+        if(next.claim){
+          auth={claim:next.claim,code:next.code};store('seat',auth);
+          store('name',extra.name);
+        }
+        if(!$('cancelClaim')){
+          hall.innerHTML='<section class="panel waiting"><h2>等待房主确认回座</h2>'+
+            '<p>房间 '+auth.code+' 内的同名玩家已离线。请告诉房主是你本人在换浏览器。申请 90 秒内有效。</p>'+
+            '<button class="minor" id="cancelClaim" data-net="cancelClaim">取消申请</button></section>';
+        }
+        lost=false;toast('');return;
+      }
       if(next.token) {
         auth={code:next.code,token:next.token};delete next.token;
         store('seat',auth);store('recent',auth.code);store('name',next.players[next.self].name);

@@ -25,6 +25,7 @@ function view(r,me,now) {
   const self=r.players.indexOf(me);
   const players=r.players.map(({id,name,ready,bot,away})=>({id,name,ready,bot,away}));
   const data={code:r.code,rev:r.rev,match:r.match,self,host:r.players.indexOf(r.host),players};
+  if(r.host===me)data.claims=r.players.filter(p=>p.claim&&!p.claim.approved).map(p=>({id:p.claim.id,name:p.name}));
   // 只发送可见的牌和数量。选择「发现」前只有行动者知道候选。
   if(g) {
     if(g.phase==='round')data.nextIn=Math.max(0,r.nextAt-now);
@@ -47,6 +48,7 @@ function roomsService({clock=Date.now,delay=1,roundPause=5000,grace=45000,lobbyG
     if(!r.players.includes(r.host)||ai(r.host)) r.host=r.players.find(p=>!ai(p))||null;
   };
   function depart(r,p) {
+    p.claim=null;
     if(!r.game) r.players.splice(r.players.indexOf(p),1);
     else {p.bot=true;p.token=null;p.away=false;p.retired=true;p.device=null;p.ip=null}
     elect(r);
@@ -57,6 +59,7 @@ function roomsService({clock=Date.now,delay=1,roundPause=5000,grace=45000,lobbyG
     for(const r of rooms.values()) {
       if(now-r.seen>=ttl){rooms.delete(r.code);continue}
       for(const p of [...r.players]) {
+        if(p.claim&&p.claim.until<=now){p.claim=null;changed(r,now)}
         if(p.bot||now-p.seen<grace)continue;
         if(!r.game&&now-p.seen>=lobbyGrace)depart(r,p);
         else if(!p.away){
@@ -91,18 +94,40 @@ function roomsService({clock=Date.now,delay=1,roundPause=5000,grace=45000,lobbyG
     const r=rooms.get(code);
     check(r,'房间不存在或已过期',404);
     // 新标签页只凭本机应用的私有凭证找回本人的座位。IP 改变不影响回座。
+    if(data.claim&&['sync','cancelClaim'].includes(op)) {
+      const owner=r.players.find(x=>x.claim&&x.claim.id===data.claim&&x.claim.device===device);
+      check(owner&&owner.away&&owner.claim.until>now,'回座申请已结束，请重新加入',410);
+      if(op==='cancelClaim'){
+        owner.claim=null;changed(r,now);return {left:true};
+      }
+      check(ip&&ip===owner.ip,'网络已切换，请用原浏览器回座',410);
+      if(!owner.claim.approved)return {waiting:true};
+      // 房主确认和申请设备核验同时通过后再转移，原浏览器失去控制权。
+      owner.token=randomBytes(24).toString('hex');
+      owner.device=device;
+    }
     const known=device&&r.players.find(x=>!x.bot&&x.device===device);
     if(known&&(op==='join'||op==='sync'&&!token)){
       r.seen=known.seen=now;
       known.ip=ip;
-      if(known.away){known.away=false;elect(r);changed(r,now)}
+      if(known.away){known.claim=null;known.away=false;elect(r);changed(r,now)}
       return {...view(r,known,now),token:known.token};
     }
     if(op==='join') {
-      check(!r.game,'对局已经开始，请等房主返回房间',409);
+      const name=nickname(data.name),former=r.players.find(x=>x.name===name);
+      if(former&&!former.bot&&ip&&device&&former.ip===ip){
+        check(former.away,'同名玩家仍在线。换浏览器回座请先关闭原页面，等 45 秒再试。',409);
+        check(r.host,'房主离线，请使用原浏览器回座',409);
+        check(!former.claim||former.claim.device===device,'这个座位已有人申请回座',409);
+        if(!former.claim){
+          former.claim={id:randomBytes(16).toString('hex'),until:now+90000,device};
+          changed(r,now);
+        }
+        return {code,claim:former.claim.id,waiting:true};
+      }
+      check(!r.game,'对局已经开始，请使用原浏览器回座',409);
       check(r.players.length<6,'房间已满，最多 6 人',409);
-      const name=nickname(data.name);
-      check(!r.players.some(p=>p.name===name),'房间里已有同名玩家，请换个昵称',409);
+      check(!former,'房间里已有同名玩家，请换个昵称',409);
       const p={...seat(name,now),device,ip};
       r.players.push(p);elect(r);
       r.seen=now;changed(r,now);
@@ -114,11 +139,17 @@ function roomsService({clock=Date.now,delay=1,roundPause=5000,grace=45000,lobbyG
     r.seen=p.seen=now;
     if(ip)p.ip=ip;
     if(device&&!p.device)p.device=device;
-    if(p.away) {p.away=false;elect(r);changed(r,now)}
+    if(p.away) {p.claim=null;p.away=false;elect(r);changed(r,now)}
     if(op==='sync')return rev===r.rev?{same:true}:view(r,p,now);
     if(op==='leave') {depart(r,p);changed(r,now);return {left:true}}
     const g=r.game;
-    if(op==='kick') {
+    if(op==='reviewClaim'){
+      check(p===r.host,'仅房主可以操作',403);
+      const owner=r.players.find(x=>x.claim&&x.claim.id===data.id);
+      check(owner?.away&&owner.claim.until>now,'原玩家已回来或申请已过期',409);
+      if(data.approve===true)owner.claim.approved=true;
+      else owner.claim=null;
+    } else if(op==='kick') {
       check(p===r.host,'仅房主可以操作',403);
       // 按不可复用的座位标识执行，避免确认期间有人退出造成下标错位。
       const target=r.players.find(x=>x.id===data.id);
