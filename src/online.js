@@ -82,7 +82,7 @@ const network=(()=>{
       if(!p)return '<div class="spot vacant"><i>+</i>等待加入</div>';
       return '<div class="spot"><span class="badge" style="background:'+dots[i]+'">'+(i+1)+'</span><b>'+p.name+(i===mySeat?'（你）':'')+'</b>'+
         (owner&&p.bot?'<button data-net="remove" data-index="'+i+'">移除电脑</button>':
-          '<small>'+(i===host?'房主':p.bot?'电脑':p.ready?'已准备':'未准备')+'</small>')+'</div>';
+          '<small>'+(i===host?'房主':p.bot?'电脑':p.ready?'已准备':'未准备')+'</small>'+kickButton(i))+'</div>';
     }).join('');
     hall.innerHTML='<section class="panel waiting"><div class="roomHead"><div><div class="kicker">房间码</div><strong>'+code+'</strong></div>'+
       '<button class="minor" data-net="copy">复制房间码</button><button class="secondary" data-net="invite">复制邀请链接</button></div>'+
@@ -134,7 +134,7 @@ const network=(()=>{
       const next=await result.json();
       if(id!==epoch)return;
       if(!result.ok) {
-        if(auth&&(result.status===404||sync&&result.status===403))reset();
+        if(auth&&(result.status===410||result.status===404||sync&&result.status===403))reset();
         soon=true;toast(next.error);return;
       }
       if(next.left){reset();return}
@@ -159,6 +159,26 @@ const network=(()=>{
         if(auth)poll=setTimeout(()=>send('sync'),soon?20:lost?1500:game?420:850);
       }
     }
+  }
+  function kickButton(i){
+    if(!room||room.host!==mySeat||i===mySeat||room.players[i].bot)return '';
+    const p=room.players[i];
+    return '<button class="kick" data-action="kick:'+p.id+'" aria-label="踢出'+p.name+'">踢出</button>';
+  }
+  let removal;
+  function confirmKick(id){
+    const target=room?.players.find(x=>x.id===id);
+    if(!target||room.host!==mySeat||target.bot||target===room.players[mySeat])return;
+    removal={id,match:room.match,playing:!!game};
+    const note=!game?'该玩家会回到大厅，空位可供其他人加入。':game.phase==='over'?
+      '该玩家会回到大厅，本局成绩保留。':'电脑将接手该座位，保留现有手牌和得分。';
+    openDialog('踢出「'+target.name+'」？','<p>'+note+'</p><div class="footer">'+
+      action('close','取消','minor')+action('kickNow','确认踢出','secondary removeNow')+'</div>',false,'removeSeat');
+  }
+  function kick(){
+    closeDialog();
+    send('kick',removal);
+    removal=null;
   }
   function confirmExit() {
     openDialog('离开房间？','<p>离开后将放弃这个座位，未结束的对局由电脑接手。刷新页面可以保留座位。</p><div class="footer">'+
@@ -190,6 +210,6 @@ const network=(()=>{
       send('sync');
     } else home();
   }
-  return {init,send,confirmExit,exit:()=>auth?send('leave'):reset()};
+  return {init,send,confirmExit,kickButton,confirmKick,kick,exit:()=>auth?send('leave'):reset()};
 })();
 if(webMode)network.init();

@@ -96,3 +96,9 @@ body:is([data-mode=home],[data-mode=lobby]){background:radial-gradient(ellipse a
   [data-mode=play] .footer{flex-wrap:wrap;gap:9px}
   [data-mode=play] .msg p{overflow-wrap:anywhere}
 }
+.spot .kick,.scores .kick{margin:0;white-space:nowrap;color:#ffb4a7;font-size:12px;border:1px solid #eaa69c4d;background:#481e1a38;border-radius:7px;padding:5px 8px;flex:none}
+:is(.spot,.scores) .kick:hover,.removeNow{background:#a33930;color:white;border-color:#e87a68}
+.removeSeat .footer{gap:12px}
+.scores .kick{padding:4px 6px}
+.spot:has(.kick){gap:7px}
+.scores .name .nick{min-width:0}

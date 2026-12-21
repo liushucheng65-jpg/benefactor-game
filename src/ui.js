@@ -99,7 +99,7 @@ function render() {
   const totals=game.totals();
   $('played').textContent='已结算 '+game.history.length+' 轮';
   $('totals').innerHTML=game.people.slice().sort((a,b)=>totals[b.i]-totals[a.i]).map(p=>
-    '<div class="scores '+(p.i===mySeat?'you':'')+'">'+playerName(p)+'<small>'+(room?(room.players[p.i].away?'托管':p.i===room.host?'房主':''):tags[p.i])+'</small><b>'+totals[p.i]+'</b></div>').join('');
+    '<div class="scores '+(p.i===mySeat?'you':'')+'">'+playerName(p)+'<small>'+(room?(room.players[p.i].away?'托管':p.i===room.host?'房主':''):tags[p.i])+'</small><b>'+totals[p.i]+'</b>'+(room?network.kickButton(p.i):'')+'</div>').join('');
   const top=game.bestRounds();
   $('peak').innerHTML='<span>单轮最高</span>'+(top.length?
     '<b>'+game.names[top[0].seat]+(top.length>1?'等':'')+' · '+top[0].points+' 分</b>':'<small>等待首轮结算</small>');
@@ -290,6 +290,8 @@ document.addEventListener('click',e=>{
     case 'review':review();break;
     case 'new':newGame();break;
     case 'lobby':network.send('lobby');break;
+    case 'kick':network.confirmKick(val);break;
+    case 'kickNow':network.kick();break;
     case 'exit':network.exit();break;
   }
 });

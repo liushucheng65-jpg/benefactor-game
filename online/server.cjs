@@ -15,7 +15,7 @@ function nickname(value) {
   return name;
 }
 const seat=(name,now,bot=false)=>({
-  name,token:bot?null:randomBytes(24).toString('hex'),bot,away:false,ready:bot,seen:now
+  name,id:randomBytes(9).toString('hex'),token:bot?null:randomBytes(24).toString('hex'),bot,away:false,ready:bot,seen:now
 });
 const ai=p=>p.bot||p.away;
 const random=()=>randomInt(0x100000000)/0x100000000;
@@ -23,7 +23,7 @@ const random=()=>randomInt(0x100000000)/0x100000000;
 function view(r,me,now) {
   const g=r.game;
   const self=r.players.indexOf(me);
-  const players=r.players.map(({name,ready,bot,away})=>({name,ready,bot,away}));
+  const players=r.players.map(({id,name,ready,bot,away})=>({id,name,ready,bot,away}));
   const data={code:r.code,rev:r.rev,match:r.match,self,host:r.players.indexOf(r.host),players};
   // 只发送可见的牌和数量。选择「发现」前只有行动者知道候选。
   if(g) {
@@ -48,7 +48,7 @@ function roomsService({clock=Date.now,delay=1,roundPause=5000,grace=45000,ttl=18
   };
   function depart(r,p) {
     if(!r.game) r.players.splice(r.players.indexOf(p),1);
-    else {p.bot=true;p.token=null;p.away=false}
+    else {p.bot=true;p.token=null;p.away=false;p.retired=true}
     elect(r);
     if(r.players.every(x=>x.bot)) rooms.delete(r.code);
   }
@@ -80,7 +80,7 @@ function roomsService({clock=Date.now,delay=1,roundPause=5000,grace=45000,ttl=18
       let id;
       do {id=String(randomInt(100000,1000000))} while(rooms.has(id));
       const host=seat(nickname(data.name),now);
-      const r={players:[host],host,code:id,game:null,match:0,seen:now,rev:1};
+      const r={players:[host],host,code:id,removed:new Set(),game:null,match:0,seen:now,rev:1};
       rooms.set(id,r);
       return {...view(r,host,now),token:host.token};
     }
@@ -96,6 +96,7 @@ function roomsService({clock=Date.now,delay=1,roundPause=5000,grace=45000,ttl=18
       r.seen=now;changed(r,now);
       return {...view(r,p,now),token:p.token};
     }
+    check(!r.removed.has(token),'你已被房主移出房间',410);
     const p=r.players.find(x=>token&&x.token===token);
     check(p,'座位已失效，请重新加入',403);
     r.seen=p.seen=now;
@@ -103,7 +104,16 @@ function roomsService({clock=Date.now,delay=1,roundPause=5000,grace=45000,ttl=18
     if(op==='sync')return rev===r.rev?{same:true}:view(r,p,now);
     if(op==='leave') {depart(r,p);changed(r,now);return {left:true}}
     const g=r.game;
-    if(op==='ready') {
+    if(op==='kick') {
+      check(p===r.host,'仅房主可以操作',403);
+      // 按不可复用的座位标识执行，避免确认期间有人退出造成下标错位。
+      const target=r.players.find(x=>x.id===data.id);
+      check(target&&target!==p&&!target.bot,'只能移出其他真人玩家');
+      check(data.match===r.match&&data.playing===!!g,'房间状态已变化，请重新确认',409);
+      r.removed.add(target.token);
+      if(r.removed.size>48)r.removed.delete(r.removed.values().next().value);
+      depart(r,target);
+    } else if(op==='ready') {
       check(!g&&p!==r.host&&typeof data.ready==='boolean','当前不能准备');
       p.ready=data.ready;
     } else {
@@ -129,7 +139,7 @@ function roomsService({clock=Date.now,delay=1,roundPause=5000,grace=45000,ttl=18
           r.match++;
         } else if(op==='lobby'&&g?.phase==='over') {
           r.game=null;
-          r.players=r.players.filter(x=>!x.away);
+          r.players=r.players.filter(x=>!x.away&&!x.retired);
           r.players.forEach(x=>x.ready=x.bot);
           r.players.splice(r.players.indexOf(p),1);
           r.players.unshift(p);
