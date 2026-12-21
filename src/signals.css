@@ -1,0 +1,42 @@
+#signal{position:fixed;inset:0;margin:0;padding:0;background:transparent;overflow:hidden;border:0;max-width:none;max-height:none;width:100%;height:100%;pointer-events:none;z-index:92;color:var(--spell);--life:1.93s;animation:clearSpell var(--life) both}
+#signal.signal-swap{--life:2.47s}
+#signal::backdrop{pointer-events:none;background:transparent}
+.signalPaths{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.signalPaths path{fill:none;stroke:currentColor;stroke-linecap:round}
+.track{stroke-width:2;stroke-dasharray:3 8;opacity:0;animation:spellTrail .98s var(--lag) both}
+.pulse{stroke:#fffbdd!important;stroke-width:5;stroke-dasharray:.13 .9;filter:drop-shadow(0 0 5px var(--spell)) drop-shadow(0 0 10px var(--spell));animation:castFlight .45s var(--lag) cubic-bezier(.48,.09,.42,.98) both}
+.seatMark{position:absolute;transform:translate(-50%,-50%);display:grid;place-items:center;border-radius:16px;box-shadow:inset 0 0 17px currentColor,0 0 12px currentColor;outline:2px solid;animation:landed 1.35s .26s both}
+.seatMark.source{color:var(--gold);animation-delay:0s;animation-duration:.72s}
+.signal-freeze .target{background:linear-gradient(135deg,#a5eeff6b,transparent 19% 81%,#e5feff75);box-shadow:inset 0 0 29px #7edaffbc,0 0 14px currentColor}
+.hitFlare,.hitFlare i{position:absolute;display:block;top:50%;left:50%}
+.hitFlare i{height:11px;width:4px;border-radius:2px;background:currentColor;animation:flickerOut .62s .31s both}
+.castNote{position:absolute;transform:translate(-50%,-50%);width:max-content;max-width:min(94vw,460px);background:linear-gradient(109deg,#133d3d,#0c2527 82%);border:1px solid var(--spell);border-radius:15px;padding:13px 21px 13px 15px;display:flex;align-items:center;gap:16px;box-shadow:0 13px 36px #051612ad,inset 0 0 14px #fff1;animation:noteIn .33s both;overflow:hidden}
+.castNote:after{position:absolute;content:"";top:0;bottom:0;left:0;background:currentColor;width:4px}
+.castSeal{width:51px;height:51px;flex:none;border-radius:50%;display:grid;place-items:center;border:1px solid;box-shadow:0 0 0 4px #fff1;background:#081f22;animation:sealIn .48s both}
+.castText{display:grid;gap:3px;min-width:0;line-height:1.36}
+.castText>div{display:flex;align-items:center;gap:9px}
+.castText b{font-size:14px;letter-spacing:.09em}
+.castText em{color:#341d0b;background:var(--gold);padding:2px 6px;border-radius:5px;font:800 11px var(--sans)}
+.castText strong{color:#fff9e7;font-size:18px;overflow-wrap:anywhere}
+.castText small{font-size:13px;color:#cbe1dd;overflow-wrap:anywhere}
+.logline .logAid{display:inline-block;font-size:11px;line-height:1.25;border-radius:4px;padding:2px 4px;margin:0 4px 0 0;border:1px solid currentColor}
+@keyframes clearSpell{0%,80%{opacity:1}100%{opacity:0}}
+@keyframes spellTrail{0%,100%{opacity:0}27%,52%{opacity:.83}}
+@keyframes castFlight{0%{stroke-dashoffset:.13;opacity:0}25%,84%{opacity:1}100%{stroke-dashoffset:-.99;opacity:0}}
+@keyframes landed{0%{opacity:0;transform:translate(-50%,-50%) scale(.92)}14%{opacity:1;transform:translate(-50%,-50%) scale(1.025)}38%{opacity:.7}65%{opacity:.86}100%{opacity:0}}
+@keyframes noteIn{from{opacity:0;transform:translate(-50%,-28%) scale(.8)}72%{transform:translate(-50%,-50%) scale(1.03)}}
+@keyframes flickerOut{from{transform:rotate(var(--a)) translateY(-5px)}to{transform:rotate(var(--a)) translateY(calc(-1 * var(--dist))) scale(.22);opacity:0}}
+@keyframes sealIn{from{transform:scale(.4) rotate(-40deg)}65%{transform:scale(1.12) rotate(5deg)}}
+@media(max-width:700px){
+  .castNote{gap:12px;padding:10px 13px}
+  .castSeal{height:38px;width:38px}
+  .castSeal svg{width:25px}
+  .castText strong{font-size:15px}
+  .castText small{font-size:12px}
+  .castText b{font-size:13px}
+  .seatMark{border-radius:11px}
+}
+@media(prefers-reduced-motion:reduce){
+  .signalPaths,.hitFlare{display:none}
+  #signal .seatMark{box-shadow:none;opacity:.9}
+}

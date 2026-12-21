@@ -356,7 +356,49 @@ dialog .champion:before{content:"♛";font:34px Georgia;display:inline-block;mar
 #mixer output{color:var(--green);font:700 14px/1 Arial}
 #mixer input[type=range]{display:block;appearance:none;width:100%;height:30px;margin:4px 0 0;cursor:pointer;background:linear-gradient(90deg,var(--green) var(--level),#fffbdf2b var(--level)) no-repeat center/100% 4px}
 #mixer input::-webkit-slider-thumb{appearance:none;width:16px;height:16px;background:var(--paper);border-radius:50%;box-shadow:0 0 0 4px #64dabc24}
-@media(max-width:460px){.nav:has(#speed:not([hidden])) #mix .meters{display:none}}</style>
+@media(max-width:460px){.nav:has(#speed:not([hidden])) #mix .meters{display:none}}
+#signal{position:fixed;inset:0;margin:0;padding:0;background:transparent;overflow:hidden;border:0;max-width:none;max-height:none;width:100%;height:100%;pointer-events:none;z-index:92;color:var(--spell);--life:1.93s;animation:clearSpell var(--life) both}
+#signal.signal-swap{--life:2.47s}
+#signal::backdrop{pointer-events:none;background:transparent}
+.signalPaths{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.signalPaths path{fill:none;stroke:currentColor;stroke-linecap:round}
+.track{stroke-width:2;stroke-dasharray:3 8;opacity:0;animation:spellTrail .98s var(--lag) both}
+.pulse{stroke:#fffbdd!important;stroke-width:5;stroke-dasharray:.13 .9;filter:drop-shadow(0 0 5px var(--spell)) drop-shadow(0 0 10px var(--spell));animation:castFlight .45s var(--lag) cubic-bezier(.48,.09,.42,.98) both}
+.seatMark{position:absolute;transform:translate(-50%,-50%);display:grid;place-items:center;border-radius:16px;box-shadow:inset 0 0 17px currentColor,0 0 12px currentColor;outline:2px solid;animation:landed 1.35s .26s both}
+.seatMark.source{color:var(--gold);animation-delay:0s;animation-duration:.72s}
+.signal-freeze .target{background:linear-gradient(135deg,#a5eeff6b,transparent 19% 81%,#e5feff75);box-shadow:inset 0 0 29px #7edaffbc,0 0 14px currentColor}
+.hitFlare,.hitFlare i{position:absolute;display:block;top:50%;left:50%}
+.hitFlare i{height:11px;width:4px;border-radius:2px;background:currentColor;animation:flickerOut .62s .31s both}
+.castNote{position:absolute;transform:translate(-50%,-50%);width:max-content;max-width:min(94vw,460px);background:linear-gradient(109deg,#133d3d,#0c2527 82%);border:1px solid var(--spell);border-radius:15px;padding:13px 21px 13px 15px;display:flex;align-items:center;gap:16px;box-shadow:0 13px 36px #051612ad,inset 0 0 14px #fff1;animation:noteIn .33s both;overflow:hidden}
+.castNote:after{position:absolute;content:"";top:0;bottom:0;left:0;background:currentColor;width:4px}
+.castSeal{width:51px;height:51px;flex:none;border-radius:50%;display:grid;place-items:center;border:1px solid;box-shadow:0 0 0 4px #fff1;background:#081f22;animation:sealIn .48s both}
+.castText{display:grid;gap:3px;min-width:0;line-height:1.36}
+.castText>div{display:flex;align-items:center;gap:9px}
+.castText b{font-size:14px;letter-spacing:.09em}
+.castText em{color:#341d0b;background:var(--gold);padding:2px 6px;border-radius:5px;font:800 11px var(--sans)}
+.castText strong{color:#fff9e7;font-size:18px;overflow-wrap:anywhere}
+.castText small{font-size:13px;color:#cbe1dd;overflow-wrap:anywhere}
+.logline .logAid{display:inline-block;font-size:11px;line-height:1.25;border-radius:4px;padding:2px 4px;margin:0 4px 0 0;border:1px solid currentColor}
+@keyframes clearSpell{0%,80%{opacity:1}100%{opacity:0}}
+@keyframes spellTrail{0%,100%{opacity:0}27%,52%{opacity:.83}}
+@keyframes castFlight{0%{stroke-dashoffset:.13;opacity:0}25%,84%{opacity:1}100%{stroke-dashoffset:-.99;opacity:0}}
+@keyframes landed{0%{opacity:0;transform:translate(-50%,-50%) scale(.92)}14%{opacity:1;transform:translate(-50%,-50%) scale(1.025)}38%{opacity:.7}65%{opacity:.86}100%{opacity:0}}
+@keyframes noteIn{from{opacity:0;transform:translate(-50%,-28%) scale(.8)}72%{transform:translate(-50%,-50%) scale(1.03)}}
+@keyframes flickerOut{from{transform:rotate(var(--a)) translateY(-5px)}to{transform:rotate(var(--a)) translateY(calc(-1 * var(--dist))) scale(.22);opacity:0}}
+@keyframes sealIn{from{transform:scale(.4) rotate(-40deg)}65%{transform:scale(1.12) rotate(5deg)}}
+@media(max-width:700px){
+  .castNote{gap:12px;padding:10px 13px}
+  .castSeal{height:38px;width:38px}
+  .castSeal svg{width:25px}
+  .castText strong{font-size:15px}
+  .castText small{font-size:12px}
+  .castText b{font-size:13px}
+  .seatMark{border-radius:11px}
+}
+@media(prefers-reduced-motion:reduce){
+  .signalPaths,.hitFlare{display:none}
+  #signal .seatMark{box-shadow:none;opacity:.9}
+}</style>
 </head>
 <body>
   <header class="nav">
@@ -771,6 +813,7 @@ function decide(game,random=Math.random) {
   return action;
 }
 if(typeof module!=='undefined') module.exports=decide;</script>
+  <div id="signal" popover="manual" role="status" aria-live="polite" hidden></div>
   <div id="fx" popover="manual" aria-hidden="true" hidden></div>
   <script>'use strict';
 // 《灯下再来一手》· D 小调，轻摇摆，32 小节。节拍由音频时钟驱动。
@@ -1039,6 +1082,102 @@ const sound=(()=>{
   return {cue};
 })();</script>
   <script>'use strict';
+// 出牌提示使用服务端记录的原始目标，即使牌已经移走，也能还原这一步。
+const signals=(()=>{
+  const layer=document.getElementById('signal');
+  const ink={
+    freeze:['#87e5ff','M16 2V30M4 9L28 23M4 23L28 9M12 5L16 9L20 5M12 27L16 23L20 27M5 14L10 13L9 8M23 24L22 19L27 18M5 18L10 19L9 24M23 8L22 13L27 14'],
+    triple:['#ffb068','M5 21L2 8L12 5M9 25L7 6L18 4L19 7M13 10L26 8L29 26L16 28ZM19 15Q24 12 23 17L21 18Q27 18 24 22Q22 24 20 22'],
+    steal:['#e1b4ff','M12 8V4H27V22H23M5 12L18 9L22 26L9 29ZM9 20L17 18M13 15L9 20L15 23'],
+    swap:['#aeceff','M4 10H27L21 4M28 22H5L11 28M21 16L27 10M11 16L5 22'],
+    give:['#83edb8','M4 12H28V17H4ZM6 17V28H26V17M16 12V28M16 12C0 12 8 -6 16 12C24 -6 32 12 16 12'],
+    drop:['#ffa28d','M7 10L9 28H23L25 10M4 8H28M12 8V4H20V8M13 15L19 22M19 15L13 22'],
+    minus:['#ff9084','M10 16H22M29 16A13 13 0 1 1 3 16A13 13 0 1 1 29 16Z'],
+    half:['#e6b6ff','M4 16H28M14 7A2 2 0 1 1 18 7A2 2 0 1 1 14 7M14 25A2 2 0 1 1 18 25A2 2 0 1 1 14 25']
+  };
+  const icon=action=>'<svg viewBox="0 0 32 32" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="'+ink[action][1]+'"/></svg>';
+  const color=action=>ink[action][0];
+  let timer,active=null;
+  function clear(){
+    clearTimeout(timer);active=null;
+    if(layer.hidePopover&&layer.matches(':popover-open'))layer.hidePopover();
+    layer.hidden=true;layer.replaceChildren();
+  }
+  function details(fx,seat,table,self){
+    const who=i=>i===self?'你':table.names[i];
+    const [a,b]=fx.targets;
+    const mine=fx.targets.includes(self)&&seat!==self;
+    const actor=who(seat),target=who(a);
+    const [first,second]=fx.cards;
+    const title=fx.action==='minus'?'减分':fx.action==='half'?'除二':fx.name;
+    const result={
+      freeze:'立即停牌，锁定 '+score(table.people[a])+' 分',
+      triple:'强制连翻 3 张，逐张结算',
+      minus:'得分 '+fx.name+' 分',
+      half:'主播点数 ÷2，向下取整',
+      drop:'弃掉 '+first,
+      give:'送出 '+first,
+      steal:'拿走 '+first,
+      swap:target+'的'+first+' ↔ '+who(b)+'的'+second
+    }[fx.action];
+    const route=fx.action==='swap'?actor+' 发起交换':actor+' → '+(seat===a?'自己':target);
+    const badge=mine?'<em>目标是你</em>':'';
+    return '<div class="castSeal">'+icon(fx.action)+'</div><div class="castText"><div><b>'+title+'</b>'+badge+
+      '</div><strong>'+route+'</strong><small>'+result+'</small></div>';
+  }
+  function box(i){
+    const node=document.getElementById('seat'+i);
+    const r=node.getBoundingClientRect(),who=node.querySelector('.who').getBoundingClientRect();
+    return {x:r.x+r.width/2,y:who.y+who.height/2,r};
+  }
+  function route(src,dst,curve,delay,back=false){
+    const {x,y}=src,dx=dst.x-x,dy=dst.y-y;
+    const mx=x+dx*.5-dy*curve,my=y+dy*.5+dx*curve;
+    const d='M'+x+' '+y+' Q'+mx+' '+my+' '+dst.x+' '+dst.y;
+    return '<g '+(back?'class="returning"':'')+' style="--lag:'+delay+'ms"><path d="'+d+'" class="track"/><path d="'+d+'" pathLength="1" class="pulse"/></g>';
+  }
+  function mark(p,kind) {
+    const {r}=p,w=Math.min(r.width-5,kind==='source'?215:475),h=Math.min(r.height-2,200);
+    const tag=kind==='target'?'<div class="hitFlare">'+Array.from({length:14},(_,i)=>
+      '<i style="--a:'+i*360/14+'deg;--dist:'+(36+i*23%45)+'px"></i>').join('')+'</div>':'';
+    return '<div class="seatMark '+kind+'" style="left:'+p.x+'px;top:'+(r.top+r.height*.5)+'px;width:'+w+'px;height:'+h+'px">'+tag+'</div>';
+  }
+  function draw(){
+    if(!active)return;
+    const {seat,fx,table,self,above}=active;
+    const from=box(seat),to=fx.targets.map(box);
+    const panel=document.getElementById('center').getBoundingClientRect();
+    const mid=panel.x+panel.width/2;
+    const y=above||document.getElementById('modal').open?68:Math.min(innerHeight-78,Math.max(70,panel.y+panel.height/2));
+    let paths='';
+    for(const p of to) {
+      if(p.x===from.x&&p.y===from.y)continue;
+      paths+=route(from,p,.24,0);
+      if(fx.action==='steal')paths+=route(p,from,.24,295,true);
+    }
+    if(fx.action==='swap'){
+      paths+=route(to[0],to[1],.27,260,true)+route(to[1],to[0],.27,260,true);
+    }
+    if(fx.action==='triple')paths+=route(from,to[0],.24,155)+route(from,to[0],.24,310);
+    const lines='<svg class="signalPaths" aria-hidden="true">'+paths+'</svg>';
+    const marks=(fx.targets.includes(seat)?'':mark(from,'source'))+to.map(p=>mark(p,'target')).join('');
+    layer.innerHTML=lines+marks+'<div class="castNote" style="left:'+mid+'px;top:'+y+'px">'+details(fx,seat,table,self)+'</div>';
+  }
+  function show(fx,seat,table,self,above=false) {
+    if(!ink[fx.action]||document.hidden)return;
+    clear();active={seat,fx,table,self,above};
+    layer.style.setProperty('--spell',color(fx.action));
+    layer.className='signal-'+fx.action;
+    layer.hidden=false;draw();
+    if(layer.showPopover)layer.showPopover();
+    timer=setTimeout(clear,fx.action==='swap'?2500:1950);
+  }
+  window.addEventListener('resize',draw);
+  window.addEventListener('scroll',clear,{passive:true});
+  document.addEventListener('visibilitychange',clear);
+  return {show,clear,color,icon};
+})();</script>
+  <script>'use strict';
 const effects=(()=>{
   const layer=document.getElementById('fx'),{cue}=sound;
   let cursor=0,busy=false,end,queue=[];
@@ -1047,7 +1186,7 @@ const effects=(()=>{
     layer.hidden=true;layer.replaceChildren();
   }
   function reset(index=0) {
-    clearTimeout(end);busy=false;queue=[];cursor=index;hide();
+    signals.clear();clearTimeout(end);busy=false;queue=[];cursor=index;hide();
   }
   function particles(win,saved) {
     const colors=win?['#fff2bf','#ffa955','#43edb2','#ffcf56','#f48473']:
@@ -1095,9 +1234,10 @@ const effects=(()=>{
     const count=table.eventCount??table.events.length;
     const diff=count-cursor;
     cursor=count;
-    if(diff<=0)return;
+    if(diff<=0||document.hidden)return;
     // 网络重连不追播上一轮的声音，也不堆叠快速模式的一串翻牌声。
     const fresh=table.events.slice(-Math.min(diff,16)).filter(e=>e.round===table.round&&e.fx);
+    if(fresh.some(e=>e.fx.kind==='start'))signals.clear();
     const hasHit=fresh.some(e=>['win','meeting','repeat'].includes(e.fx.kind));
     let offset=0;
     for(const {fx,seat} of fresh) {
@@ -1105,6 +1245,7 @@ const effects=(()=>{
         queue.push({...fx,who:table.names[seat]});continue;
       }
       if(fx.kind==='aid'){
+        signals.show(fx,seat,table,mySeat,hasHit||busy);
         cue(fx.action,0,fx.targets.includes(mySeat)&&seat!==mySeat);
         offset=.34;
       } else if(!busy&&!hasHit) {
@@ -1123,7 +1264,10 @@ const effects=(()=>{
       if(table.phase==='turn')cue('turn',offset);
       if(['target','discover'].includes(table.phase))cue('choose',offset);
     }
-    run();
+    if(hasHit&&fresh.some(e=>e.fx.kind==='aid')&&!busy){
+      busy=true;
+      end=setTimeout(()=>{busy=false;run()},390);
+    }else run();
   }
   function sample(fx) {
     if(busy){if(!document.querySelector('.tutorial[open]'))return;reset(cursor)}
@@ -1235,7 +1379,11 @@ function render() {
   const top=game.bestRounds();
   $('peak').innerHTML='<span>单轮最高</span>'+(top.length?
     '<b>'+game.names[top[0].seat]+(top.length>1?'等':'')+' · '+top[0].points+' 分</b>':'<small>等待首轮结算</small>');
-  $('log').innerHTML=game.events.slice(-120).reverse().map(e=>'<div class="logline '+(e.seat<0?'notice':'')+'" style="--dot:'+(dots[e.seat]||'#ffce79')+'">'+e.text+'</div>').join('');
+  $('log').innerHTML=game.events.slice(-120).reverse().map(e=>{
+    const aid=e.fx?.kind==='aid',mine=aid&&e.fx.targets.includes(mySeat)&&e.seat!==mySeat;
+    const badge=aid?'<span class="logAid" style="color:'+signals.color(e.fx.action)+'">'+(mine?'目标是你':e.fx.name)+'</span>':'';
+    return '<div class="logline '+(e.seat<0?'notice':'')+'" style="--dot:'+(dots[e.seat]||'#ffce79')+'"><div>'+badge+e.text+'</div></div>';
+  }).join('');
   $('log').scrollTop=0;
   lastIds=new Set(game.people.flatMap(p=>p.row.map(c=>c.id)));
   fit();

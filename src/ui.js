@@ -102,7 +102,11 @@ function render() {
   const top=game.bestRounds();
   $('peak').innerHTML='<span>单轮最高</span>'+(top.length?
     '<b>'+game.names[top[0].seat]+(top.length>1?'等':'')+' · '+top[0].points+' 分</b>':'<small>等待首轮结算</small>');
-  $('log').innerHTML=game.events.slice(-120).reverse().map(e=>'<div class="logline '+(e.seat<0?'notice':'')+'" style="--dot:'+(dots[e.seat]||'#ffce79')+'">'+e.text+'</div>').join('');
+  $('log').innerHTML=game.events.slice(-120).reverse().map(e=>{
+    const aid=e.fx?.kind==='aid',mine=aid&&e.fx.targets.includes(mySeat)&&e.seat!==mySeat;
+    const badge=aid?'<span class="logAid" style="color:'+signals.color(e.fx.action)+'">'+(mine?'目标是你':e.fx.name)+'</span>':'';
+    return '<div class="logline '+(e.seat<0?'notice':'')+'" style="--dot:'+(dots[e.seat]||'#ffce79')+'"><div>'+badge+e.text+'</div></div>';
+  }).join('');
   $('log').scrollTop=0;
   lastIds=new Set(game.people.flatMap(p=>p.row.map(c=>c.id)));
   fit();

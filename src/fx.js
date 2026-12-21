@@ -7,7 +7,7 @@ const effects=(()=>{
     layer.hidden=true;layer.replaceChildren();
   }
   function reset(index=0) {
-    clearTimeout(end);busy=false;queue=[];cursor=index;hide();
+    signals.clear();clearTimeout(end);busy=false;queue=[];cursor=index;hide();
   }
   function particles(win,saved) {
     const colors=win?['#fff2bf','#ffa955','#43edb2','#ffcf56','#f48473']:
@@ -55,9 +55,10 @@ const effects=(()=>{
     const count=table.eventCount??table.events.length;
     const diff=count-cursor;
     cursor=count;
-    if(diff<=0)return;
+    if(diff<=0||document.hidden)return;
     // 网络重连不追播上一轮的声音，也不堆叠快速模式的一串翻牌声。
     const fresh=table.events.slice(-Math.min(diff,16)).filter(e=>e.round===table.round&&e.fx);
+    if(fresh.some(e=>e.fx.kind==='start'))signals.clear();
     const hasHit=fresh.some(e=>['win','meeting','repeat'].includes(e.fx.kind));
     let offset=0;
     for(const {fx,seat} of fresh) {
@@ -65,6 +66,7 @@ const effects=(()=>{
         queue.push({...fx,who:table.names[seat]});continue;
       }
       if(fx.kind==='aid'){
+        signals.show(fx,seat,table,mySeat,hasHit||busy);
         cue(fx.action,0,fx.targets.includes(mySeat)&&seat!==mySeat);
         offset=.34;
       } else if(!busy&&!hasHit) {
@@ -83,7 +85,10 @@ const effects=(()=>{
       if(table.phase==='turn')cue('turn',offset);
       if(['target','discover'].includes(table.phase))cue('choose',offset);
     }
-    run();
+    if(hasHit&&fresh.some(e=>e.fx.kind==='aid')&&!busy){
+      busy=true;
+      end=setTimeout(()=>{busy=false;run()},390);
+    }else run();
   }
   function sample(fx) {
     if(busy){if(!document.querySelector('.tutorial[open]'))return;reset(cursor)}
