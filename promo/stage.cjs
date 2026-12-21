@@ -186,13 +186,13 @@ function dial(){
     }
   })
 }
-async function init(){
+async function init({screens=true}={}){
   for(let i=0;i<14;i++){
     const hd='output/imagegen/'+i+'.png';
     images[i]=await loadImage(fs.existsSync(hd)?hd:'assets/'+i+'.webp');
   }
   images.slam=await loadImage(fs.existsSync('output/imagegen/slam.png')?'output/imagegen/slam.png':'assets/slam.webp');
-  for(let key of ['play','lobby','full'])images[key]=await loadImage(dir+key+'.png');
+  if(screens)for(let key of ['play','lobby','full'])images[key]=await loadImage(dir+key+'.png');
   backgrounds.teal=mat('#227b65','#062629');backgrounds.red=mat('#d45320','#571525');
   backgrounds.navy=mat('#1f596b','#091a2f');backgrounds.purple=mat('#795393','#231c48');
   backs.main=texture(540,714,()=>{
