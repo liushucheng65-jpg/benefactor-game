@@ -1,0 +1,136 @@
+'use strict';
+// 原创合成音色。噪声源与牌局的随机数分离，离线单文件也能播放。
+function instruments(ctx,out) {
+  const noise=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate);
+  let seed=17;
+  const data=noise.getChannelData(0);
+  for(let i=0;i<data.length;i++){
+    seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+    data[i]=seed/2147483648-1;
+  }
+  function voice(type,hz,to,when,len,gain,pan=0,attack=.005) {
+    const amp=ctx.createGain(),t=Math.max(ctx.currentTime,when);
+    let src,pitch;
+    if(type==='noise'||type==='hiss'){
+      src=ctx.createBufferSource();src.buffer=noise;
+      const filter=ctx.createBiquadFilter();
+      filter.type=type==='noise'?'lowpass':'bandpass';
+      filter.Q.value=type==='noise'?.7:1.4;
+      src.connect(filter).connect(amp);pitch=filter.frequency;
+    } else {
+      src=ctx.createOscillator();src.type=type;
+      src.connect(amp);pitch=src.frequency;
+    }
+    pitch.setValueAtTime(hz,t);
+    if(to!==hz)pitch.exponentialRampToValueAtTime(to,t+len);
+    amp.gain.setValueAtTime(0,t);
+    amp.gain.linearRampToValueAtTime(gain,t+attack);
+    amp.gain.exponentialRampToValueAtTime(.0001,t+len);
+    if(pan&&ctx.createStereoPanner) {
+      const p=ctx.createStereoPanner();p.pan.value=pan;amp.connect(p).connect(out);
+    } else amp.connect(out);
+    src.start(t);src.stop(t+len+.01);
+  }
+  function bell(hz,t,len,vol,pan=0) {
+    voice('sine',hz,hz,t,len,vol,pan);
+    voice('sine',hz*2.014,hz*2,t,len*.52,vol*.29,pan);
+    voice('sine',hz*3.98,hz*3.98,t,len*.25,vol*.09,pan);
+  }
+  return {voice,bell};
+}
+function playCue(inst,kind,base,emphasis=false) {
+  const {voice,bell}=inst;
+  const v=(type,hz,to,at,dur,vol,pan,attack)=>voice(type,hz,to,base+at,dur,vol,pan,attack);
+  const chime=(notes,step,len,vol,start=0)=>notes.forEach((hz,i)=>bell(hz,base+start+i*step,len,vol));
+  const tap=(at,f=280,level=.22)=>{v('triangle',f,f*.44,at,.105,level);v('noise',2300,390,at,.054,level*.66)};
+  const slip=(at,pan=0)=>{v('hiss',1350,5200,at,.082,.17,pan,.018);v('hiss',4600,780,at+.042,.128,.21,pan)};
+  if(emphasis){v('sine',335,168,0,.24,.32);v('noise',490,103,0,.26,.21)}
+  switch(kind) {
+    case 'draw':slip(0,-.12);tap(.075,282,.14);break;
+    case 'shuffle':for(let i=0;i<7;i++)slip(i*.051,i%2?.4:-.4);tap(.38);break;
+    case 'pick':tap(0,510,.16);bell(880,base+.024,.19,.08);break;
+    case 'start':tap(0,230);chime([330,494,660],.068,.56,.16,.08);break;
+    case 'turn':chime([587,880],.085,.42,.14);break;
+    case 'choose':chime([660,784,988],.058,.32,.105);break;
+    case 'stop':tap(0,232,.28);tap(.065,356);bell(494,base+.07,.32,.12);break;
+    case 'round':chime([494,392,294],.13,.76,.16);break;
+    case 'plus':chime([523,784],.07,.36,.125);break;
+    case 'double':chime([392,587,784,1175],.07,.52,.18);break;
+    case 'chance':chime([494,740,988],.065,.72,.15);break;
+    case 'seven':chime([392,494,587,784,988],.074,.72,.18);tap(0);break;
+    case 'freeze':
+      v('hiss',8100,1800,0,.6,.27,0,.05);
+      [1568,2349,1976,1175,1318].forEach((hz,i)=>bell(hz,base+[.02,.06,.13,.2,.31][i],.75,.115,i%2?.36:-.36));
+      v('noise',3300,720,.215,.12,.37);break;
+    case 'triple':[0,.155,.31].forEach((at,i)=>{tap(at,245+85*i,.35);slip(at,i*.28-.28)});break;
+    case 'steal':
+      v('hiss',600,4800,0,.28,.35,-.45,.068);v('sine',285,790,0,.22,.2,.34);
+      tap(.21,320);chime([988,1318],.052,.34,.12,.22);break;
+    case 'swap':
+      v('triangle',330,784,0,.34,.21,-.55,.05);
+      v('triangle',784,330,.06,.34,.21,.55,.05);slip(0,-.45);slip(.1,.45);tap(.27);break;
+    case 'give':slip(0,.35);chime([440,554,659],.092,.45,.16,.04);break;
+    case 'drop':v('hiss',5600,360,.01,.35,.43,0,.022);tap(.21,167,.32);break;
+    case 'minus':v('triangle',392,196,0,.35,.21);tap(.14,231);tap(.26,181);break;
+    case 'half':v('hiss',3600,300,0,.26,.31);chime([494,247],.16,.48,.23);break;
+    case 'meeting':
+      v('triangle',130,630,0,.43,.26,-.6,.12);v('sine',780,100,.05,.38,.28,.6,.09);
+      v('hiss',320,4100,0,.44,.34,0,.29);break;
+    case 'saved':
+      chime([659,988,1318],.08,.84,.205);
+      v('hiss',4600,630,0,.52,.2);break;
+    case 'win':
+      [392,494,587,784,740,880,1175].forEach((f,i)=>{
+        const at=[0,.12,.24,.38,.62,.76,.92][i];
+        bell(f,base+at,i===6?1.5:.62,.19,i%2?.2:-.2);
+        v('triangle',f/2,f/2,at,.6,.21);
+      });
+      [98,147,196].forEach((f,i)=>v('sine',f,f,i*.46,.92,.28));break;
+    case 'boom':
+      v('sine',182,35,0,.79,.53);v('noise',3550,84,0,.86,.56);
+      v('triangle',130,34,.07,.58,.32);v('noise',920,108,.16,.8,.36);
+      for(let i=0;i<6;i++)tap(.12+i*.043,170+85*i,.13-i*.012);break;
+  }
+}
+const sound=(()=>{
+  const toggle=document.getElementById('audio');
+  let ctx,main,fxBus,kit,enabled=true;
+  try {enabled=localStorage.getItem('enren:audio')!=='off'}catch {}
+  function label(){
+    toggle.textContent=enabled?'音效开':'音效关';
+    toggle.setAttribute('aria-pressed',String(enabled));
+    if(main)main.gain.setTargetAtTime(enabled?1:0,ctx.currentTime,.012);
+  }
+  function unlock(){
+    if(!enabled||!window.AudioContext||document.hidden)return;
+    try{
+      if(!ctx) {
+        ctx=new AudioContext();
+        main=ctx.createGain();
+        const limit=ctx.createDynamicsCompressor();
+        limit.threshold.value=-10;limit.knee.value=6;limit.ratio.value=7;limit.attack.value=.002;limit.release.value=.18;
+        main.connect(limit).connect(ctx.destination);
+        fxBus=ctx.createGain();fxBus.gain.value=.65;fxBus.connect(main);
+        kit=instruments(ctx,fxBus);
+      }
+      if(ctx.state==='suspended'||ctx.state==='interrupted')ctx.resume().catch(()=>{});
+    }catch{ return }
+  }
+  function cue(kind,delay=0,emphasis=false){
+    if(!enabled||!kit||ctx.state!=='running'||document.hidden)return;
+    playCue(kit,kind,ctx.currentTime+delay,emphasis);
+  }
+  label();
+  toggle.onclick=()=>{
+    enabled=!enabled;
+    label();unlock();
+    try{localStorage.setItem('enren:audio',enabled?'on':'off')}catch {}
+    if(enabled)cue('turn');
+  };
+  window.addEventListener('pointerdown',unlock);
+  window.addEventListener('keydown',unlock);
+  document.addEventListener('click',e=>{
+    if(e.target.closest('[data-action^="target:"],[data-action^="pick:"],[data-action="undo"],[data-net="ready"]'))cue('pick');
+  });
+  return {cue};
+})();

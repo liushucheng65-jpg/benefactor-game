@@ -1,74 +1,7 @@
 'use strict';
-// 声音由振荡器和滤波噪声实时合成，音量只影响本游戏。
 const effects=(()=>{
-  const toggle=document.getElementById('audio'),layer=document.getElementById('fx');
-  let audio,bus,on=true,cursor=0,busy=false,end,queue=[];
-  try {on=localStorage.getItem('enren:audio')!=='off'}catch {}
-  function label() {
-    toggle.textContent=on?'音效开':'音效关';
-    toggle.setAttribute('aria-pressed',String(on));
-    if(bus)bus.gain.value=on?.45:0;
-  }
-  function unlock() {
-    if(!on||!window.AudioContext)return;
-    if(!audio) {
-      audio=new AudioContext();
-      bus=audio.createGain();bus.connect(audio.destination);label();
-    }
-    if(audio.state==='suspended')audio.resume().catch(()=>{});
-  }
-  label();
-  window.addEventListener('pointerdown',unlock);
-  window.addEventListener('keydown',unlock);
-  toggle.onclick=()=>{
-    on=!on;label();unlock();
-    try {localStorage.setItem('enren:audio',on?'on':'off')}catch {}
-    cue('saved');
-  };
-  function cue(kind,delay=0) {
-    if(!on||!audio||audio.state!=='running')return;
-    const base=audio.currentTime+delay;
-    function note(freq,to,at,duration,level,type='sine') {
-      const time=base+at,env=audio.createGain();
-      let src;
-      if(type==='noise') {
-        src=audio.createBufferSource();
-        src.buffer=audio.createBuffer(1,Math.ceil(duration*audio.sampleRate),audio.sampleRate);
-        const a=src.buffer.getChannelData(0);
-        // 音效不消耗发牌的随机数。
-        for(let i=0;i<a.length;i++)a[i]=Math.sin((i+63)*(i+17)*46.215);
-        const filter=audio.createBiquadFilter();
-        filter.type='lowpass';filter.frequency.setValueAtTime(freq,time);
-        filter.frequency.exponentialRampToValueAtTime(to,time+duration);
-        src.connect(filter).connect(env);
-      } else {
-        src=audio.createOscillator();src.type=type;
-        src.frequency.setValueAtTime(freq,time);
-        src.frequency.exponentialRampToValueAtTime(to,time+duration);
-        src.connect(env);
-      }
-      env.gain.setValueAtTime(.0001,time);
-      env.gain.exponentialRampToValueAtTime(level,time+.009);
-      env.gain.exponentialRampToValueAtTime(.0001,time+duration);
-      env.connect(bus);src.start(time);src.stop(time+duration+.02);
-    }
-    if(kind==='draw') {
-      note(4200,550,0,.095,.18,'noise');note(310,100,.04,.1,.15,'triangle');
-    } else if(kind==='meeting') {
-      note(180,670,0,.37,.29,'triangle');note(660,160,.08,.3,.25);
-      note(620,4600,0,.36,.22,'noise');
-    } else if(kind==='saved') {
-      [659,988,1318].forEach((f,i)=>note(f,f,i*.075,.44,.26));
-    } else if(kind==='win') {
-      [523,659,784,1047,988,1175,1568].forEach((f,i)=>{
-        const at=[0,.12,.24,.38,.62,.76,.92][i];
-        note(f,f,at,i===6?1.15:.45,.26,'triangle');note(f/2,f/2,at,.57,.18);
-      });
-    } else {
-      note(192,34,0,.67,.78);note(3250,85,0,.83,.64,'noise');
-      note(130,36,.07,.48,.37,'triangle');
-    }
-  }
+  const layer=document.getElementById('fx'),{cue}=sound;
+  let cursor=0,busy=false,end,queue=[];
   function hide() {
     if(layer.hidePopover&&layer.matches(':popover-open'))layer.hidePopover();
     layer.hidden=true;layer.replaceChildren();
@@ -123,10 +56,32 @@ const effects=(()=>{
     const diff=count-cursor;
     cursor=count;
     if(diff<=0)return;
-    for(const {fx,seat} of table.events.slice(-diff)) {
-      if(!fx)continue;
-      if(fx.kind==='draw') {if(!busy)cue('draw');continue}
-      if(['win','meeting','repeat'].includes(fx.kind))queue.push({...fx,who:table.names[seat]});
+    // 网络重连不追播上一轮的声音，也不堆叠快速模式的一串翻牌声。
+    const fresh=table.events.slice(-Math.min(diff,16)).filter(e=>e.round===table.round&&e.fx);
+    const hasHit=fresh.some(e=>['win','meeting','repeat'].includes(e.fx.kind));
+    let offset=0;
+    for(const {fx,seat} of fresh) {
+      if(['win','meeting','repeat'].includes(fx.kind)) {
+        queue.push({...fx,who:table.names[seat]});continue;
+      }
+      if(fx.kind==='aid'){
+        cue(fx.action,0,fx.targets.includes(mySeat)&&seat!==mySeat);
+        offset=.34;
+      } else if(!busy&&!hasHit) {
+        if(fx.kind==='draw') {
+          if(fx.source!=='pick')cue('draw');
+          const type=fx.card==='add'&&fx.value>0?'plus':fx.card;
+          if(['chance','plus','double'].includes(type))cue(type,.1);
+          offset=.13;
+        } else {
+          cue(fx.kind,offset);
+          offset+=.24;
+        }
+      }
+    }
+    if(!hasHit&&!busy&&table.turn===mySeat){
+      if(table.phase==='turn')cue('turn',offset);
+      if(['target','discover'].includes(table.phase))cue('choose',offset);
     }
     run();
   }
