@@ -5,7 +5,7 @@ const network=(()=>{
   let auth=null,poll,notice,waiting=false,lost=false,epoch=0,lastPoll,asleep=false;
   const store=(k,value)=>{
     try {
-      const db=k==='seat'?sessionStorage:localStorage;
+      const db=k==='seat'||k==='watch'?sessionStorage:localStorage;
       const key='enren:'+k;
       if(value===undefined)return JSON.parse(db.getItem(key));
       if(value===null)db.removeItem(key);
@@ -28,29 +28,46 @@ const network=(()=>{
     $('round').hidden=main.hidden;
     $('learn').hidden=playing;
     $('reset').hidden=main.hidden;
-    $('reset').textContent=playing?'离开房间':'重新开局';
+    $('reset').textContent=room?.spectating?'退出观战':playing?'离开房间':'重新开局';
     $('speed').hidden=$('home').hidden=!local;
     if(!playing) document.body.removeAttribute('data-seats');
     if(!main.hidden)hall.replaceChildren();
   }
   function tableSeats(n) {
     document.body.dataset.seats=n;
-    const rivals=document.querySelector('.rivals');
-    rivals.innerHTML=Array.from({length:n-1},(_,i)=>'<section id="seat'+((mySeat+i+1)%n)+'"></section>').join('');
-    document.querySelector('.felt>section:last-child').id='seat'+mySeat;
+    // 观众按座次看桌面，底部是 1 号位，不代入任何玩家身份。
+    const rivals=document.querySelector('.rivals'),bottom=room?.spectating?0:mySeat;
+    rivals.innerHTML=Array.from({length:n-1},(_,i)=>'<section id="seat'+((bottom+i+1)%n)+'"></section>').join('');
+    document.querySelector('.felt>section:last-child').id='seat'+bottom;
   }
   function reset() {
     clearTimeout(timer);clearTimeout(poll);epoch++;
     if(modal.open)closeDialog();
     effects.reset();
-    if(auth&&store('recent')===auth.code)store('recent',null);
+    if(!auth?.spectating){
+      if(auth&&store('recent')===auth.code)store('recent',null);
+      store('seat',null);
+    }
+    store('watch',null);
     lastPoll?.abort();lastPoll=null;
     $('requests').hidden=true;$('requests').replaceChildren();
     auth=room=game=null;
-    store('seat',null);mySeat=0;lastIds.clear();
+    mySeat=0;lastIds.clear();
     waiting=false;lost=false;
     history.replaceState(null,'',location.pathname);
     toast('');home();
+  }
+  function leaveWatch(message=''){
+    const code=auth.code;
+    reset();
+    $('code').value=code;
+    if(message)toast(message);
+  }
+  function offerWatch(code){
+    openDialog('对局已经开始','<p>房间 '+code+' 正在游戏中。观战可以看到公开牌列和分数，不占玩家座位。</p>'+
+      '<p class="hint">原玩家请用原浏览器回座。</p><div class="footer">'+action('close','取消','minor')+
+      '<button id="watchNow" class="primary">开始观战</button></div>');
+    $('watchNow').onclick=()=>{closeDialog();send('watch',{code})};
   }
   function home() {
     layout('home');
@@ -62,7 +79,8 @@ const network=(()=>{
       '<label for="nickname">你的昵称</label><input id="nickname" placeholder="取个名字吧" maxlength="8" autocomplete="nickname" required>'+
       '<button type="button" class="primary" data-net="create">创建房间</button>'+
       '<div class="or">加入房间 · 同网同名可申请回座</div>'+
-      '<div class="join"><input id="code" aria-label="房间码" inputmode="numeric" placeholder="6 位房间码" maxlength="6" autocomplete="off"><button type="button" data-net="join" class="secondary">加入</button></div>'+
+      '<div class="join"><input id="code" aria-label="房间码" inputmode="numeric" placeholder="6 位房间码" maxlength="6" autocomplete="off"><button type="button" data-net="join" class="secondary">加入</button>'+
+      '<button type="button" data-net="watch" class="minor" title="已开局的房间可直接观战，无需昵称">观战</button></div>'+
       '<button type="button" class="practice" data-net="practice"><span>一个人玩？</span>人机练习 · 对战两位电脑 →</button></form></div>'+
       '<footer><a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener">苏ICP备2026094307号-2</a></footer>';
     $('nickname').value=store('name')||'';
@@ -71,9 +89,9 @@ const network=(()=>{
   }
   function enter(op) {
     const name=$('nickname').value.trim(),code=$('code').value.trim();
-    if(!name){$('nickname').focus();return toast('先填一个昵称')}
-    if(op==='join'&&!/^\d{6}$/.test(code)){$('code').focus();return toast('请填写 6 位房间码')}
-    send(op,{name,code});
+    if(op!=='watch'&&!name){$('nickname').focus();return toast('先填一个昵称')}
+    if(op!=='create'&&!/^\d{6}$/.test(code)){$('code').focus();return toast('请填写 6 位房间码')}
+    send(op,op==='watch'?{code}:{name,code});
   }
   function lobby() {
     layout('lobby');
@@ -139,6 +157,7 @@ const network=(()=>{
   }
   async function send(op,extra={}) {
     const sync=op==='sync';
+    if(auth?.spectating&&!sync)return;
     if(sync&&asleep)return;
     if(waiting)return;
     if(!sync)waiting=true;
@@ -148,11 +167,16 @@ const network=(()=>{
     lastPoll?.abort();lastPoll=sync?abort:null;
     let soon=false;
     try {
+      const payload=auth?.spectating?{op:'watch',code:auth.code,rev:room?.rev,...extra}:{op,...auth,rev:room?.rev,...extra};
       const result=await fetch('./api',{method:'POST',headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({op,...auth,rev:room?.rev,...extra}),signal:abort.signal});
+        body:JSON.stringify(payload),signal:abort.signal});
       const next=await result.json();
       if(id!==epoch)return;
       if(!result.ok) {
+        if(op==='join'&&next.canWatch){toast('');offerWatch(extra.code);return}
+        if(auth?.spectating&&result.status===409){
+          leaveWatch('对局已结束，房间有空位时可加入');return;
+        }
         if(auth&&(result.status===410||result.status===404||sync&&result.status===403)){
           const code=auth.code;
           reset();
@@ -173,7 +197,15 @@ const network=(()=>{
         }
         lost=false;toast('');return;
       }
+      if(next.spectating&&!auth){
+        const name=$('nickname')?.value.trim();
+        if(name)store('name',name);
+        auth={code:next.code,spectating:true};
+        store('watch',auth.code);
+        history.replaceState(null,'',location.pathname+'?room='+auth.code);
+      }
       if(next.token) {
+        store('watch',null);
         auth={code:next.code,token:next.token};delete next.token;
         store('seat',auth);store('recent',auth.code);store('name',next.players[next.self].name);
         history.replaceState(null,'',location.pathname+'?room='+auth.code);
@@ -196,14 +228,14 @@ const network=(()=>{
     }
   }
   function kickButton(i){
-    if(!room||room.host!==mySeat||i===mySeat||room.players[i].bot)return '';
+    if(!room||room.spectating||room.host!==mySeat||i===mySeat||room.players[i].bot)return '';
     const p=room.players[i];
     return '<button class="kick" data-action="kick:'+p.id+'" aria-label="踢出'+p.name+'">踢出</button>';
   }
   let removal;
   function confirmKick(id){
     const target=room?.players.find(x=>x.id===id);
-    if(!target||room.host!==mySeat||target.bot||target===room.players[mySeat])return;
+    if(!target||room.spectating||room.host!==mySeat||target.bot||target===room.players[mySeat])return;
     removal={id,match:room.match,playing:!!game};
     const note=!game?'该玩家会回到大厅，空位可供其他人加入。':game.phase==='over'?
       '该玩家会回到大厅，本局成绩保留。':'电脑将接手该座位，保留现有手牌和得分。';
@@ -216,6 +248,7 @@ const network=(()=>{
     removal=null;
   }
   function confirmExit() {
+    if(room.spectating)return leaveWatch();
     openDialog('离开房间？','<p>离开后将放弃这个座位，未结束的对局由电脑接手。切到后台或用原浏览器重新打开都能保留座位。</p><div class="footer">'+
       action('close','留下','minor')+action('exit','离开房间')+'</div>');
   }
@@ -232,7 +265,7 @@ const network=(()=>{
       const op=btn.dataset.net;
       if(op==='teach')lesson();
       else if(op==='practice'){tableSeats(3);layout('local');newGame()}
-      else if(op==='create'||op==='join')enter(op);
+      else if(op==='create'||op==='join'||op==='watch')enter(op);
       else if(op==='copy'||op==='invite')copy(op==='invite');
       else if(op==='ready')send(op,{ready:!room.players[mySeat].ready});
       else if(op==='remove')send(op,{index:+btn.dataset.index});
@@ -253,16 +286,17 @@ const network=(()=>{
     window.addEventListener('pagehide',pause);
     window.addEventListener('pageshow',e=>{if(e.persisted)resume()});
     window.addEventListener('online',resume);
-    const saved=store('seat'),recent=store('recent');
+    const saved=store('seat'),recent=store('recent'),watch=store('watch');
     const previous=saved?.token&&(!invite()||invite()===saved.code)?saved:
+      watch&&invite()===watch?{code:watch,spectating:true}:
       recent&&(!invite()||invite()===recent)?{code:recent}:null;
     if(previous) {
       auth=previous;layout('lobby');
-      hall.innerHTML='<p>正在找回座位…</p><button class="minor" id="forget">回大厅</button>';
+      hall.innerHTML='<p>'+(auth.spectating?'正在恢复观战…':'正在找回座位…')+'</p><button class="minor" id="forget">回大厅</button>';
       $('forget').onclick=reset;
       send('sync');
     } else home();
   }
-  return {init,send,confirmExit,kickButton,confirmKick,kick,exit:()=>auth?send('leave'):reset()};
+  return {init,send,confirmExit,kickButton,confirmKick,kick,exit:()=>auth?.spectating?leaveWatch():auth?send('leave'):reset()};
 })();
 if(webMode)network.init();

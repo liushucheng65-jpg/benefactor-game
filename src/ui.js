@@ -77,7 +77,9 @@ function fit() {
 function center() {
   const sound='<i class="sound"><b></b><b></b><b></b><b></b><b></b></i>';
   const last=game.last;
-  const draw='<button class="deck" data-action="single" aria-label="从混合牌堆翻牌" '+(human()?'':'disabled')+'>'+
+  const deckAction=room?.spectating?'disabled aria-label="混合牌堆余量"':
+    'data-action="single" aria-label="从混合牌堆翻牌" '+(human()?'':'disabled');
+  const draw='<button class="deck" '+deckAction+'>'+
     '<span class="deckText"><small>混合牌堆</small><b>余 '+game.deck.length+' 张</b><small>'+(human()?'点击翻牌':'共 '+game.deckSize+' 张')+'</small></span>'+
     '<span class="back">'+sound+'</span></button>';
   const shown=last?face(last.card):'<div class="slot">?</div>';
@@ -99,9 +101,10 @@ function bar() {
   if(playing&&activeBonds(p).length)sub='已含羁绊 '+bonusTotal(activeBonds(p))+' 分，点牌列查看明细。';
   if(game.phase==='draw' && game.tasks[0].source==='deal')title='正在发起始牌';
   if(mustChoose())title='请处理'+(game.pending?.name||'发现');
-  if(!live(p)&&!finished)title='你已'+(p.state==='bust'?'爆炸':'锁分')+' · 正在观战';
+  if(room?.spectating)title='观战中 · '+(game.phase==='over'?'全局结束':title);
+  else if(!live(p)&&!finished)title='你已'+(p.state==='bust'?'爆炸':'锁分')+' · 正在观战';
   if(game.phase==='round')sub='<span class="nextIn">'+countText()+'</span>';
-  const buttons=finished?action('review','本轮结算'):
+  const buttons=finished?action('review','本轮结算'):room?.spectating?action('ledger','得分记录','secondary'):
     mustChoose()?action('resume','继续选牌'):action('single','翻一张','primary',!playing)+action('stop','停牌 · '+score(p)+' 分','secondary',!playing);
   $('bar').innerHTML='<div class="quickPatrons">本局恩人'+$('patrons').innerHTML+'</div><div class="msg"><i></i><div><b>'+title+'</b><p>'+sub+'</p></div></div><div class="buttons">'+buttons+'</div>';
 }
@@ -241,7 +244,7 @@ function review(historyOnly=false) {
   const board=peak+'<div class="scrollTable"><table>'+line('轮次',game.names,'th')+line('总分',totals)+
     game.history.map((h,i)=>line(i+1,h)).reverse().join('')+'</table></div>';
   const next=!over?'<strong class="nextIn">'+countText()+'</strong>':!room?action('new','再玩一局'):
-    mySeat===room.host?action('lobby','返回房间'):'<small>等待房主返回房间</small>';
+    room.spectating?action('exit','退出观战'):mySeat===room.host?action('lobby','返回房间'):'<small>等待房主返回房间</small>';
   openDialog(title,head+board+'<div class="footer">'+action('close','查看牌桌','minor')+
     (historyOnly?'':next)+'</div>',false,historyOnly?'':'settlement');
 }
