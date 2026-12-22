@@ -23,9 +23,10 @@ const random=()=>randomInt(0x100000000)/0x100000000;
 function view(r,me,now) {
   const g=r.game;
   const self=r.players.indexOf(me);
-  const players=r.players.map(({id,name,ready,bot,away})=>({id,name,ready,bot,away}));
+  const players=r.players.map(({id,name,ready,bot,away})=>me?{id,name,ready,bot,away}:{name,ready,bot,away});
   const data={code:r.code,rev:r.rev,match:r.match,self,host:r.players.indexOf(r.host),players};
-  if(r.host===me)data.claims=r.players.filter(p=>p.claim&&!p.claim.approved).map(p=>({id:p.claim.id,name:p.name}));
+  if(!me)data.spectating=true;
+  else if(r.host===me)data.claims=r.players.filter(p=>p.claim&&!p.claim.approved).map(p=>({id:p.claim.id,name:p.name}));
   // 只发送可见的牌和数量。选择「发现」前只有行动者知道候选。
   if(g) {
     if(now<r.spinUntil)data.spinIn=r.spinUntil-now;
@@ -33,7 +34,7 @@ function view(r,me,now) {
     const {phase,round,turn,history,people,last,pending,tasks,deckSize,names,patrons}=g;
     data.game={phase,round,turn,history,people,last,pending,tasks,deckSize,names,patrons,
       deck:{length:g.deck.length},trash:{length:g.trash.length},
-      options:turn===self?g.options:[],events:g.events.slice(-120),eventCount:g.events.length};
+      options:me&&turn===self?g.options:[],events:g.events.slice(-120),eventCount:g.events.length};
   }
   return data;
 }
@@ -94,6 +95,11 @@ function roomsService({clock=Date.now,delay=1,roundPause=5000,grace=45000,lobbyG
     }
     const r=rooms.get(code);
     check(r,'房间不存在或已过期',404);
+    // 观战只读取公开快照，不分配座位、续期、确认设备或推进游戏。
+    if(op==='watch'){
+      check(r.game,'房间正在等待开局，开始后可观战',409);
+      return rev===r.rev?{same:true}:view(r,null,now);
+    }
     // 新标签页只凭本机应用的私有凭证找回本人的座位。IP 改变不影响回座。
     if(data.claim&&['sync','cancelClaim'].includes(op)) {
       const owner=r.players.find(x=>x.claim&&x.claim.id===data.claim&&x.claim.device===device);
@@ -126,7 +132,7 @@ function roomsService({clock=Date.now,delay=1,roundPause=5000,grace=45000,lobbyG
         }
         return {code,claim:former.claim.id,waiting:true};
       }
-      check(!r.game,'对局已经开始，请使用原浏览器回座',409);
+      if(r.game)throw Object.assign(Error('对局已经开始，可选择观战或用原浏览器回座'),{status:409,canWatch:true});
       check(r.players.length<6,'房间已满，最多 6 人',409);
       check(!former,'房间里已有同名玩家，请换个昵称',409);
       const p={...seat(name,now),device,ip};
@@ -270,7 +276,7 @@ function createServer(opts={}) {
       send(result);
     } catch(error) {
       if(!error.status)console.error(error.message);
-      send({error:error.status?error.message:'服务暂时不可用'},error.status||500);
+      send({error:error.status?error.message:'服务暂时不可用',canWatch:error.canWatch},error.status||500);
     }
   });
   server.requestTimeout=10000;

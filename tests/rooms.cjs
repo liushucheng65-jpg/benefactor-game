@@ -73,6 +73,8 @@ assert.throws(()=>send(host,'start',{rev:1}));
 assert.throws(()=>request({op:'join',code,name:'<img>'}));
 assert.throws(()=>request({op:'join',code,name:'林'}));
 const players=[host,...[1,2,3,4,5].map(i=>request({op:'join',code,name:'来客'+i}))];
+const watch=rev=>request({op:'watch',code,rev});
+assert.throws(()=>watch(),/等待开局/);
 assert.equal(new Set(players.map(x=>x.token)).size,6);
 assert.throws(()=>request({op:'join',code,name:'第七人'}),/满/);
 assert.throws(()=>send(host,'start',{rev:6}),/准备/);
@@ -85,7 +87,18 @@ const roster=[...state.game.patrons];
 assert.equal(new Set(roster).size,3);
 for(const p of players)assert.deepEqual(send(p).game.patrons,roster);
 assert.ok(!JSON.stringify(state).includes('token'));
-assert.throws(()=>request({op:'join',code,name:'路人'}),/已经开始/);
+assert.throws(()=>request({op:'join',code,name:'路人'}),e=>e.canWatch&&e.status===409&&/已经开始/.test(e.message));
+const audience=watch();
+assert.equal(audience.spectating,true);
+assert.equal(audience.self,-1);
+assert.equal(audience.players.length,6);
+assert.ok(!audience.players.some(p=>'id' in p||'token' in p||'device' in p||'ip' in p));
+assert.ok(!('token' in audience||'claims' in audience));
+assert.deepEqual(watch(state.rev),{same:true});
+for(const op of ['move','kick','ready','lobby','start','leave','reviewClaim']){
+  assert.throws(()=>request({op,code,rev:state.rev,spectating:true,move:{kind:'stop'}}),e=>e.status===403);
+}
+assert.equal(send(host).rev,state.rev);
 let steps=0;
 while(state.game.phase!=='over') {
   const {rev,game}=state;
@@ -109,6 +122,13 @@ while(state.game.phase!=='over') {
     assert.throws(()=>send(p,'move',{rev,move}),/同步/);
   }
   state=send(host);
+  const spectator=watch(rev);
+  assert.deepEqual(spectator.game.options,[]);
+  assert.deepEqual(spectator.game.deck,{length:state.game.deck.length});
+  assert.deepEqual(spectator.game.history,state.game.history);
+  assert.deepEqual(spectator.game.people,state.game.people);
+  assert.equal(spectator.nextIn,state.nextIn);
+  assert.equal(spectator.game.phase,state.game.phase);
   assert.deepEqual(state.game.patrons,roster);
   assert.equal(state.rev,rev+1);
   for(const p of players.slice(1))assert.deepEqual(send(p).game.history,state.game.history);
@@ -117,6 +137,7 @@ while(state.game.phase!=='over') {
 assert.ok(Math.max(...Table.prototype.totals.call(state.game))>=200);
 t+=20;tick();assert.equal(send(host).game.phase,'over');
 state=send(host,'lobby',{rev:state.rev});
+assert.throws(()=>watch(),/等待开局/);
 for(const p of players.slice(2))send(p,'leave');
 state=send(players[1],'ready',{ready:true});
 state=send(host,'start',{rev:state.rev});
@@ -126,7 +147,12 @@ assert.equal(state.host,1);assert.equal(state.players[0].away,true);
 assert.equal(send(host).players[0].away,false);
 send(host,'leave');assert.equal(send(players[1]).players[0].bot,true);
 assert.throws(()=>send(host),/座位/);
-t+=5001;tick();assert.throws(()=>send(players[1]),/过期/);
+t+=4999;tick();
+const quietRoom=watch();
+assert.equal(quietRoom.host,-1);
+assert.ok(!('claims' in quietRoom));
+t+=2;tick();assert.throws(()=>send(players[1]),/过期/);
+assert.throws(()=>watch(),/过期/);
 console.log('六人整局 '+steps+' 步、回房、断线托管、房主转移、过期通过');
 (async()=>{
  const server=createServer();
