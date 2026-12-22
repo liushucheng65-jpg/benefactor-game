@@ -79,6 +79,16 @@ const {createServer}=require(path.resolve(process.argv[2]||'.','online/server.cj
     await close();await p.waitForSelector('[data-net=start]:enabled');await p.click('[data-net=start]');
     await p.click('[data-action=skipSpin]');await checkHeader();
     await open();await send('url');assert.equal(await p.evaluate(()=>copied),home);
+    await p.click('[data-mode-choice=room]');await send('message');
+    const invite=await p.evaluate(()=>copied);
+    assert.ok(invite.includes('观战')&&invite.includes('无需昵称')&&invite.endsWith(data.url)&&!invite.includes('小麦'));
+    if(media)await p.waitForFunction(()=>document.querySelector('.sharePoster').naturalHeight===788);
+    await snap('watchInvite');
+    const viewer=await browser.newPage();
+    viewer.setDefaultTimeout(5500);
+    await viewer.goto(data.url);await viewer.click('[data-net=watch]');
+    await viewer.waitForFunction(()=>room?.spectating&&game.people.length===2);
+    await viewer.close();
     await p.goto(pathToFileURL('release/enren-v0.5.6.html').href);await p.click('[data-action=skipSpin]');
     await p.evaluate(()=>{clearTimeout(timer);window.blockNative=true});await checkHeader();await open();
     assert.equal(await p.locator('[data-send=native]').count(),0);

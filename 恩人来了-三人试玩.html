@@ -2122,13 +2122,14 @@ const sharing=(()=>{
   const home='https://enren.gamexliu.top/';
   const intro='异灵术遇上恩人就爆！再翻一张，还是停牌保分？2–6 人联机，打开网页就能玩。';
   function available(){
-    return !!(webMode&&room&&!game&&room.players.length<6&&/^\d{6}$/.test(room.code));
+    return !!(webMode&&room&&(game?game.phase!=='over':room.players.length<6)&&/^\d{6}$/.test(room.code));
   }
   function message(invite){
     const code=invite&&available()?room.code:'';
     const url=code?location.origin+location.pathname+'?room='+code:home;
     const title='《恩人来了！》炉石主播翻牌桌游';
-    const text=title+'\n'+intro+(code?'\n来我这桌，房间码 '+code+'。点链接自动填码。':'');
+    const note=game?'来观战，房间码 '+code+'。打开链接点「观战」，无需昵称。':'来我这桌，房间码 '+code+'。点链接自动填码。';
+    const text=title+'\n'+intro+(code?'\n'+note:'');
     return {code,url,data:{title,text,url},copy:text+'\n'+url};
   }
   function native(data){
@@ -2144,25 +2145,25 @@ const sharing=(()=>{
       img.hidden=link.hidden=false;
     };
     if(!code){set(cover,'jpg');return}
-    const art=new Image();
+    const art=new Image(),watch=!!game;
     art.onload=()=>{
       if(!img.isConnected)return;
       const c=document.createElement('canvas');c.width=1200;c.height=788;
       const g=c.getContext('2d');
       g.drawImage(art,0,0);g.fillStyle='#ffcf7a';g.fillRect(0,630,1200,158);
       g.fillStyle='#0c3532';g.font='bold 46px "Microsoft YaHei", sans-serif';
-      g.textBaseline='middle';g.fillText('扫码进大厅，输入房间码',74,705,580);
+      g.textBaseline='middle';g.fillText(watch?'扫码进大厅，填码点「观战」':'扫码进大厅，输入房间码',74,705,580);
       g.font='bold 94px Arial';g.fillText(code,708,712);
       set(c.toDataURL('image/png'),'png');
     };
     art.src=cover;
   }
-  function show(invite=available()){
+  function show(invite=available()&&!game){
     const {code,url,data,copy}=message(invite);
     const canSend=native(data);
-    const tabs=available()?'<div class="shareTabs"><button type="button" aria-pressed="'+!!code+'" data-mode-choice="room">邀请进房</button>'+
+    const tabs=available()?'<div class="shareTabs"><button type="button" aria-pressed="'+!!code+'" data-mode-choice="room">'+(game?'邀请观战':'邀请进房')+'</button>'+
       '<button type="button" aria-pressed="'+!code+'" data-mode-choice="game">分享游戏</button></div>':'';
-    openDialog(code?'邀请好友':'分享游戏',tabs+
+    openDialog(code?(game?'邀请观战':'邀请好友'):'分享游戏',tabs+
       '<img class="sharePoster" alt="恩人来了！2–6 人联机翻牌，扫码进大厅'+(code?'，房间码 '+code:'')+'" hidden>'+
       '<div class="shareCopy"></div><textarea readonly aria-label="手动复制内容" hidden></textarea>'+
       '<div class="sendRow">'+(canSend?'<button class="primary" data-send="native">系统分享</button>':'')+
