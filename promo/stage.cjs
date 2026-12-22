@@ -7,7 +7,7 @@ const fonts=process.env.WINDIR+'/Fonts/';
 for(const [name,file] of [['Han','SourceHanSansCN-Heavy.otf'],['Sans','SourceHanSansCN-Bold.otf'],['Num','arialbd.ttf']]){
   if(!GlobalFonts.registerFromPath(fonts+file,name))throw Error('Missing '+file);
 }
-const W=1920,H=1080,PI=Math.PI,TAU=2*PI,dir='tmp/trailer/';
+const W=1920,H=1080,PI=Math.PI,TAU=2*PI,dir='tmp/trailer/v0.5.6/';
 const canvas=createCanvas(W,H),g=canvas.getContext('2d');
 const paper='#fff5d9',gold='#ffcd64',mint='#83f3d1',ink='#072824',red='#ff603d';
 const sat=x=>Math.min(1,Math.max(0,x)),lerp=(a,b,k)=>a+(b-a)*k;
@@ -192,7 +192,11 @@ async function init({screens=true}={}){
     images[i]=await loadImage(fs.existsSync(hd)?hd:'assets/'+i+'.webp');
   }
   images.slam=await loadImage(fs.existsSync('output/imagegen/slam.png')?'output/imagegen/slam.png':'assets/slam.webp');
-  if(screens)for(let key of ['play','lobby','full'])images[key]=await loadImage(dir+key+'.png');
+  if(screens){
+    images.layout=JSON.parse(fs.readFileSync(dir+'layout.json','utf8'));
+    if(images.layout.version!=='0.5.6'||images.layout.code!=='810975')throw Error('请重新运行 node promo/capture.cjs');
+    for(const key of ['play','lobby','full'])images[key]=await loadImage(dir+key+'.png');
+  }
   backgrounds.teal=mat('#227b65','#062629');backgrounds.red=mat('#d45320','#571525');
   backgrounds.navy=mat('#1f596b','#091a2f');backgrounds.purple=mat('#795393','#231c48');
   backs.main=texture(540,714,()=>{

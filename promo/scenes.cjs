@@ -1,5 +1,6 @@
 'use strict';
 const S=require('./stage.cjs');
+const {CAST}=require('../src/table.js');
 const {g,PI,TAU,images,paper,gold,mint,ink,red,sat,lerp,ease,smooth,pop,rand,
   layer,box,circle,poly,star,text,punch,tag,fadeIn,rays,flares,burst,bg,logo,brand,card,deal,photo}=S;
 function cross(x,y,r=50,color=gold){
@@ -27,6 +28,12 @@ function click(x,y,t){
     poly([[0,0],[0,86],[21,67],[44,105],[61,95],[38,59],[67,53]],paper,ink,10)
   },smooth((t+.6)/.3))
 }
+// 按本次实机采集的按钮位置落下鼠标，保持原来的镜头和点击节拍。
+function screen(key,x,y,w,clickTime){
+  photo(images[key],x,y,w);
+  const {dx,dy}=images.layout[key];
+  if(clickTime>-.6)click(x+w*dx,y+w*dy,clickTime);
+}
 function flash(t,d=.19){
   if(t>=0&&t<d){g.fillStyle='rgba(255,230,161,'+(.81*(1-ease(t/d)))+')';g.fillRect(0,0,1920,1080)}
 }
@@ -43,7 +50,7 @@ function hook(t){
       tag('13 分到手，再翻？',960,130,650,62);
     }else{
       layer(960,145,-.03,pop((t-.96)/.22),()=>punch('恩人来了！',34,0,149));
-      if(t<1.8)fadeIn(t,1.03,960,943,()=>tag('戴佳伟  ×  本局恩人',0,0,765,59,paper),.22)
+      if(t<1.8)fadeIn(t,1.03,960,943,()=>tag(CAST[13]+'  ×  本局恩人',0,0,765,59,paper),.22)
     }
     if(t>1.7){
       flares(t);const side=images.slam.width/2;
@@ -61,7 +68,7 @@ function hook(t){
       star(-400,5,620,'#ffb132',14,.69);
       g.drawImage(images.slam,pose%2*size,Math.floor(pose/2)*size,size,size,-816,-391,798,798);
       layer(401,0,-.07,1,()=>{
-        punch('戴佳伟遇恩人',0,-270,98,paper,830);
+        punch(CAST[13]+'遇恩人',0,-270,98,paper,830);
         punch('爆了！',55,-18,253,gold,814);
         tag('本轮 0 分',0,230,620,86,paper,'#ab2e19');
       })
@@ -103,13 +110,12 @@ function spin(t){
 function tutorial(t){
   bg('teal',t);brand();
   const k=ease(t/.55),w=1070+34*t;
-  photo(images.play,655-420*(1-k),554,w);
+  screen('play',655-420*(1-k),554,w,t-3.48);
   fadeIn(t,0,1513,277,()=>punch('轮到你',0,0,125,paper));
   fadeIn(t,.38,1513,462,()=>tag('翻一张',0,0,454,78),.3);
   fadeIn(t,.72,1513,575,()=>text('多拿点数',0,0,52,paper),.29);
   fadeIn(t,1.37,1513,736,()=>tag('停牌',0,0,454,78,mint),.3);
   fadeIn(t,1.7,1513,850,()=>text('保住这轮的分',0,0,52,paper),.29);
-  if(t>2.52)click(655+w*.263,554+w*.698*.446,t-3.48)
 }
 function pair(t){
   bg('teal',t);brand();
@@ -169,7 +175,7 @@ function special(t){
   deal(t,-.15,13,397,550,494,-.11,false,-1);
   deal(t,.27,13,825,556,484,.136);
   text('有一个例外',1437,230,76,mint);
-  punch('戴佳伟！',1488,390,135,paper);
+  punch(CAST[13]+'！',1488,390,135,paper);
   fadeIn(t,1.31,1449,606,()=>tag('13 + 13 = 26 分',0,0,698,75));
   fadeIn(t,1.85,1437,789,()=>text('同名不爆，算 1 位主播',0,0,59,paper));
   if(t>=1.4)twinkle(t,625,555,480)
@@ -218,7 +224,7 @@ function press(t){
       tag('暂计 '+(t<4.16?58:t<4.58?66:70)+' 分',960,856,503,70);
     }else{
       punch('谁来凑第七位？',1000,228,123,gold);
-      text('两张戴佳伟，只算一位',960,854,72,paper);
+      text('两张'+CAST[13]+'，只算一位',960,854,72,paper);
       box(134,377,481,336,35,null,gold,7)
     }
   }
@@ -292,15 +298,13 @@ function social(t){
   bg(t<2?'navy':'teal',t);brand();const u=t%2,k=ease(u/.44);
   if(t<2){
     punch('打开链接，创建房间',960,210,99,gold);
-    photo(images.lobby,960+920*(1-k),626,1300+u*45);
-    click(960+.2742*(1300+u*45),606,u-1.51);
+    screen('lobby',960+920*(1-k),626,1300+u*45,u-1.51);
   }else{
     const w=921+u*32;
-    photo(images.full,649-539*(1-k),555,w);
+    screen('full',649-539*(1-k),555,w,u-1.45);
     punch('发个房间码',1489,353,101,paper,673);
     punch('最多 6 人',1481,559,128,gold,681);
     text('点邀请链接就能进房',1480,725,58,mint,{limit:690});
-    click(649+.343*w,555-.272*w,u-1.45)
   }
 }
 function end(t){
