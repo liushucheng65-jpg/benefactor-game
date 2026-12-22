@@ -43,7 +43,7 @@ const wheel=(()=>{
     const slots=targets.map((_,i)=>'<div>第 '+(i+1)+' 位</div>').join('');
     openDialog('尤格萨隆转盘',disc()+
       '<p class="spinLabel">本局恩人</p><div class="drawn" aria-live="polite">'+slots+'</div>'+
-      '<div class="spinFoot"><span>任一位遇上戴佳伟就爆</span>'+
+      '<div class="spinFoot"><span>任一位遇上异灵术就爆</span>'+
       action('skipSpin','跳过动画','minor')+'</div>',true,'oracle');
     active=true;
     const rotor=modal.querySelector('.rotor'),wedges=rotor.querySelectorAll('.sector');

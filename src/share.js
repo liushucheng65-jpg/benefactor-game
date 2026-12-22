@@ -2,7 +2,7 @@
 // 分享消息只取游戏名、介绍和可公开的房间码。不读取座位、玩家资料或当前网址中的附加参数。
 const sharing=(()=>{
   const home='https://enren.gamexliu.top/';
-  const intro='戴佳伟遇上恩人就爆！再翻一张，还是停牌保分？2–6 人联机，打开网页就能玩。';
+  const intro='异灵术遇上恩人就爆！再翻一张，还是停牌保分？2–6 人联机，打开网页就能玩。';
   function available(){
     return !!(webMode&&room&&!game&&room.players.length<6&&/^\d{6}$/.test(room.code));
   }

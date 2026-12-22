@@ -73,7 +73,7 @@ assert.equal(await page.evaluate(()=>sounds),count);
 if(media){
   assert.equal(await page.evaluate(()=>slamStarts.length),2);
   assert.equal(await page.locator('.slamActor i').evaluate(el=>el.getAnimations().length),0);
-  console.log('戴佳伟拍桌音频触发两次，同名及静音时未触发');
+  console.log('异灵术拍桌音频触发两次，同名及静音时未触发');
 }
 console.log('验证恩人双向相撞、救场、同名、胜利、合成音效、静音与减少动态效果');
 assert.deepEqual(errors,[]);

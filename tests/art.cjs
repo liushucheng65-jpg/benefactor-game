@@ -22,7 +22,7 @@ const {createServer}=require('../online/server.cjs'),{pathToFileURL}=require('no
   await p.click('[data-net=practice]');
   await p.click('[data-action=skipSpin]');
   await p.evaluate(()=>clearTimeout(timer));
-  for(const url of [null,'恩人来了-三人试玩.html','release/enren-v0.5.5.html']){
+  for(const url of [null,'恩人来了-三人试玩.html','release/enren-v0.5.6.html']){
     if(url){await p.goto(pathToFileURL(url).href);await p.click('[data-action=skipSpin]')}
     const count=await p.evaluate(async()=>{
       clearTimeout(timer);
@@ -34,7 +34,7 @@ const {createServer}=require('../online/server.cjs'),{pathToFileURL}=require('no
     });
     assert.equal(count,14);
     assert.equal(await p.locator('.row .art.patron').count(),3);
-    assert.equal(await p.locator('.row .art.dai span').innerText(),'戴佳伟');
+    assert.equal(await p.locator('.row .art.dai span').innerText(),'异灵术');
     assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth===innerWidth));
   }
   await p.evaluate(()=>{

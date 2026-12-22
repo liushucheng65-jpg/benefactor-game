@@ -27,7 +27,7 @@ const sample=async(kind,self=0)=>page.evaluate(({kind,self})=>{
   return JSON.stringify(game);
 },{kind,self});
 const snap=async name=>{if(process.env.PREVIEW)await page.screenshot({path:'tmp/pdfs/'+name+'.png'})};
-for(const [key,word] of Object.entries({freeze:'锁定 20 分',triple:'连翻 3 张',give:'戴佳伟',drop:'啦啦啦',steal:'衣锦夜行',half:'÷2','−8':'−8',swap:'瓦莉拉'})) {
+for(const [key,word] of Object.entries({freeze:'锁定 20 分',triple:'连翻 3 张',give:'异灵术',drop:'啦啦啦',steal:'衣锦夜行',half:'÷2','−8':'−8',swap:'瓦莉拉'})) {
   const before=await sample(key);
   const msg=await page.locator('#signal').innerText();
   assert.ok(msg.includes('目标是你')&&msg.includes('小麦')&&msg.includes(word),msg);

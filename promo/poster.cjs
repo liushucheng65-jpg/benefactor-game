@@ -8,7 +8,7 @@ const url='https://enren.gamexliu.top/';
   await init({screens:false});
   bg('teal',2);rays(1450,551,.06,21,'#ffda8015');
   logo(535,230,.79);
-  text('戴佳伟一遇恩人，这手就爆！',535,430,66,paper);
+  text('异灵术一遇恩人，这手就爆！',535,430,66,paper);
   tag('2–6 人联机',338,567,423,60,mint);text('网页翻牌桌游',751,567,60,gold);
   card(11,1140,362,281,-.127);
   card(7,1677,376,282,.128,1,true);

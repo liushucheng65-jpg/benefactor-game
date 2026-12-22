@@ -3,7 +3,7 @@ const {Table,points,makeDeck,distinct,clash,score,CAST,drawPatrons,bonds}=requir
 const deck=makeDeck();
 const cast=deck.filter(c=>c.kind==='cast'), aids=deck.filter(c=>c.kind!=='cast');
 assert.equal(cast.length,86);
-assert.deepEqual(CAST,["谭涛","赤小兔","王师傅","瓦莉拉","春哥","方丈","墨衣","狗贼","啦啦啦","安德罗妮","神棍老师","驴鸽","衣锦夜行","戴佳伟"]);
+assert.deepEqual(CAST,["谭涛","赤小兔","王师傅","瓦莉拉","春哥","方丈","墨衣","狗贼","啦啦啦","安德罗妮","神棍老师","驴鸽","衣锦夜行","异灵术"]);
 assert.deepEqual(CAST.map((_,v)=>cast.filter(c=>c.value===v).length),[1,1,2,3,4,5,6,7,8,9,10,11,12,7]);
 assert.equal(deck.length,114);
 assert.equal(aids.length,28);

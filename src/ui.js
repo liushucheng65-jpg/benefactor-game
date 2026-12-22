@@ -82,7 +82,7 @@ function center() {
     '<span class="back">'+sound+'</span></button>';
   const shown=last?face(last.card):'<div class="slot">?</div>';
   const info=last?'<small>上一张 · '+game.names[last.seat]+'</small><b>'+describe(last.card)+'</b><small>'+
-    (brief[last.card.kind]||last.card.desc||(last.card.value===13?'同名免爆':marked(last.card)?'戴佳伟的恩人':'主播牌'))+'</small>':
+    (brief[last.card.kind]||last.card.desc||(last.card.value===13?'同名免爆':marked(last.card)?'异灵术的恩人':'主播牌'))+'</small>':
     '<small>本轮开局</small><b>正在发牌</b><small>从先手依次翻一张</small>';
   $('center').innerHTML=draw+'<span class="divider"></span><div class="revealed">'+shown+'<div class="deckText">'+info+'</div></div>';
 }
@@ -93,8 +93,8 @@ function bar() {
   let title=playing?'轮到你了':finished?'本轮已结束':game.phase==='draw'?game.names[moveSeat()]+'正在翻牌':game.names[game.turn]+'正在选择';
   let sub=playing?'继续翻一张，或者停牌锁定本轮分数。':game.events.at(-1).text;
   if(playing&&p.row.some(c=>c.kind==='chance'))sub='已持有第二次机会，遇到爆炸会自动救场。';
-  else if(playing&&p.row.some(c=>c.kind==='cast'&&c.value===13))sub='留意恩人牌 '+game.patrons.join('、')+'。再翻到戴佳伟不会爆炸。';
-  else if(playing&&p.row.some(marked))sub='你已有恩人牌，遇到戴佳伟（13）会触发爆炸。';
+  else if(playing&&p.row.some(c=>c.kind==='cast'&&c.value===13))sub='留意恩人牌 '+game.patrons.join('、')+'。再翻到异灵术不会爆炸。';
+  else if(playing&&p.row.some(marked))sub='你已有恩人牌，遇到异灵术（13）会触发爆炸。';
   if(playing&&distinct(p.row)===6)sub='还差一位不同主播就能凑七，额外拿 15 分。';
   if(playing&&activeBonds(p).length)sub='已含羁绊 '+bonusTotal(activeBonds(p))+' 分，点牌列查看明细。';
   if(game.phase==='draw' && game.tasks[0].source==='deal')title='正在发起始牌';
@@ -152,7 +152,7 @@ function inspect(i) {
   openDialog(p.name+'的牌列','<p>不同主播 '+distinct(p.row)+' 位，主播合计 '+summary+' 分，本轮'+(live(p)?'暂计':'记')+' '+score(p)+' 分。</p>'+
     '<div class="choice">'+(p.row.map(c=>'<span class="pick">'+cardLabel(c)+'</span>').join('')||'暂无牌')+'</div>'+
     '<h3>羁绊加分　+'+bonusTotal(current)+'</h3><ul class="bondList">'+checklist+'</ul>'+
-    '<p class="hint">先乘除再加减，最低 0 分，最后加羁绊分。锁分时条件仍满足才算，每种一次，爆炸归零。戴佳伟凑七只占一位。</p>');
+    '<p class="hint">先乘除再加减，最低 0 分，最后加羁绊分。锁分时条件仍满足才算，每种一次，爆炸归零。异灵术凑七只占一位。</p>');
 }
 function choiceName(key) {
   const {p,c}=game.ref(key);
@@ -335,9 +335,9 @@ function lesson(step=0) {
   const roster=game?.patrons||[11,0,6],hit=roster[0];
   const intro=(game?'本局':'示例局')+'的三位恩人是'+roster.map(v=>CAST[v]+'（'+v+'）').join('、')+'。';
   const examples=[
-    [[13],'翻一张，还是停牌？','每局开始，尤格萨隆转盘从戴佳伟以外的 13 位主播中抽出 3 位恩人，整局不变。轮到你时可以翻牌争分，或停牌保分。','翻一张'],
-    [[13,13],'两张 13，得到 26 分','通常同名就会爆炸，本轮归零。戴佳伟是例外，每张都得 13 分，凑七只算一位。'+intro,'翻到'+CAST[hit]],
-    [[13,13,hit],'恩人相遇，本轮 0 分',CAST[hit]+'是这一局的恩人。戴佳伟遇到任一恩人，谁先到都会爆。三位恩人之间可以共存。','试试第二次机会'],
+    [[13],'翻一张，还是停牌？','每局开始，尤格萨隆转盘从异灵术以外的 13 位主播中抽出 3 位恩人，整局不变。轮到你时可以翻牌争分，或停牌保分。','翻一张'],
+    [[13,13],'两张 13，得到 26 分','通常同名就会爆炸，本轮归零。异灵术是例外，每张都得 13 分，凑七只算一位。'+intro,'翻到'+CAST[hit]],
+    [[13,13,hit],'恩人相遇，本轮 0 分',CAST[hit]+'是这一局的恩人。异灵术遇到任一恩人，谁先到都会爆。三位恩人之间可以共存。','试试第二次机会'],
     [[8,'chance'],'有机会牌时再翻','假设你已有啦啦啦和第二次机会。再翻到啦啦啦会触发同名爆炸，看看机会牌怎么保护你。','再翻一张 8'],
     [[8],'救场成功，保住 8 分','自动弃掉第二次机会和刚收到的牌，原来的牌还在。恩人相遇也能这样救。再来一次就没有保护了。','再翻一张 8'],
     [[8,8],'同名爆炸，本轮 0 分','没有机会牌，第二张啦啦啦让你退出本轮。其他人继续翻，等大家都离场再结算。','试试凑七'],

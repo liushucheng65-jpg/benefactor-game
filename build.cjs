@@ -35,6 +35,6 @@ if(fs.existsSync(mediaRoot))fs.writeFileSync(source,data);
 const embedded=page.replace('<script src="assets/game-media.js"></script>',()=>'<script>'+data+'</script>');
 if(complete){
   fs.mkdirSync(path.join(__dirname,'release'),{recursive:true});
-  fs.writeFileSync(path.join(__dirname,'release/enren-v0.5.5.html'),embedded+'\n');
+  fs.writeFileSync(path.join(__dirname,'release/enren-v0.5.6.html'),embedded+'\n');
 }
 module.exports={embedded,complete,hasPoster:!!media.poster};
