@@ -6,7 +6,7 @@ const names='draw shuffle pick start turn choose stop round plus double chance s
   const browser=await chromium.launch({executablePath:process.env.CHROME_PATH||'C:/Program Files/Google/Chrome/Application/chrome.exe'});
   try{
     const p=await browser.newPage();
-    await p.goto(pathToFileURL('release/enren-v0.5.4.html').href);
+    await p.goto(pathToFileURL('release/enren-v0.5.6.html').href);
     await p.evaluate(async list=>{
       closeDialog();clearTimeout(timer);
       const c=new OfflineAudioContext(2,48000*2*list.length,48000);

@@ -3,14 +3,20 @@ const {spawn}=require('node:child_process'),fs=require('node:fs');
 const {once}=require('node:events');
 const {canvas,init}=require('./stage.cjs'),{draw}=require('./scenes.cjs');
 const {createCanvas}=require('@napi-rs/canvas');
-const dir='tmp/trailer/',target='release/恩人来了-B站宣传片.mp4';
+const dir='tmp/trailer/v0.5.6/',target='release/恩人来了-B站宣传片-异灵术-v0.5.6.mp4';
+const original='release/恩人来了-B站宣传片.mp4';
 async function movie(){
   const fps=30;
+  // 只从原片复制音频，所有画面从分镜重绘。无原片时可从游戏分轨重建。
+  const reuse=fs.existsSync(original);
+  const track=reuse?original:'tmp/trailer/mix.wav';
+  if(!fs.existsSync(track))throw Error('请先运行 node promo/cues.cjs 和 python promo/music.py');
+  const audio=reuse?['-c:a','copy']:['-c:a','aac','-b:a','256k','-ar','48000'];
   const ff=spawn(process.env.FFMPEG||'ffmpeg',['-y','-hide_banner','-loglevel','error',
     '-f','rawvideo','-pix_fmt','rgba','-video_size','1920x1080','-framerate',String(fps),'-i','pipe:0',
-    '-i',dir+'mix.wav','-vf','scale=out_color_matrix=bt709:out_range=tv,format=yuv420p',
+    '-i',track,'-map','0:v:0','-map','1:a:0','-vf','scale=out_color_matrix=bt709:out_range=tv,format=yuv420p',
     '-c:v','libx264','-preset','veryfast','-crf','16','-threads','8','-g','60','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709',
-    '-c:a','aac','-b:a','256k','-ar','48000','-movflags','+faststart','-metadata','title=恩人来了！',dir+'final.mp4'],
+    ...audio,'-movflags','+faststart','-metadata','title=恩人来了！',dir+'final.mp4'],
     {stdio:['pipe','ignore','inherit'],windowsHide:true});
   const result=once(ff,'exit');
   for(let i=0;i<72*fps;i++){
