@@ -50,6 +50,7 @@ console.log('权限、本人保护、座位变化、旧凭证、开局前后与�
      if(selector.includes('scores')){
        await enter();await b.click('[data-net=ready]');await a.click('[data-net=start]');
        await b.waitForSelector('.scores');
+       await a.click('[data-action=skipSpin]');
      }
      await a.click(selector);
      assert.match(await a.innerText('#title'),/来客/);
