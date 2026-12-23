@@ -175,6 +175,8 @@ function roomsService({clock=Date.now,delay=1,roundPause=5000,grace=45000,lobbyG
         check(move&&g.moves().some(m=>m.kind===move.kind&&m.index===move.index&&
           JSON.stringify(m.args)===JSON.stringify(move.args)),'该操作不可用');
         g.play(move);
+        // 主动翻一张和点击在同一次请求里结算。开场、连翻及托管仍按原节奏。
+        if(move.kind==='single'&&g.phase==='draw'&&g.tasks[0]?.source==='single')g.draw();
       } else {
         check(p===r.host,'仅房主可以操作',403);
         if(op==='add'&&!g) {
