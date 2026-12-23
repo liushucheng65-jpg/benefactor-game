@@ -89,7 +89,7 @@ const {createServer}=require(path.resolve(process.argv[2]||'.','online/server.cj
     await viewer.goto(data.url);await viewer.click('[data-net=watch]');
     await viewer.waitForFunction(()=>room?.spectating&&game.people.length===2);
     await viewer.close();
-    await p.goto(pathToFileURL('release/enren-v0.5.6.html').href);await p.click('[data-action=skipSpin]');
+    await p.goto(pathToFileURL('release/enren-v0.5.7.html').href);await p.click('[data-action=skipSpin]');
     await p.evaluate(()=>{clearTimeout(timer);window.blockNative=true});await checkHeader();await open();
     assert.equal(await p.locator('[data-send=native]').count(),0);
     await send('url');assert.equal(await p.evaluate(()=>copied),home);

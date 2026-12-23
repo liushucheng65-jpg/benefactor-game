@@ -13,7 +13,7 @@ const files=['online/server.cjs','src/table.js','src/bots.js','恩人来了-三�
 const pkg=gzipSync(JSON.stringify(Object.fromEntries(files.map(f=>[f,f.endsWith(".html")?embedded:read(f)]))),{level:9});
 const script=read('online/install.sh.in').replace('@@HASH@@',hash(pkg))
   .replace('@@PAYLOAD@@',pkg.toString('base64').match(/.{1,100}/g).join('\n'));
-const name='enren-v0.5.6.sh';
+const name='enren-v0.5.7.sh';
 const output=path.join(root,'release',name);
 fs.mkdirSync(path.dirname(output),{recursive:true});
 fs.writeFileSync(output,script);
