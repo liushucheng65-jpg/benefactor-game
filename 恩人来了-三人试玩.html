@@ -2336,11 +2336,24 @@ const network=(()=>{
     const {yes,no}=e.target.dataset;
     if(yes||no)send('reviewClaim',{id:yes||no,approve:!!yes});
   };
+  let needFull=false;
+  function cursor(){
+    return !needFull&&room?.game?{seenMatch:room.match,after:room.game.eventCount}:{};
+  }
   function applyState(next) {
     if(next.same||room&&next.rev<=room.rev){
       if(game?.phase==='round'&&next.nextIn!=null){room.nextIn=next.nextIn;roundClock()}
       return;
     }
+    const g=next.game;
+    if(g?.eventFrom!=null){
+      const old=room?.game,overlap=old?.eventCount-g.eventFrom;
+      if(!old||room.match!==next.match||overlap<0||overlap>g.events.length){
+        needFull=true;return;
+      }
+      g.events=old.events.concat(g.events.slice(overlap)).slice(-120);
+    }
+    needFull=false;
     const prev=room;
     room=next;mySeat=room.self;claims(room.claims);
     if(!next.game) {
@@ -2380,6 +2393,8 @@ const network=(()=>{
     let soon=false;
     try {
       const payload=auth?.spectating?{op:'watch',code:auth.code,rev:room?.rev,...extra}:{op,...auth,rev:room?.rev,...extra};
+      if(auth&&payload.rev!=null)Object.assign(payload,cursor());
+      if(needFull)payload.rev=null;
       const result=await fetch('./api',{method:'POST',headers:{'Content-Type':'application/json'},
         body:JSON.stringify(payload),signal:abort.signal});
       const next=await result.json();
@@ -2435,7 +2450,7 @@ const network=(()=>{
       clearTimeout(timeout);
       if(id===epoch) {
         waiting=false;
-        if(auth&&!asleep)poll=setTimeout(()=>send('sync'),soon?20:lost?1500:game?420:850);
+        if(auth&&!asleep)poll=setTimeout(()=>send('sync'),soon||needFull?20:lost?1500:game?420:850);
       }
     }
   }

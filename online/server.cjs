@@ -20,7 +20,7 @@ const seat=(name,now,bot=false)=>({
 const ai=p=>p.bot||p.away;
 const random=()=>randomInt(0x100000000)/0x100000000;
 
-function view(r,me,now) {
+function view(r,me,now,cursor) {
   const g=r.game;
   const self=r.players.indexOf(me);
   const players=r.players.map(({id,name,ready,bot,away})=>me?{id,name,ready,bot,away}:{name,ready,bot,away});
@@ -32,9 +32,13 @@ function view(r,me,now) {
     if(now<r.spinUntil)data.spinIn=r.spinUntil-now;
     if(g.phase==='round')data.nextIn=Math.max(0,r.nextAt-now);
     const {phase,round,turn,history,people,last,pending,tasks,deckSize,names,patrons}=g;
+    const after=cursor?.after;
+    const partial=cursor?.seenMatch===r.match&&Number.isSafeInteger(after)&&after>=0&&
+      after<=g.events.length&&g.events.length-after<120;
     data.game={phase,round,turn,history,people,last,pending,tasks,deckSize,names,patrons,
       deck:{length:g.deck.length},trash:{length:g.trash.length},
-      options:me&&turn===self?g.options:[],events:g.events.slice(-120),eventCount:g.events.length};
+      options:me&&turn===self?g.options:[],events:g.events.slice(partial?after:-120),eventCount:g.events.length};
+    if(partial)data.game.eventFrom=after;
   }
   return data;
 }
@@ -98,7 +102,7 @@ function roomsService({clock=Date.now,delay=1,roundPause=5000,grace=45000,lobbyG
     // 观战只读取公开快照，不分配座位、续期、确认设备或推进游戏。
     if(op==='watch'){
       check(r.game,'房间正在等待开局，开始后可观战',409);
-      return rev===r.rev?{same:true}:view(r,null,now);
+      return rev===r.rev?{same:true}:view(r,null,now,data);
     }
     // 新标签页只凭本机应用的私有凭证找回本人的座位。IP 改变不影响回座。
     if(data.claim&&['sync','cancelClaim'].includes(op)) {
@@ -147,7 +151,7 @@ function roomsService({clock=Date.now,delay=1,roundPause=5000,grace=45000,lobbyG
     if(ip)p.ip=ip;
     if(device&&!p.device)p.device=device;
     if(p.away) {p.claim=null;p.away=false;elect(r);changed(r,now)}
-    if(op==='sync')return rev===r.rev?{same:true}:view(r,p,now);
+    if(op==='sync')return rev===r.rev?{same:true}:view(r,p,now,data);
     if(op==='leave') {depart(r,p);changed(r,now);return {left:true}}
     const g=r.game;
     if(op==='reviewClaim'){
@@ -203,7 +207,7 @@ function roomsService({clock=Date.now,delay=1,roundPause=5000,grace=45000,lobbyG
       }
     }
     changed(r,now);
-    return view(r,p,now);
+    return view(r,p,now,data);
   }
   return {request,tick};
 }
