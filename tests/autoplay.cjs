@@ -1,0 +1,61 @@
+'use strict';
+const assert=require('node:assert/strict');
+const {roomsService}=require('../online/server.cjs');
+const {Table}=require('../src/table.js');
+let now=0;
+const {request,tick}=roomsService({clock:()=>now,grace:100,delay:0,roundPause:0});
+const device={device:'owner',ip:'local'};
+const a=request({op:'create',name:'房主'},device);
+const code=a.code;
+const b=request({op:'join',code,name:'玩家'});
+const send=(p,op='sync',data={})=>request({code,op,token:p.token,...data});
+const toggle=(p,auto,match=1)=>send(p,'autoplay',{auto,match});
+assert.throws(()=>toggle(a,true));
+const ready=send(b,'ready',{ready:true});
+let state=send(a,'start',{rev:ready.rev});
+assert.throws(()=>request({op:'autoplay',code,match:1,auto:true}),/座位/);
+assert.throws(()=>toggle(a,'yes'));
+assert.throws(()=>toggle(a,true,0));
+state=toggle(a,true);
+assert.equal(state.host,0);
+assert.equal(state.players[0].auto,true);
+assert.equal(state.players[1].auto,false);
+assert.equal(state.players[0].bot,false);
+assert.equal(toggle(a,true).rev,state.rev);
+assert.equal(request({op:'watch',code}).players[0].auto,true);
+assert.equal(request({op:'sync',code},device).players[0].auto,true);
+toggle(b,true);
+// 在人工选择点关闭托管，tick 不可继续自动出牌，再打开直至终局。
+let resumed=false,rounds=0;
+for(let n=0;n<2000;n++){
+  state=send(a);
+  const g=state.game;
+  if(g.phase==='over')break;
+  assert(state.players.every(p=>p.auto));
+  if(g.phase==='round')rounds++;
+  if(!resumed&&['turn','target','discover'].includes(g.phase)){
+    const p=[a,b][g.turn];
+    const move=Object.assign(Object.create(Table.prototype),send(p).game).moves()[0];
+    assert.throws(()=>send(p,'move',{move,rev:state.rev}),/托管/);
+    const back=toggle(p,false);
+    tick();
+    assert.equal(send(p).rev,back.rev);
+    send(p,'move',{move,rev:back.rev});
+    toggle(p,true);resumed=true;
+  }
+  tick();
+}
+assert(resumed&&rounds>0);
+assert.equal(state.game.phase,'over');
+assert(state.players.every(p=>!p.auto));
+assert.throws(()=>toggle(a,true));
+const lobby=send(a,'lobby',{rev:state.rev});
+assert.equal(lobby.host,0);
+send(a,'start',{rev:send(b,'ready',{ready:true}).rev});
+assert.throws(()=>toggle(a,true,1));
+toggle(b,true,2);
+now+=101;send(a);tick();
+assert.equal(send(a).players[1].away,true);
+assert.equal(send(b).players[1].auto,true);
+assert.equal(toggle(b,false,2).players[1].away,false);
+console.log('主动托管、房主保留、刷新、接管、跨轮、终局重置和掉线回座通过');

@@ -150,6 +150,7 @@ const network=(()=>{
       lobby();sharing.refresh();return;
     }
     const fresh=!game||prev?.match!==room.match;
+    const toggled=!fresh&&prev.players[mySeat]?.auto!==room.players[mySeat]?.auto;
     const changed=fresh||game.eventCount!==next.game.eventCount||game.phase!==next.game.phase;
     if(fresh) {
       effects.reset(prev?0:next.game.eventCount);
@@ -165,7 +166,12 @@ const network=(()=>{
     } else {
       if(game.phase==='round')roundClock();
       render();
-      if(ended&&prev.host!==room.host)review();
+      if(toggled&&!(modal.open&&modal.classList.contains('oracle'))){
+        if(modal.open&&modal.dataset.required==='true')closeDialog();
+        deferred=false;
+        if(!managed())schedule();
+      }
+      if(ended&&(prev.host!==room.host||toggled&&modal.open&&modal.classList.contains('settlement')))review();
     }
   }
   async function send(op,extra={}) {

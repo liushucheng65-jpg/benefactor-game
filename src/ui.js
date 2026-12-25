@@ -43,10 +43,16 @@ function face(c,patrons=game?.patrons||[]) {
 function moveSeat() {
   return game.turn;
 }
-function mustChoose() {return game.turn===mySeat && ['target','discover'].includes(game.phase)}
-function human() {return game.phase==='turn' && game.turn===mySeat}
+function managed() {return !!room?.players[mySeat]?.auto}
+function autoButton(){
+  if(!room||room.spectating||game.phase==='over')return '';
+  return '<button class="autoToggle" data-action="autoplay" aria-pressed="'+managed()+'">'+
+    (managed()?'自己玩':'AI 托管')+'</button>';
+}
+function mustChoose() {return !managed()&&game.turn===mySeat && ['target','discover'].includes(game.phase)}
+function human() {return !managed()&&game.phase==='turn' && game.turn===mySeat}
 function playerName(p) {
-  const ai=room?room.players[p.i].bot||room.players[p.i].away:p.i!==mySeat;
+  const ai=room?room.players[p.i].bot||room.players[p.i].away||room.players[p.i].auto:p.i!==mySeat;
   const icon=p.i===mySeat?'我':room?p.i+1:['我','麦','焰'][p.i];
   return '<span class="name"><span class="badge s'+p.i+'" style="background:'+dots[p.i]+'">'+icon+'</span><span class="nick">'+p.name+'</span>'+(ai?'<small class="ai">AI</small>':'')+'</span>';
 }
@@ -102,14 +108,17 @@ function bar() {
   if(game.phase==='draw' && game.tasks[0].source==='deal')title='正在发起始牌';
   if(mustChoose())title='请处理'+(game.pending?.name||'发现');
   if(room?.spectating)title='观战中 · '+(game.phase==='over'?'全局结束':title);
-  else if(!live(p)&&!finished)title='你已'+(p.state==='bust'?'爆炸':'锁分')+' · 正在观战';
+  else if(managed()&&!finished){
+    title='AI 托管中';
+    sub='已保留你的座位，点「自己玩」随时接管。';
+  }else if(!live(p)&&!finished)title='你已'+(p.state==='bust'?'爆炸':'锁分')+' · 正在观战';
   if(game.phase==='round')sub='<span class="nextIn">'+countText()+'</span>';
-  const buttons=finished?action('review','本轮结算'):room?.spectating?action('ledger','得分记录','secondary'):
+  const buttons=finished?action('review','本轮结算'):room?.spectating||managed()?action('ledger','得分记录','secondary'):
     mustChoose()?action('resume','继续选牌'):action('single','翻一张','primary',!playing)+action('stop','停牌 · '+score(p)+' 分','secondary',!playing);
   $('bar').innerHTML='<div class="quickPatrons">本局恩人'+$('patrons').innerHTML+'</div><div class="msg"><i></i><div><b>'+title+'</b><p>'+sub+'</p></div></div><div class="buttons">'+buttons+'</div>';
 }
 function render() {
-  $('round').innerHTML='第 '+game.round+' 轮 <span>'+(room?'房间 '+room.code+' · ':'')+'目标 '+GOAL+' 分</span>';
+  $('round').innerHTML='第 '+game.round+' 轮 <span>'+(room?'房间 '+room.code+' · ':'')+'目标 '+GOAL+' 分</span>'+autoButton();
   const roster=game.patrons.map(v=>'<span><b>'+v+'</b> '+CAST[v]+'</span>').join('');
   $('patrons').innerHTML=roster;
   game.people.forEach(seat);
@@ -118,7 +127,7 @@ function render() {
   const totals=game.totals();
   $('played').textContent='已结算 '+game.history.length+' 轮';
   $('totals').innerHTML=game.people.slice().sort((a,b)=>totals[b.i]-totals[a.i]).map(p=>
-    '<div class="scores '+(p.i===mySeat?'you':'')+'">'+playerName(p)+'<small>'+(room?(room.players[p.i].away?'托管':p.i===room.host?'房主':''):tags[p.i])+'</small><b>'+totals[p.i]+'</b>'+(room?network.kickButton(p.i):'')+'</div>').join('');
+    '<div class="scores '+(p.i===mySeat?'you':'')+'">'+playerName(p)+'<small>'+(room?(room.players[p.i].auto?'AI 托管':room.players[p.i].away?'托管':p.i===room.host?'房主':''):tags[p.i])+'</small><b>'+totals[p.i]+'</b>'+(room?network.kickButton(p.i):'')+'</div>').join('');
   const top=game.bestRounds();
   $('peak').innerHTML='<span>单轮最高</span>'+(top.length?
     '<b>'+game.names[top[0].seat]+(top.length>1?'等':'')+' · '+top[0].points+' 分</b>':'<small>等待首轮结算</small>');
@@ -198,7 +207,7 @@ function aidMenu(chosen=[]) {
     if(c.kind==='steal')warn(game.people[mySeat],a.c);
     if(c.kind==='give')warn(b.p,a.c);
   }
-  content+=foot+'<div class="footer">'+(chosen.length?action('undo','上一步','minor'):action('pause','查看牌桌','minor'))+
+  content+=foot+'<div class="footer">'+autoButton()+(chosen.length?action('undo','上一步','minor'):action('pause','查看牌桌','minor'))+
     (ready?action('confirm','确认使用'):'')+'</div>';
   targeting={chosen,move:{kind:'aid',args:choices.find(v=>chosen.length===v.length&&chosen.every(x=>v.includes(x)))}};
   openDialog('翻到「'+c.name+'」',content,true);
@@ -206,7 +215,7 @@ function aidMenu(chosen=[]) {
 let targeting;
 function discovery() {
   openDialog('发现 · 留下哪一张？','<p>任选一张，照常执行其效果。另一张弃掉。</p><div class="choice">'+game.options.map((c,i)=>
-    action('pick:'+i,cardLabel(c)+(clash(game.people[mySeat].row,c,game.patrons)?' · 有冲突':''),'secondary')).join('')+'</div><div class="footer">'+action('pause','查看牌桌','minor')+'</div>',true);
+    action('pick:'+i,cardLabel(c)+(clash(game.people[mySeat].row,c,game.patrons)?' · 有冲突':''),'secondary')).join('')+'</div><div class="footer">'+autoButton()+action('pause','查看牌桌','minor')+'</div>',true);
 }
 let countTimer,deadline=0;
 function countText(){
@@ -246,7 +255,7 @@ function review(historyOnly=false) {
   const next=!over?'<strong class="nextIn">'+countText()+'</strong>':!room?action('new','再玩一局'):
     room.spectating?action('exit','退出观战'):mySeat===room.host?action('lobby','返回房间'):'<small>等待房主返回房间</small>';
   openDialog(title,head+board+'<div class="footer">'+action('close','查看牌桌','minor')+
-    (historyOnly?'':next)+'</div>',false,historyOnly?'':'settlement');
+    (historyOnly?'':autoButton()+next)+'</div>',false,historyOnly?'':'settlement');
 }
 function schedule() {
   clearTimeout(timer);
@@ -323,6 +332,9 @@ document.addEventListener('click',e=>{
     case 'review':review();break;
     case 'new':newGame();break;
     case 'lobby':network.send('lobby');break;
+    case 'autoplay':
+      if(room&&!room.spectating)network.send('autoplay',{auto:!managed(),match:room.match});
+      break;
     case 'kick':network.confirmKick(val);break;
     case 'kickNow':network.kick();break;
     case 'exit':network.exit();break;

@@ -125,3 +125,19 @@ body:is([data-mode=home],[data-mode=lobby]){background:radial-gradient(ellipse a
 .practice span{margin-right:6px}
 @media(max-width:370px){.entryHead button,.practice,.practice span{font-size:12px}}
 @media(min-width:701px) and (max-width:840px){.entryHead h2{font-size:21px}.entryHead button,.practice,.practice span{font-size:12px}}
+
+/* 联机自愿托管保留席位，和离开房间分开。 */
+.autoToggle{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:38px;padding:6px 12px;border-radius:10px;border:1px solid #72b6a7;background:#163e3d;color:#cefff1;font-size:14px;white-space:nowrap;touch-action:manipulation}
+.autoToggle::before{content:"";width:8px;height:8px;border:2px solid currentColor;border-radius:50%}
+.autoToggle[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#092b28}
+.autoToggle[aria-pressed=true]::before{background:currentColor}
+.scores small{white-space:nowrap}
+@media(max-width:1050px){
+  [data-mode=play] #round{gap:7px}
+  [data-mode=play] #round span{padding-left:7px;font-size:12px}
+}
+@media(max-width:700px){
+  [data-mode=play] #round{top:39px;right:10px}
+  #round .autoToggle{margin-left:auto;min-height:36px;padding-inline:10px;font-size:13px}
+  .footer .autoToggle{min-height:42px}
+}

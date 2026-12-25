@@ -15,15 +15,16 @@ function nickname(value) {
   return name;
 }
 const seat=(name,now,bot=false)=>({
-  name,id:randomBytes(9).toString('hex'),token:bot?null:randomBytes(24).toString('hex'),bot,away:false,ready:bot,seen:now
+  name,id:randomBytes(9).toString('hex'),token:bot?null:randomBytes(24).toString('hex'),bot,away:false,auto:false,ready:bot,seen:now
 });
-const ai=p=>p.bot||p.away;
+const unavailable=p=>p.bot||p.away;
+const autoplay=p=>unavailable(p)||p.auto;
 const random=()=>randomInt(0x100000000)/0x100000000;
 
 function view(r,me,now,cursor) {
   const g=r.game;
   const self=r.players.indexOf(me);
-  const players=r.players.map(({id,name,ready,bot,away})=>me?{id,name,ready,bot,away}:{name,ready,bot,away});
+  const players=r.players.map(({id,name,ready,bot,away,auto})=>me?{id,name,ready,bot,away,auto}:{name,ready,bot,away,auto});
   const data={code:r.code,rev:r.rev,match:r.match,self,host:r.players.indexOf(r.host),players};
   if(!me)data.spectating=true;
   else if(r.host===me)data.claims=r.players.filter(p=>p.claim&&!p.claim.approved).map(p=>({id:p.claim.id,name:p.name}));
@@ -44,20 +45,21 @@ function view(r,me,now,cursor) {
 }
 function roomsService({clock=Date.now,delay=1,roundPause=5000,grace=45000,lobbyGrace=180000,ttl=1800000,notify=()=>{}}={}) {
   const rooms=new Map();
-  const changed=(r,now)=>{
+  const changed=(r,now,reschedule=true)=>{
+    if(r.game?.phase==='over')for(const p of r.players)p.auto=false;
     r.rev++;
     notify(r.code);
     // 离线、重连和换房主不能重置下一轮的期限。
     r.nextAt=r.game?.phase==='round'?(r.nextAt??now+roundPause):null;
-    r.due=r.nextAt??now+(r.game?.phase==='draw'?380:780)*delay;
+    if(reschedule)r.due=r.nextAt??now+(r.game?.phase==='draw'?380:780)*delay;
   };
   const elect=r=>{
-    if(!r.players.includes(r.host)||ai(r.host)) r.host=r.players.find(p=>!ai(p))||null;
+    if(!r.players.includes(r.host)||unavailable(r.host)) r.host=r.players.find(p=>!unavailable(p))||null;
   };
   function depart(r,p) {
     p.claim=null;
     if(!r.game) r.players.splice(r.players.indexOf(p),1);
-    else {p.bot=true;p.token=null;p.away=false;p.retired=true;p.device=null;p.ip=null}
+    else {p.bot=true;p.auto=false;p.token=null;p.away=false;p.retired=true;p.device=null;p.ip=null}
     elect(r);
     if(r.players.every(x=>x.bot)) rooms.delete(r.code);
   }
@@ -77,10 +79,11 @@ function roomsService({clock=Date.now,delay=1,roundPause=5000,grace=45000,lobbyG
         changed(r,now);
       }
       const g=r.game;
-      if(!g||!r.host||now<r.due||now<r.spinUntil)continue;
+      if(!g||g.phase==='over'||now<r.due||now<r.spinUntil)continue;
+      if(!r.host&&!r.players.every(p=>p.bot||p.auto))continue;
       if(g.phase==='round')g.begin();
       else if(g.phase==='draw')g.draw();
-      else if(ai(r.players[g.turn])&&['turn','target','discover'].includes(g.phase))g.play(decide(g));
+      else if(autoplay(r.players[g.turn])&&['turn','target','discover'].includes(g.phase))g.play(decide(g));
       else continue;
       changed(r,now);
     }
@@ -155,6 +158,17 @@ function roomsService({clock=Date.now,delay=1,roundPause=5000,grace=45000,lobbyG
     if(op==='sync')return rev===r.rev?{same:true}:view(r,p,now,data);
     if(op==='leave') {depart(r,p);changed(r,now);return {left:true}}
     const g=r.game;
+    if(op==='autoplay'){
+      // 只允许控制本人当前这局的座位。接管时即使电脑刚走了一步，也应立即停止。
+      check(g&&g.phase!=='over'&&data.match===r.match,'对局已变化，请重新同步',409);
+      check(typeof data.auto==='boolean','托管设置无效');
+      if(p.auto!==data.auto){
+        p.auto=data.auto;
+        const deciding=g.turn===r.players.indexOf(p)&&['turn','target','discover'].includes(g.phase);
+        changed(r,now,deciding);
+      }
+      return view(r,p,now,data);
+    }
     if(op==='reviewClaim'){
       check(p===r.host,'仅房主可以操作',403);
       const owner=r.players.find(x=>x.claim&&x.claim.id===data.id);
@@ -177,6 +191,7 @@ function roomsService({clock=Date.now,delay=1,roundPause=5000,grace=45000,lobbyG
       check(rev===r.rev,'牌桌有变化，已重新同步',409);
       if(op==='move') {
         check(g&&r.players[g.turn]===p,'还没轮到你',403);
+        check(!p.auto,'请先结束 AI 托管',409);
         check(move&&g.moves().some(m=>m.kind===move.kind&&m.index===move.index&&
           JSON.stringify(m.args)===JSON.stringify(move.args)),'该操作不可用');
         g.play(move);
