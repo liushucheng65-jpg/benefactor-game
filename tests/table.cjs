@@ -241,6 +241,8 @@ g=setup([[1],six],['triple',0,'+6',6]);
 flip(g);use(g,1);finish(g);
 assert.equal(score(g.people[1]),107);assert.equal(g.turn,1);
 g=new Table();
+// 固定恩人，避免轮末决胜的预设手牌随机触发「恩人齐聚」。
+g.patrons=sample;
 for(let i=0;i<8;i++) {
   if(i) g.begin();
   g.deck=row(1,2,3);
