@@ -42,10 +42,11 @@ function view(r,me,now,cursor) {
   }
   return data;
 }
-function roomsService({clock=Date.now,delay=1,roundPause=5000,grace=45000,lobbyGrace=180000,ttl=1800000}={}) {
+function roomsService({clock=Date.now,delay=1,roundPause=5000,grace=45000,lobbyGrace=180000,ttl=1800000,notify=()=>{}}={}) {
   const rooms=new Map();
   const changed=(r,now)=>{
     r.rev++;
+    notify(r.code);
     // 离线、重连和换房主不能重置下一轮的期限。
     r.nextAt=r.game?.phase==='round'?(r.nextAt??now+roundPause):null;
     r.due=r.nextAt??now+(r.game?.phase==='draw'?380:780)*delay;
@@ -63,7 +64,7 @@ function roomsService({clock=Date.now,delay=1,roundPause=5000,grace=45000,lobbyG
   function tick() {
     const now=clock();
     for(const r of rooms.values()) {
-      if(now-r.seen>=ttl){rooms.delete(r.code);continue}
+      if(now-r.seen>=ttl){rooms.delete(r.code);notify(r.code);continue}
       for(const p of [...r.players]) {
         if(p.claim&&p.claim.until<=now){p.claim=null;changed(r,now)}
         if(p.bot||now-p.seen<grace)continue;
@@ -226,7 +227,31 @@ function createServer(opts={}) {
     return html.replaceAll('恩人来了！ · 炉石主播局｜2–6 人在线翻牌','恩人来了！ · 邀你加入房间 '+code+'｜2–6 人翻牌桌游')
       .replace('property="og:url" content="https://enren.gamexliu.top/"','property="og:url" content="https://enren.gamexliu.top/?room='+code+'"');
   }
-  const service=roomsService(opts);
+  // 等待者只接收变更通知，唤醒后重新检查座位，生成各自可见的快照。
+  const waits=new Map();
+  const notify=code=>{
+    const group=waits.get(code);
+    if(group)for(const wake of group)wake();
+  };
+  const service=roomsService({...opts,notify});
+  const waitMs=Math.min(opts.waitMs??12000,Math.floor((opts.grace??45000)/3));
+  function waitForChange(code,res){
+    return new Promise(resolve=>{
+      const group=waits.get(code)??new Set();
+      waits.set(code,group);
+      const finish=changed=>{
+        clearTimeout(timeout);
+        res.off('close',cancel);
+        group.delete(wake);
+        if(!group.size)waits.delete(code);
+        resolve(changed);
+      };
+      const wake=()=>finish(true),cancel=()=>finish(false);
+      const timeout=setTimeout(cancel,waitMs);
+      group.add(wake);
+      res.once('close',cancel);
+    });
+  }
   const timer=setInterval(service.tick,opts.interval||80);
   timer.unref();
   const budgets=new Map();
@@ -276,7 +301,17 @@ function createServer(opts={}) {
       const cookie=(req.headers.cookie||'').split(';').map(v=>v.trim()).find(c=>c.startsWith(cookieName+'='));
       let device=cookie?.slice(cookieName.length+1);
       if(!/^[a-f0-9]{48}$/.test(device||''))device=randomBytes(24).toString('hex');
-      const result=service.request(data,{device,ip});
+      let result=service.request(data,{device,ip});
+      // 旧客户端仍即时返回。只挂起已验证且版本未变的读请求，不阻塞操作。
+      if(data.wait===true&&(data.op==='sync'||data.op==='watch')&&waitMs>0&&
+         (waits.get(data.code)?.size??0)<96){
+        res.setHeader('X-Enren-Wait','1');
+        if(result.same&&!res.destroyed){
+          const changed=await waitForChange(data.code,res);
+          if(res.destroyed)return;
+          if(changed)result=service.request(data,{device,ip});
+        }
+      }
       if(result.token||!cookie)res.setHeader('Set-Cookie',
         cookieName+'='+device+'; Path=/; HttpOnly; SameSite=Lax; Max-Age=86400'+(secure?'; Secure':''));
       send(result);

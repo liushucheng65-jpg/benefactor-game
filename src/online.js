@@ -53,7 +53,7 @@ const network=(()=>{
     $('requests').hidden=true;$('requests').replaceChildren();
     auth=room=game=null;
     mySeat=0;lastIds.clear();
-    waiting=false;lost=false;
+    waiting=false;lost=false;needFull=false;shortPollUntil=0;
     history.replaceState(null,'',location.pathname);
     toast('');home();
   }
@@ -124,7 +124,7 @@ const network=(()=>{
     const {yes,no}=e.target.dataset;
     if(yes||no)send('reviewClaim',{id:yes||no,approve:!!yes});
   };
-  let needFull=false;
+  let needFull=false,shortPollUntil=0;
   function cursor(){
     return !needFull&&room?.game?{seenMatch:room.match,after:room.game.eventCount}:{};
   }
@@ -176,13 +176,15 @@ const network=(()=>{
     if(!sync)waiting=true;
     const id=++epoch;
     clearTimeout(poll);
-    const abort=new AbortController(),timeout=setTimeout(()=>abort.abort(),6000);
+    const wait=sync&&!!room&&!needFull&&extra.rev!==null&&Date.now()>=shortPollUntil;
+    const abort=new AbortController(),timeout=setTimeout(()=>abort.abort(),wait?18000:6000);
     lastPoll?.abort();lastPoll=sync?abort:null;
-    let soon=false;
+    let soon=false,subscribed=false;
     try {
       const payload=auth?.spectating?{op:'watch',code:auth.code,rev:room?.rev,...extra}:{op,...auth,rev:room?.rev,...extra};
       if(auth&&payload.rev!=null)Object.assign(payload,cursor());
       if(needFull)payload.rev=null;
+      if(wait)payload.wait=true;
       const result=await fetch('./api',{method:'POST',headers:{'Content-Type':'application/json'},
         body:JSON.stringify(payload),signal:abort.signal});
       const next=await result.json();
@@ -197,8 +199,13 @@ const network=(()=>{
           reset();
           if(result.status===403)$('code').value=code;
         }
-        soon=true;toast(next.error);return;
+        if(result.status===429||result.status>=500){
+          shortPollUntil=Date.now()+30000;
+          lost=true;
+        }else soon=true;
+        toast(next.error);return;
       }
+      subscribed=wait&&result.headers.get('X-Enren-Wait')==='1';
       if(next.left){reset();return}
       if(next.waiting){
         if(next.claim){
@@ -231,6 +238,7 @@ const network=(()=>{
     } catch(err) {
       if(id!==epoch)return;
       if(err instanceof TypeError||err.name==='AbortError'||err instanceof SyntaxError) {
+        if(wait)shortPollUntil=Date.now()+30000;
         lost=true;
         toast(auth?'连接中断，正在重连…':'连接失败，请稍后重试',!!auth);
       } else throw err;
@@ -238,7 +246,11 @@ const network=(()=>{
       clearTimeout(timeout);
       if(id===epoch) {
         waiting=false;
-        if(auth&&!asleep)poll=setTimeout(()=>send('sync'),soon||needFull?20:lost?1500:game?420:850);
+        if(lastPoll===abort)lastPoll=null;
+        // 只有服务器确认支持等待才立即订阅下一次，防止旧版服务器空转。
+        const subscribe=subscribed||(!wait&&room&&!lost&&Date.now()>=shortPollUntil);
+        const delay=lost?1500:soon||needFull?40:subscribe?10:game?420:850;
+        if(auth&&!asleep)poll=setTimeout(()=>send('sync'),delay);
       }
     }
   }
@@ -300,6 +312,10 @@ const network=(()=>{
     document.addEventListener('visibilitychange',()=>document.hidden?pause():resume());
     window.addEventListener('pagehide',pause);
     window.addEventListener('pageshow',e=>{if(e.persisted)resume()});
+    window.addEventListener('offline',()=>{
+      if(!auth)return;
+      lost=true;lastPoll?.abort();toast('连接中断，正在重连…',true);
+    });
     window.addEventListener('online',resume);
     const saved=store('seat'),recent=store('recent'),watch=store('watch');
     const previous=saved?.token&&(!invite()||invite()===saved.code)?saved:
