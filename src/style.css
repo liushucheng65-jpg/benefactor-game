@@ -90,7 +90,19 @@ main{display:grid;grid-template-columns:minmax(0,1fr) clamp(252px,22vw,325px);ga
 .msg{gap:13px}
 .msg i{width:9px;height:9px;border-radius:50%;background:var(--green);box-shadow:0 0 0 5px #62dbc01a;flex-shrink:0}
 .msg b{font-size:17px}.msg p{color:#b8cfca;font-size:13px;margin-top:3px}
-.buttons{gap:10px}
+.buttons{gap:12px}
+#turnActions button{display:flex;align-items:center;justify-content:center;gap:8px;padding:12px 19px;min-height:56px;min-width:144px;font-size:18px;line-height:1.25;touch-action:manipulation;border-radius:13px;font-variant-numeric:tabular-nums}
+#turnActions svg{width:1.15em;height:1.15em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#turnActions .primary{background:linear-gradient(165deg,#ffdf92,#ffbf59);border:1px solid #ffe8ae;box-shadow:0 3px #bc792a;color:#352509}
+#turnActions .secondary{background:#205a53;border:1px solid #7bd7b7;box-shadow:0 3px #0a3734;color:#eefff8}
+#turnActions button:disabled{opacity:1;background:#1c393b;color:#adc6c1;border:1px solid #42635e;box-shadow:none}
+#turnActions button:active:not(:disabled){transform:translateY(2px);box-shadow:none}
+#bar:has([data-action=single]:enabled){border-color:#85b59c80;background:linear-gradient(105deg,#173c3b,#112d2e)}
+#bar:has([data-action=single]:enabled) .msg b{color:#99f5d9}
+#turnText{min-width:0}
+#turnText p{color:#d7e7e2;line-height:1.45}
+#turnActions{flex-shrink:0}
+button,.row{touch-action:manipulation}
 .primary,.secondary{border-radius:10px;min-width:120px;padding:13px 18px;background:var(--gold);color:#35270e;font-weight:850;font-size:16px;white-space:nowrap}
 .secondary{background:#24504d;color:#f0f8f1;border:1px solid #50827b}
 .buttons button:disabled,.primary:disabled{opacity:.44}
@@ -105,7 +117,7 @@ aside h2 small{color:var(--sub);font-size:12px;font-weight:500}
 .scores.you>b,.scores.you strong{color:var(--gold)}
 .scores small{color:var(--sub)}
 .journal{flex:1;display:flex;flex-direction:column;min-height:0}
-#log{overflow:auto;min-height:0;flex:1;margin-top:12px;scrollbar-width:thin;scrollbar-color:#75998f66 transparent;padding-right:5px;overflow-wrap:anywhere}
+#log{overflow-anchor:none;overflow:auto;min-height:0;flex:1;margin-top:12px;scrollbar-width:thin;scrollbar-color:#75998f66 transparent;padding-right:5px;overflow-wrap:anywhere}
 .logline{align-items:flex-start;gap:9px;color:#b3cbc5;padding:7px 0;font-size:13px}
 .logline:before{content:"";width:6px;height:6px;border-radius:50%;background:var(--dot,#94a6a1);flex-shrink:0;margin-top:7px}
 .logline:first-child{color:#fff4d7}.logline.notice{font-weight:700;color:#efd59e}
@@ -124,7 +136,7 @@ aside h2 small{color:var(--sub);font-size:12px;font-weight:500}
 }
 @media(max-width:700px){
   #bar{flex-wrap:nowrap}
-  .quickPatrons{flex-basis:auto;font-size:clamp(10.5px,3.2vw,12px);gap:4px}
+  .quickPatrons{flex-basis:auto;font-size:clamp(12px,3.35vw,14px);gap:4px}
   .quickPatrons span{flex:1;padding:0;min-height:2em}
 }
 dialog{border:1px solid #60847d;border-radius:19px;background:#122f30;padding:24px;width:min(530px,94vw);color:var(--paper);max-height:92dvh;box-shadow:0 16px 75px #0006}
@@ -170,27 +182,42 @@ dialog .reward{font-size:25px;color:var(--gold);font-weight:800}
   .nav,main{padding-inline:10px}.nav{height:77px;position:relative;align-items:flex-start;padding-top:10px;gap:4px}
   #round{position:absolute;top:46px;left:12px;font-size:12px}
   .brand{font-size:19px}.brand .sound{gap:2px;margin-right:6px;transform:scale(.82)}
-  .tools{gap:4px}.tools button{font-size:11px;padding:6px}
-  .game{height:calc(100dvh - 88px);min-height:575px;max-height:860px;gap:8px}
+  .tools{gap:4px}.tools button{font-size:12px;padding:6px;min-height:34px}
+  .game{height:calc(100dvh - 96px - env(safe-area-inset-bottom));min-height:500px;max-height:940px;gap:8px}
   .felt{padding:12px 8px;grid-template-rows:1fr auto 1.12fr;border-radius:19px}
   .rivals section{padding:4px}
   [id^=seat]{--w:clamp(49px,14.2vw,70px);gap:10px}
   .felt>[id^=seat]{--w:clamp(67px,18vw,84px)}
-  .who{gap:5px;flex-wrap:wrap}.name{font-size:13px;gap:5px}
+  .who{gap:6px;flex-wrap:wrap}.name{font-size:14px;gap:5px}
   .badge{width:22px;height:22px;font-size:11px;border:0}
   .stat strong{font-size:17px}
   .who .ai,.rivals .label.count{display:none}
-  .label,.label.playing,.label.boom,.label.stopped{font-size:10.5px;padding:3px 4px}
-  .card span{font-size:clamp(9px,2.5vw,12px)}
+  .label,.label.playing,.label.boom,.label.stopped{font-size:12px;padding:3px 5px}
+  .felt .card span{font-size:clamp(11px,3.2vw,14px)}
+  .felt .card.chance span{font-size:clamp(11px,3vw,13px);width:92%}
+  .felt .card.function b{font-size:clamp(12px,3.4vw,15px);width:90%}
+  .felt .card em{font-size:11px;letter-spacing:0}
+  .felt .rivals .card span{font-size:clamp(10px,calc(var(--w)*.2),12px)}
+  .felt .rivals .card em{font-size:10px}
   .center{gap:8px;padding:16px 6px;--w:clamp(56px,15vw,74px)}
   .center .deck,.center .revealed{gap:8px}
   .center .deckText{gap:3px}
-  .center .deckText b{font-size:12.5px}
-  .center .deckText small{font-size:10px}
+  .center .deckText b{font-size:clamp(13px,3.8vw,16px)}
+  .center .deckText small{font-size:clamp(12px,3.2vw,14px);line-height:1.35;color:#e0efe8}
+  .deck,.revealed,.deckText{min-width:0}
+  .deckText{overflow-wrap:anywhere}
+  .deckText small:first-child{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+  .deckText b{font-variant-numeric:tabular-nums}
   .deck .back .sound{padding:4px;transform:scale(.88)}
   .divider{height:75px}
   #bar{flex-direction:column;align-items:stretch;gap:8px;padding:10px 12px}
-  .msg{gap:7px}.msg b{font-size:14px}.msg p{font-size:11.5px;margin:0}
+  .msg{gap:9px}.msg b{font-size:16px}.msg p{font-size:14px;margin:0}
+  #turnActions{gap:10px}
+  #turnActions button{padding:10px 4px;min-width:0;min-height:56px;font-size:clamp(17px,4.75vw,20px);gap:6px}
+  .choice .pick,.choice .secondary{min-height:44px;font-size:15px}
+  .bondList li{font-size:14px;padding-inline:4px}
+  .bondList span{font-size:13px}
+  .logline{font-size:14px;color:#cfdfdb}
   .msg i{width:6px;height:6px;margin-left:3px}
   .buttons button{flex:1}
   .primary,.secondary{min-width:95px;font-size:15px;padding:10px 13px}
@@ -208,16 +235,19 @@ dialog .reward{font-size:25px;color:var(--gold);font-weight:800}
   .nav:has(#speed:not([hidden])) .tools{justify-content:space-between;margin-top:12px}
   .nav:has(#speed:not([hidden])) .tools button{flex:1;padding:8px 2px;white-space:nowrap}
   .nav:has(#speed:not([hidden]))+div~main .game{height:calc(100dvh - 118px)}
-  [data-mode=play] .nav{height:79px}
+  [data-mode=play] .nav{height:86px;padding-top:6px}
   [data-mode=play] .nav .tools button{padding-inline:6px}
   :is([data-mode=home],[data-mode=lobby]) .nav{height:60px}
 }
 /* 矮屏为恩人名单留出一行，牌列需要更多空间时随内容向下展开。 */
 @media(max-width:700px) and (max-height:690px){
-  .game{min-height:510px}
-  .felt{min-height:min-content}
-  .center{padding-block:8px}
-  #bar{padding-block:7px;gap:5px}
+  .game{min-height:465px;gap:5px}
+  .felt{min-height:min-content;padding-block:6px}
+  .center{padding-block:7px}
+  .felt>[id^=seat]{--w:clamp(54px,9.5vh,65px);gap:5px;padding:4px}
+  #bar{padding-block:6px 8px;gap:5px}
+  .msg b{font-size:15px}.msg p{font-size:13px}
+  #turnActions button{min-height:52px}
 }
 .nextIn{color:var(--gold);font-size:14px;font-variant-numeric:tabular-nums}
 .settlement .footer{gap:12px;flex-wrap:wrap;justify-content:space-between}

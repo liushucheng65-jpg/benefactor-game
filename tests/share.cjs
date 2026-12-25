@@ -55,7 +55,7 @@ const {createServer}=require(path.resolve(process.argv[2]||'.','online/server.cj
     await send('message');assert.equal(await p.inputValue('.shareSheet textarea'),msg);
     await p.evaluate(()=>window.blockCopy=false);
     await close();await open();
-    const media=await p.evaluate(()=>!!gameMedia.poster);
+    const media=await p.evaluate(()=>!!window.gameMedia?.poster);
     if(media)await p.locator('.sharePoster').evaluate(el=>el.decode());
     await snap('share');await close();
     await p.fill('#nickname','小麦');await p.click('[data-net=create]');await p.waitForSelector('.roomHead');
@@ -89,11 +89,13 @@ const {createServer}=require(path.resolve(process.argv[2]||'.','online/server.cj
     await viewer.goto(data.url);await viewer.click('[data-net=watch]');
     await viewer.waitForFunction(()=>room?.spectating&&game.people.length===2);
     await viewer.close();
-    await p.goto(pathToFileURL('release/enren-v0.5.7.html').href);await p.click('[data-action=skipSpin]');
+    // Git 工作区不含素材，仍核对开发版的离线分享和各屏宽导航。带海报时必须验证独立发布包。
+    const offline=media?'release/enren-v0.5.7.html':'恩人来了-三人试玩.html';
+    await p.goto(pathToFileURL(offline).href);await p.click('[data-action=skipSpin]');
     await p.evaluate(()=>{clearTimeout(timer);window.blockNative=true});await checkHeader();await open();
     assert.equal(await p.locator('[data-send=native]').count(),0);
     await send('url');assert.equal(await p.evaluate(()=>copied),home);
     assert.deepEqual(errors,[]);
-    console.log('分享入口、模拟系统分享和取消、复制与手动降级、房间邀请和游戏链接隔离、海报下载、离线和多屏排版通过');
+    console.log('分享入口、模拟系统分享和取消、复制与手动降级、房间邀请和游戏链接隔离、离线和多屏排版通过',media?'已验证海报下载':'无本地海报，使用开发入口');
   }finally{await browser.close();server.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

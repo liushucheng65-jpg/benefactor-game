@@ -109,7 +109,19 @@ main{display:grid;grid-template-columns:minmax(0,1fr) clamp(252px,22vw,325px);ga
 .msg{gap:13px}
 .msg i{width:9px;height:9px;border-radius:50%;background:var(--green);box-shadow:0 0 0 5px #62dbc01a;flex-shrink:0}
 .msg b{font-size:17px}.msg p{color:#b8cfca;font-size:13px;margin-top:3px}
-.buttons{gap:10px}
+.buttons{gap:12px}
+#turnActions button{display:flex;align-items:center;justify-content:center;gap:8px;padding:12px 19px;min-height:56px;min-width:144px;font-size:18px;line-height:1.25;touch-action:manipulation;border-radius:13px;font-variant-numeric:tabular-nums}
+#turnActions svg{width:1.15em;height:1.15em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#turnActions .primary{background:linear-gradient(165deg,#ffdf92,#ffbf59);border:1px solid #ffe8ae;box-shadow:0 3px #bc792a;color:#352509}
+#turnActions .secondary{background:#205a53;border:1px solid #7bd7b7;box-shadow:0 3px #0a3734;color:#eefff8}
+#turnActions button:disabled{opacity:1;background:#1c393b;color:#adc6c1;border:1px solid #42635e;box-shadow:none}
+#turnActions button:active:not(:disabled){transform:translateY(2px);box-shadow:none}
+#bar:has([data-action=single]:enabled){border-color:#85b59c80;background:linear-gradient(105deg,#173c3b,#112d2e)}
+#bar:has([data-action=single]:enabled) .msg b{color:#99f5d9}
+#turnText{min-width:0}
+#turnText p{color:#d7e7e2;line-height:1.45}
+#turnActions{flex-shrink:0}
+button,.row{touch-action:manipulation}
 .primary,.secondary{border-radius:10px;min-width:120px;padding:13px 18px;background:var(--gold);color:#35270e;font-weight:850;font-size:16px;white-space:nowrap}
 .secondary{background:#24504d;color:#f0f8f1;border:1px solid #50827b}
 .buttons button:disabled,.primary:disabled{opacity:.44}
@@ -124,7 +136,7 @@ aside h2 small{color:var(--sub);font-size:12px;font-weight:500}
 .scores.you>b,.scores.you strong{color:var(--gold)}
 .scores small{color:var(--sub)}
 .journal{flex:1;display:flex;flex-direction:column;min-height:0}
-#log{overflow:auto;min-height:0;flex:1;margin-top:12px;scrollbar-width:thin;scrollbar-color:#75998f66 transparent;padding-right:5px;overflow-wrap:anywhere}
+#log{overflow-anchor:none;overflow:auto;min-height:0;flex:1;margin-top:12px;scrollbar-width:thin;scrollbar-color:#75998f66 transparent;padding-right:5px;overflow-wrap:anywhere}
 .logline{align-items:flex-start;gap:9px;color:#b3cbc5;padding:7px 0;font-size:13px}
 .logline:before{content:"";width:6px;height:6px;border-radius:50%;background:var(--dot,#94a6a1);flex-shrink:0;margin-top:7px}
 .logline:first-child{color:#fff4d7}.logline.notice{font-weight:700;color:#efd59e}
@@ -143,7 +155,7 @@ aside h2 small{color:var(--sub);font-size:12px;font-weight:500}
 }
 @media(max-width:700px){
   #bar{flex-wrap:nowrap}
-  .quickPatrons{flex-basis:auto;font-size:clamp(10.5px,3.2vw,12px);gap:4px}
+  .quickPatrons{flex-basis:auto;font-size:clamp(12px,3.35vw,14px);gap:4px}
   .quickPatrons span{flex:1;padding:0;min-height:2em}
 }
 dialog{border:1px solid #60847d;border-radius:19px;background:#122f30;padding:24px;width:min(530px,94vw);color:var(--paper);max-height:92dvh;box-shadow:0 16px 75px #0006}
@@ -189,27 +201,42 @@ dialog .reward{font-size:25px;color:var(--gold);font-weight:800}
   .nav,main{padding-inline:10px}.nav{height:77px;position:relative;align-items:flex-start;padding-top:10px;gap:4px}
   #round{position:absolute;top:46px;left:12px;font-size:12px}
   .brand{font-size:19px}.brand .sound{gap:2px;margin-right:6px;transform:scale(.82)}
-  .tools{gap:4px}.tools button{font-size:11px;padding:6px}
-  .game{height:calc(100dvh - 88px);min-height:575px;max-height:860px;gap:8px}
+  .tools{gap:4px}.tools button{font-size:12px;padding:6px;min-height:34px}
+  .game{height:calc(100dvh - 96px - env(safe-area-inset-bottom));min-height:500px;max-height:940px;gap:8px}
   .felt{padding:12px 8px;grid-template-rows:1fr auto 1.12fr;border-radius:19px}
   .rivals section{padding:4px}
   [id^=seat]{--w:clamp(49px,14.2vw,70px);gap:10px}
   .felt>[id^=seat]{--w:clamp(67px,18vw,84px)}
-  .who{gap:5px;flex-wrap:wrap}.name{font-size:13px;gap:5px}
+  .who{gap:6px;flex-wrap:wrap}.name{font-size:14px;gap:5px}
   .badge{width:22px;height:22px;font-size:11px;border:0}
   .stat strong{font-size:17px}
   .who .ai,.rivals .label.count{display:none}
-  .label,.label.playing,.label.boom,.label.stopped{font-size:10.5px;padding:3px 4px}
-  .card span{font-size:clamp(9px,2.5vw,12px)}
+  .label,.label.playing,.label.boom,.label.stopped{font-size:12px;padding:3px 5px}
+  .felt .card span{font-size:clamp(11px,3.2vw,14px)}
+  .felt .card.chance span{font-size:clamp(11px,3vw,13px);width:92%}
+  .felt .card.function b{font-size:clamp(12px,3.4vw,15px);width:90%}
+  .felt .card em{font-size:11px;letter-spacing:0}
+  .felt .rivals .card span{font-size:clamp(10px,calc(var(--w)*.2),12px)}
+  .felt .rivals .card em{font-size:10px}
   .center{gap:8px;padding:16px 6px;--w:clamp(56px,15vw,74px)}
   .center .deck,.center .revealed{gap:8px}
   .center .deckText{gap:3px}
-  .center .deckText b{font-size:12.5px}
-  .center .deckText small{font-size:10px}
+  .center .deckText b{font-size:clamp(13px,3.8vw,16px)}
+  .center .deckText small{font-size:clamp(12px,3.2vw,14px);line-height:1.35;color:#e0efe8}
+  .deck,.revealed,.deckText{min-width:0}
+  .deckText{overflow-wrap:anywhere}
+  .deckText small:first-child{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+  .deckText b{font-variant-numeric:tabular-nums}
   .deck .back .sound{padding:4px;transform:scale(.88)}
   .divider{height:75px}
   #bar{flex-direction:column;align-items:stretch;gap:8px;padding:10px 12px}
-  .msg{gap:7px}.msg b{font-size:14px}.msg p{font-size:11.5px;margin:0}
+  .msg{gap:9px}.msg b{font-size:16px}.msg p{font-size:14px;margin:0}
+  #turnActions{gap:10px}
+  #turnActions button{padding:10px 4px;min-width:0;min-height:56px;font-size:clamp(17px,4.75vw,20px);gap:6px}
+  .choice .pick,.choice .secondary{min-height:44px;font-size:15px}
+  .bondList li{font-size:14px;padding-inline:4px}
+  .bondList span{font-size:13px}
+  .logline{font-size:14px;color:#cfdfdb}
   .msg i{width:6px;height:6px;margin-left:3px}
   .buttons button{flex:1}
   .primary,.secondary{min-width:95px;font-size:15px;padding:10px 13px}
@@ -227,16 +254,19 @@ dialog .reward{font-size:25px;color:var(--gold);font-weight:800}
   .nav:has(#speed:not([hidden])) .tools{justify-content:space-between;margin-top:12px}
   .nav:has(#speed:not([hidden])) .tools button{flex:1;padding:8px 2px;white-space:nowrap}
   .nav:has(#speed:not([hidden]))+div~main .game{height:calc(100dvh - 118px)}
-  [data-mode=play] .nav{height:79px}
+  [data-mode=play] .nav{height:86px;padding-top:6px}
   [data-mode=play] .nav .tools button{padding-inline:6px}
   :is([data-mode=home],[data-mode=lobby]) .nav{height:60px}
 }
 /* 矮屏为恩人名单留出一行，牌列需要更多空间时随内容向下展开。 */
 @media(max-width:700px) and (max-height:690px){
-  .game{min-height:510px}
-  .felt{min-height:min-content}
-  .center{padding-block:8px}
-  #bar{padding-block:7px;gap:5px}
+  .game{min-height:465px;gap:5px}
+  .felt{min-height:min-content;padding-block:6px}
+  .center{padding-block:7px}
+  .felt>[id^=seat]{--w:clamp(54px,9.5vh,65px);gap:5px;padding:4px}
+  #bar{padding-block:6px 8px;gap:5px}
+  .msg b{font-size:15px}.msg p{font-size:13px}
+  #turnActions button{min-height:52px}
 }
 .nextIn{color:var(--gold);font-size:14px;font-variant-numeric:tabular-nums}
 .settlement .footer{gap:12px;flex-wrap:wrap;justify-content:space-between}
@@ -310,7 +340,7 @@ body:is([data-mode=home],[data-mode=lobby]){background:radial-gradient(ellipse a
 [data-mode=play] .scores small{flex-shrink:0}
 [data-mode=play] .scrollTable th{max-width:8em;overflow-wrap:anywhere;min-width:3.5em}
 [data-mode=play] .scrollTable td{white-space:nowrap}
-[data-mode=play] .rivals .card span{font-size:clamp(9px,calc(var(--w)*.18),12px)}
+[data-mode=play] .rivals .card span{font-size:clamp(10px,calc(var(--w)*.2),12px)}
 [data-mode=play] .rivals .label.count{display:none}
 [data-mode=play] .rivals .stat strong{font-size:17px}
 [data-mode=play] .rivals .badge{width:21px;height:21px;font-size:11px}
@@ -344,20 +374,19 @@ body:is([data-mode=home],[data-mode=lobby]){background:radial-gradient(ellipse a
   [data-seats="2"] .rivals{grid-template-columns:1fr}
   [data-mode=play] .rivals section{width:100%;border:0;gap:5px}
   [data-mode=play] .rivals .who{gap:3px}
-  [data-mode=play] .rivals .name{font-size:12px;max-width:65%}
-  [data-mode=play] .rivals .label{font-size:10px}
+  [data-mode=play] .rivals .name{font-size:13px;max-width:65%}
+  [data-mode=play] .rivals .label{font-size:11px}
   [data-mode=play] .rivals .badge{display:none}
   [data-seats="4"] .rivals section:last-child{grid-column:1/-1}
   :is([data-seats="4"],[data-seats="5"],[data-seats="6"]) .rivals [id^=seat]{--w:46px}
   [data-seats="6"] .rivals{grid-template-columns:repeat(6,minmax(0,1fr))}
   [data-seats="6"] .rivals section:nth-child(-n+3){grid-column:span 2}
   [data-seats="6"] .rivals section:nth-last-child(-n+2){grid-column:span 3}
-  [data-seats="6"] .game{min-height:675px}
+  [data-seats="6"] .rivals .who{column-gap:4px}
   [data-seats="6"] .rivals .name{max-width:58%}
   [data-seats="6"] .rivals .stat{gap:1px;font-size:10px}
   [data-seats="6"] .rivals .stat strong{font-size:15px}
-  :is([data-seats="4"],[data-seats="5"]) .game{min-height:695px}
-  [data-mode=play] .felt{grid-template-rows:auto 1fr 1fr}
+  [data-mode=play] .felt{grid-template-rows:auto minmax(min-content,.83fr) minmax(min-content,1fr);min-height:min-content}
   [data-mode=play] .center{padding:8px 2px}
   [data-mode=play] .footer{flex-wrap:wrap;gap:9px}
   [data-mode=play] .msg p{overflow-wrap:anywhere}
@@ -391,9 +420,47 @@ body:is([data-mode=home],[data-mode=lobby]){background:radial-gradient(ellipse a
   [data-mode=play] #round span{padding-left:7px;font-size:12px}
 }
 @media(max-width:700px){
-  [data-mode=play] #round{top:39px;right:10px}
+  [data-mode=play] #round{top:44px;right:10px;font-size:13px}
   #round .autoToggle{margin-left:auto;min-height:36px;padding-inline:10px;font-size:13px}
   .footer .autoToggle{min-height:42px}
+}
+@media(max-width:700px){
+  [data-mode=play] .game{height:auto;min-height:min(940px,calc(100dvh - 96px - env(safe-area-inset-bottom)))}
+  [data-mode=play] .felt{flex:auto}
+  [data-mode=play] #bar{flex:none}
+  .scores{gap:6px}
+  .scores .kick{padding:7px 10px}
+}
+@media(max-width:370px){
+  #bar{padding-inline:8px}
+  .quickPatrons{font-size:11.5px;gap:3px}
+  #turnActions svg{display:none}
+  .center{gap:5px}
+  .center .deck,.center .revealed{gap:5px}
+  [data-mode=play] #round{gap:5px}
+  [data-mode=play] #round span{padding-left:5px}
+  .felt>[id^=seat] .count{display:none}
+}
+@media(max-width:700px) and (max-height:690px){
+  [data-mode=play] .felt{grid-template-rows:auto auto auto}
+  [data-mode=play] .rivals section{padding-block:1px;gap:3px}
+  [data-mode=play] .center{padding-block:5px;--w:50px}
+  [data-mode=play] .center .divider{height:58px}
+  [data-mode=play] .felt{padding-block:6px}
+  [data-mode=play] .rivals [id^=seat]{--w:44px}
+  [data-mode=play] .felt>[id^=seat] .badge{width:19px;height:19px}
+}
+@media(max-width:700px) and (max-height:620px){
+  [data-mode=play] .nav{height:78px;padding-top:3px}
+  [data-mode=play] #round{top:39px}
+  [data-mode=play] .felt>[id^=seat]{padding-block:2px;gap:4px;--w:52px}
+  [data-mode=play] .felt{padding-block:5px}
+  [data-mode=play] .center{padding-block:4px;--w:48px}
+  [data-mode=play] .center .deckText{gap:1px}
+  [data-mode=play] #turnText{display:flex;align-items:center;gap:8px}
+  [data-mode=play] #turnText b{font-size:14px;flex:none}
+  [data-mode=play] #turnText p{font-size:12px}
+  [data-mode=play] #bar{gap:4px}
 }
 #fx{position:fixed;inset:0;pointer-events:none;overflow:hidden;border:0;background:transparent;z-index:99;max-width:none;max-height:none;width:100%;height:100%;padding:0;margin:0;color:#fff;--fire:#ff652e;--light:#ffe196}
 #fx.saved{--fire:#1cc5a2;--light:#acffde}
@@ -660,7 +727,11 @@ dialog.shareSheet{width:min(432px,94vw);padding:19px;overscroll-behavior:contain
         <section class="center" id="center"></section>
         <section id="seat0"></section>
       </div>
-      <div id="bar"></div>
+      <div id="bar">
+        <div class="quickPatrons" id="quickPatrons"></div>
+        <div class="msg"><i></i><div id="turnText"></div></div>
+        <div class="buttons" id="turnActions"></div>
+      </div>
     </div>
     <aside>
       <section class="stand"><h2>总分榜<small id="played"></small></h2><div id="totals"></div><button id="peak" title="查看本局逐轮得分" data-action="ledger"></button></section>
@@ -1824,32 +1895,53 @@ function playerName(p) {
   return '<span class="name"><span class="badge s'+p.i+'" style="background:'+dots[p.i]+'">'+icon+'</span><span class="nick">'+p.name+'</span>'+(ai?'<small class="ai">AI</small>':'')+'</span>';
 }
 const activeBonds=p=>p.state==='bust'?[]:bonds(p.row,game.patrons);
-function seat(p) {
+// 用上次写入的内容比较，避免读取 DOM 中已经序列化的长图片地址。
+const rendered=new WeakMap();
+function setContent(el,html){
+  if(rendered.get(el)===html)return;
+  el.innerHTML=html;
+  rendered.set(el,html);
+}
+function seat(p,dirty) {
   const current=activeBonds(p);
   const active=live(p)&&moveSeat()===p.i;
   const text=!live(p)?states[p.state]:active?(game.phase==='draw'?'翻牌中':p.i!==mySeat?'思考中':'行动中'):'';
   const el=$('seat'+p.i);
-  el.className=(!live(p)?'dim ':active?'current ':'')+'seat';
-  el.innerHTML='<div class="who">'+playerName(p)+'<span class="stat"><strong>'+score(p)+'</strong>分</span>'+
+  const style=(!live(p)?'dim ':active?'current ':'')+'seat';
+  if(el.className!==style)el.className=style;
+  if(!el.firstElementChild)el.innerHTML='<div class="who"></div><div role="button" tabindex="0" class="row"></div>';
+  setContent(el.firstElementChild,playerName(p)+'<span class="stat"><strong>'+score(p)+'</strong>分</span>'+
     '<span class="label count">'+distinct(p.row)+' 位主播</span>'+
     (current.length?'<span class="bonus" title="'+bondText(current)+'" aria-label="'+bondText(current)+'">+'+bonusTotal(current)+'</span>':'')+
-    (text?'<span class="label '+(active?'playing':p.state==='bust'?'boom':'stopped')+'">'+text+'</span>':'')+'</div>'+
-    '<div role="button" tabindex="0" aria-label="查看'+p.name+'的牌列" class="row" data-action="inspect:'+p.i+'">'+
-    (p.row.map(c=>face(c)).join('')||'<span class="empty">暂无牌</span>')+'</div>';
+    (text?'<span class="label '+(active?'playing':p.state==='bust'?'boom':'stopped')+'">'+text+'</span>':''));
+  const row=el.lastElementChild;
+  const key=[p.i,p.name,game.patrons,p.row.map(c=>c.id)].join('|');
+  if(rendered.get(row)===key)return;
+  row.dataset.action='inspect:'+p.i;
+  row.setAttribute('aria-label','查看'+p.name+'的牌列');
+  row.innerHTML=p.row.map(c=>face(c)).join('')||'<span class="empty">暂无牌</span>';
+  rendered.set(row,key);
+  dirty.push(row);
 }
-function fit() {
-  for(const line of document.querySelectorAll('.row')) {
+function fit(lines=document.querySelectorAll('.row')) {
+  // 先统一读取尺寸，再批量写回重叠距离，避免每行触发一次布局。
+  const shifts=[];
+  for(const line of lines) {
     const one=line.querySelector('.card');
-    if(!one) continue;
+    if(!one)continue;
     const n=line.children.length;
     const w=one.offsetWidth;
     const shift=Math.min(8,Math.floor((line.clientWidth-6-n*w)/Math.max(1,n-1)));
-    line.style.setProperty('--shift',shift+'px');
+    shifts.push([line,shift]);
   }
+  for(const [line,shift] of shifts)line.style.setProperty('--shift',shift+'px');
 }
 function center() {
   const sound='<i class="sound"><b></b><b></b><b></b><b></b><b></b></i>';
   const last=game.last;
+  const key=[last?.card.id,last?.seat,game.names[last?.seat],game.deck.length,game.patrons,human(),room?.spectating].join('|');
+  if(rendered.get($('center'))===key)return;
+  rendered.set($('center'),key);
   const deckAction=room?.spectating?'disabled aria-label="混合牌堆余量"':
     'data-action="single" aria-label="从混合牌堆翻牌" '+(human()?'':'disabled');
   const draw='<button class="deck" '+deckAction+'>'+
@@ -1861,7 +1953,9 @@ function center() {
     '<small>本轮开局</small><b>正在发牌</b><small>从先手依次翻一张</small>';
   $('center').innerHTML=draw+'<span class="divider"></span><div class="revealed">'+shown+'<div class="deckText">'+info+'</div></div>';
 }
-function bar() {
+const drawIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 19H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2"/><rect x="8" y="7" width="13" height="15" rx="2"/><path d="m14.5 11 2.5 3.5-2.5 3.5-2.5-3.5z"/></svg>';
+const lockIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 15v2"/></svg>';
+function bar(roster) {
   const p=game.people[mySeat];
   const playing=human();
   const finished=['round','over'].includes(game.phase);
@@ -1871,7 +1965,13 @@ function bar() {
   else if(playing&&p.row.some(c=>c.kind==='cast'&&c.value===13))sub='留意恩人牌 '+game.patrons.join('、')+'。再翻到异灵术不会爆炸。';
   else if(playing&&p.row.some(marked))sub='你已有恩人牌，遇到异灵术（13）会触发爆炸。';
   if(playing&&distinct(p.row)===6)sub='还差一位不同主播就能凑七，额外拿 15 分。';
-  if(playing&&activeBonds(p).length)sub='已含羁绊 '+bonusTotal(activeBonds(p))+' 分，点牌列查看明细。';
+  if(playing){
+    const earned=activeBonds(p);
+    if(earned.length)sub='已含羁绊 '+bonusTotal(earned)+' 分，点牌列查看明细。';
+    const missing=game.patrons.filter(v=>!p.row.some(c=>c.kind==='cast'&&c.value===v));
+    if(missing.length===1)sub='再得'+CAST[missing[0]]+'，恩人齐聚 +10。';
+    if(!missing.length)sub='恩人齐聚 +10，已计入本轮分数。';
+  }
   if(game.phase==='draw' && game.tasks[0].source==='deal')title='正在发起始牌';
   if(mustChoose())title='请处理'+(game.pending?.name||'发现');
   if(room?.spectating)title='观战中 · '+(game.phase==='over'?'全局结束':title);
@@ -1881,31 +1981,54 @@ function bar() {
   }else if(!live(p)&&!finished)title='你已'+(p.state==='bust'?'爆炸':'锁分')+' · 正在观战';
   if(game.phase==='round')sub='<span class="nextIn">'+countText()+'</span>';
   const buttons=finished?action('review','本轮结算'):room?.spectating||managed()?action('ledger','得分记录','secondary'):
-    mustChoose()?action('resume','继续选牌'):action('single','翻一张','primary',!playing)+action('stop','停牌 · '+score(p)+' 分','secondary',!playing);
-  $('bar').innerHTML='<div class="quickPatrons">本局恩人'+$('patrons').innerHTML+'</div><div class="msg"><i></i><div><b>'+title+'</b><p>'+sub+'</p></div></div><div class="buttons">'+buttons+'</div>';
+    mustChoose()?action('resume','继续选牌'):action('single',drawIcon+'翻一张','primary',!playing)+action('stop',lockIcon+'停牌 · '+score(p)+' 分','secondary',!playing);
+  setContent($('quickPatrons'),'本局恩人'+roster);
+  setContent($('turnText'),'<b>'+title+'</b><p>'+sub+'</p>');
+  setContent($('turnActions'),buttons);
 }
 function render() {
-  $('round').innerHTML='第 '+game.round+' 轮 <span>'+(room?'房间 '+room.code+' · ':'')+'目标 '+GOAL+' 分</span>'+autoButton();
+  setContent($('round'),'第 '+game.round+' 轮 <span>'+(room?'房间 '+room.code+' · ':'')+'目标 '+GOAL+' 分</span>'+autoButton());
   const roster=game.patrons.map(v=>'<span><b>'+v+'</b> '+CAST[v]+'</span>').join('');
-  $('patrons').innerHTML=roster;
-  game.people.forEach(seat);
+  setContent($('patrons'),roster);
+  const dirty=[]; // 只重新测量手牌有变化的座位。
+  for(const p of game.people)seat(p,dirty);
   center();
-  bar();
+  bar(roster);
   const totals=game.totals();
-  $('played').textContent='已结算 '+game.history.length+' 轮';
-  $('totals').innerHTML=game.people.slice().sort((a,b)=>totals[b.i]-totals[a.i]).map(p=>
-    '<div class="scores '+(p.i===mySeat?'you':'')+'">'+playerName(p)+'<small>'+(room?(room.players[p.i].auto?'AI 托管':room.players[p.i].away?'托管':p.i===room.host?'房主':''):tags[p.i])+'</small><b>'+totals[p.i]+'</b>'+(room?network.kickButton(p.i):'')+'</div>').join('');
+  setContent($('played'),'已结算 '+game.history.length+' 轮');
+  setContent($('totals'),game.people.slice().sort((a,b)=>totals[b.i]-totals[a.i]).map(p=>
+    '<div class="scores '+(p.i===mySeat?'you':'')+'">'+playerName(p)+'<small>'+(room?(room.players[p.i].auto?'AI 托管':room.players[p.i].away?'托管':p.i===room.host?'房主':''):tags[p.i])+'</small><b>'+totals[p.i]+'</b>'+(room?network.kickButton(p.i):'')+'</div>').join(''));
   const top=game.bestRounds();
-  $('peak').innerHTML='<span>单轮最高</span>'+(top.length?
-    '<b>'+game.names[top[0].seat]+(top.length>1?'等':'')+' · '+top[0].points+' 分</b>':'<small>等待首轮结算</small>');
-  $('log').innerHTML=game.events.slice(-120).reverse().map(e=>{
+  setContent($('peak'),'<span>单轮最高</span>'+(top.length?
+    '<b>'+game.names[top[0].seat]+(top.length>1?'等':'')+' · '+top[0].points+' 分</b>':'<small>等待首轮结算</small>'));
+  renderLog();
+  lastIds=new Set(game.people.flatMap(p=>p.row.map(c=>c.id)));
+  if(dirty.length)fit(dirty);
+}
+let logCount=0,logTail;
+function renderLog(){
+  const log=$('log'),events=game.events,count=game.eventCount??events.length;
+  const delta=count-logCount;
+  // 仅当上一条仍在同一事件序列中时追加。重连、跨局或缺失时用快照重建。
+  const append=!!logTail&&delta>=0&&delta<120&&events.at(-1-delta)===logTail;
+  if(append&&!delta)return;
+  const additions=events.slice(append?-delta:-120).reverse().map(e=>{
     const aid=e.fx?.kind==='aid',mine=aid&&e.fx.targets.includes(mySeat)&&e.seat!==mySeat;
     const badge=aid?'<span class="logAid" style="color:'+signals.color(e.fx.action)+'">'+(mine?'目标是你':e.fx.name)+'</span>':'';
     return '<div class="logline '+(e.seat<0?'notice':'')+'" style="--dot:'+(dots[e.seat]||'#ffce79')+'"><div>'+badge+e.text+'</div></div>';
   }).join('');
-  $('log').scrollTop=0;
-  lastIds=new Set(game.people.flatMap(p=>p.row.map(c=>c.id)));
-  fit();
+  if(append){
+    const anchor=log.scrollTop>0?log.firstElementChild:null;
+    const top=anchor?.getBoundingClientRect().top;
+    log.insertAdjacentHTML('afterbegin',additions);
+    while(log.childElementCount>120)log.lastElementChild.remove();
+    if(anchor)log.scrollTop+=anchor.getBoundingClientRect().top-top;
+  }else{
+    log.innerHTML=additions;
+    log.scrollTop=0;
+  }
+  logCount=count;
+  logTail=events.at(-1);
 }
 function openDialog(title,body,required=false,type='') {
   clearTimeout(timer);
@@ -1996,9 +2119,10 @@ function roundClock(){
   deadline=performance.now()+(room?room.nextIn:(fast?1400:5000));
   function count(){
     if(current!==game||number!==game.round||game.phase!=='round')return;
-    document.querySelectorAll('.nextIn').forEach(el=>el.textContent=countText());
+    const text=countText();
+    document.querySelectorAll('.nextIn').forEach(el=>{if(el.textContent!==text)el.textContent=text});
     const remaining=deadline-performance.now();
-    if(remaining>0)countTimer=setTimeout(count,Math.min(200,remaining));
+    if(remaining>0)countTimer=setTimeout(count,remaining%1000+1);
     else if(!room){
       if(modal.open&&modal.classList.contains('settlement'))closeDialog();
       game.begin();update();
@@ -2158,7 +2282,7 @@ $('mixer').addEventListener('beforetoggle',e=>{
   if(e.newState==='open')clearTimeout(timer);
   else schedule();
 });
-window.addEventListener('resize',fit);
+window.addEventListener('resize',()=>fit());
 if(!webMode)newGame();</script>
   <script>'use strict';
 // 分享消息只取游戏名、介绍和可公开的房间码。不读取座位、玩家资料或当前网址中的附加参数。

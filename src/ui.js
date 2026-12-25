@@ -57,32 +57,53 @@ function playerName(p) {
   return '<span class="name"><span class="badge s'+p.i+'" style="background:'+dots[p.i]+'">'+icon+'</span><span class="nick">'+p.name+'</span>'+(ai?'<small class="ai">AI</small>':'')+'</span>';
 }
 const activeBonds=p=>p.state==='bust'?[]:bonds(p.row,game.patrons);
-function seat(p) {
+// 用上次写入的内容比较，避免读取 DOM 中已经序列化的长图片地址。
+const rendered=new WeakMap();
+function setContent(el,html){
+  if(rendered.get(el)===html)return;
+  el.innerHTML=html;
+  rendered.set(el,html);
+}
+function seat(p,dirty) {
   const current=activeBonds(p);
   const active=live(p)&&moveSeat()===p.i;
   const text=!live(p)?states[p.state]:active?(game.phase==='draw'?'翻牌中':p.i!==mySeat?'思考中':'行动中'):'';
   const el=$('seat'+p.i);
-  el.className=(!live(p)?'dim ':active?'current ':'')+'seat';
-  el.innerHTML='<div class="who">'+playerName(p)+'<span class="stat"><strong>'+score(p)+'</strong>分</span>'+
+  const style=(!live(p)?'dim ':active?'current ':'')+'seat';
+  if(el.className!==style)el.className=style;
+  if(!el.firstElementChild)el.innerHTML='<div class="who"></div><div role="button" tabindex="0" class="row"></div>';
+  setContent(el.firstElementChild,playerName(p)+'<span class="stat"><strong>'+score(p)+'</strong>分</span>'+
     '<span class="label count">'+distinct(p.row)+' 位主播</span>'+
     (current.length?'<span class="bonus" title="'+bondText(current)+'" aria-label="'+bondText(current)+'">+'+bonusTotal(current)+'</span>':'')+
-    (text?'<span class="label '+(active?'playing':p.state==='bust'?'boom':'stopped')+'">'+text+'</span>':'')+'</div>'+
-    '<div role="button" tabindex="0" aria-label="查看'+p.name+'的牌列" class="row" data-action="inspect:'+p.i+'">'+
-    (p.row.map(c=>face(c)).join('')||'<span class="empty">暂无牌</span>')+'</div>';
+    (text?'<span class="label '+(active?'playing':p.state==='bust'?'boom':'stopped')+'">'+text+'</span>':''));
+  const row=el.lastElementChild;
+  const key=[p.i,p.name,game.patrons,p.row.map(c=>c.id)].join('|');
+  if(rendered.get(row)===key)return;
+  row.dataset.action='inspect:'+p.i;
+  row.setAttribute('aria-label','查看'+p.name+'的牌列');
+  row.innerHTML=p.row.map(c=>face(c)).join('')||'<span class="empty">暂无牌</span>';
+  rendered.set(row,key);
+  dirty.push(row);
 }
-function fit() {
-  for(const line of document.querySelectorAll('.row')) {
+function fit(lines=document.querySelectorAll('.row')) {
+  // 先统一读取尺寸，再批量写回重叠距离，避免每行触发一次布局。
+  const shifts=[];
+  for(const line of lines) {
     const one=line.querySelector('.card');
-    if(!one) continue;
+    if(!one)continue;
     const n=line.children.length;
     const w=one.offsetWidth;
     const shift=Math.min(8,Math.floor((line.clientWidth-6-n*w)/Math.max(1,n-1)));
-    line.style.setProperty('--shift',shift+'px');
+    shifts.push([line,shift]);
   }
+  for(const [line,shift] of shifts)line.style.setProperty('--shift',shift+'px');
 }
 function center() {
   const sound='<i class="sound"><b></b><b></b><b></b><b></b><b></b></i>';
   const last=game.last;
+  const key=[last?.card.id,last?.seat,game.names[last?.seat],game.deck.length,game.patrons,human(),room?.spectating].join('|');
+  if(rendered.get($('center'))===key)return;
+  rendered.set($('center'),key);
   const deckAction=room?.spectating?'disabled aria-label="混合牌堆余量"':
     'data-action="single" aria-label="从混合牌堆翻牌" '+(human()?'':'disabled');
   const draw='<button class="deck" '+deckAction+'>'+
@@ -94,7 +115,9 @@ function center() {
     '<small>本轮开局</small><b>正在发牌</b><small>从先手依次翻一张</small>';
   $('center').innerHTML=draw+'<span class="divider"></span><div class="revealed">'+shown+'<div class="deckText">'+info+'</div></div>';
 }
-function bar() {
+const drawIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 19H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2"/><rect x="8" y="7" width="13" height="15" rx="2"/><path d="m14.5 11 2.5 3.5-2.5 3.5-2.5-3.5z"/></svg>';
+const lockIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 15v2"/></svg>';
+function bar(roster) {
   const p=game.people[mySeat];
   const playing=human();
   const finished=['round','over'].includes(game.phase);
@@ -104,7 +127,13 @@ function bar() {
   else if(playing&&p.row.some(c=>c.kind==='cast'&&c.value===13))sub='留意恩人牌 '+game.patrons.join('、')+'。再翻到异灵术不会爆炸。';
   else if(playing&&p.row.some(marked))sub='你已有恩人牌，遇到异灵术（13）会触发爆炸。';
   if(playing&&distinct(p.row)===6)sub='还差一位不同主播就能凑七，额外拿 15 分。';
-  if(playing&&activeBonds(p).length)sub='已含羁绊 '+bonusTotal(activeBonds(p))+' 分，点牌列查看明细。';
+  if(playing){
+    const earned=activeBonds(p);
+    if(earned.length)sub='已含羁绊 '+bonusTotal(earned)+' 分，点牌列查看明细。';
+    const missing=game.patrons.filter(v=>!p.row.some(c=>c.kind==='cast'&&c.value===v));
+    if(missing.length===1)sub='再得'+CAST[missing[0]]+'，恩人齐聚 +10。';
+    if(!missing.length)sub='恩人齐聚 +10，已计入本轮分数。';
+  }
   if(game.phase==='draw' && game.tasks[0].source==='deal')title='正在发起始牌';
   if(mustChoose())title='请处理'+(game.pending?.name||'发现');
   if(room?.spectating)title='观战中 · '+(game.phase==='over'?'全局结束':title);
@@ -114,31 +143,54 @@ function bar() {
   }else if(!live(p)&&!finished)title='你已'+(p.state==='bust'?'爆炸':'锁分')+' · 正在观战';
   if(game.phase==='round')sub='<span class="nextIn">'+countText()+'</span>';
   const buttons=finished?action('review','本轮结算'):room?.spectating||managed()?action('ledger','得分记录','secondary'):
-    mustChoose()?action('resume','继续选牌'):action('single','翻一张','primary',!playing)+action('stop','停牌 · '+score(p)+' 分','secondary',!playing);
-  $('bar').innerHTML='<div class="quickPatrons">本局恩人'+$('patrons').innerHTML+'</div><div class="msg"><i></i><div><b>'+title+'</b><p>'+sub+'</p></div></div><div class="buttons">'+buttons+'</div>';
+    mustChoose()?action('resume','继续选牌'):action('single',drawIcon+'翻一张','primary',!playing)+action('stop',lockIcon+'停牌 · '+score(p)+' 分','secondary',!playing);
+  setContent($('quickPatrons'),'本局恩人'+roster);
+  setContent($('turnText'),'<b>'+title+'</b><p>'+sub+'</p>');
+  setContent($('turnActions'),buttons);
 }
 function render() {
-  $('round').innerHTML='第 '+game.round+' 轮 <span>'+(room?'房间 '+room.code+' · ':'')+'目标 '+GOAL+' 分</span>'+autoButton();
+  setContent($('round'),'第 '+game.round+' 轮 <span>'+(room?'房间 '+room.code+' · ':'')+'目标 '+GOAL+' 分</span>'+autoButton());
   const roster=game.patrons.map(v=>'<span><b>'+v+'</b> '+CAST[v]+'</span>').join('');
-  $('patrons').innerHTML=roster;
-  game.people.forEach(seat);
+  setContent($('patrons'),roster);
+  const dirty=[]; // 只重新测量手牌有变化的座位。
+  for(const p of game.people)seat(p,dirty);
   center();
-  bar();
+  bar(roster);
   const totals=game.totals();
-  $('played').textContent='已结算 '+game.history.length+' 轮';
-  $('totals').innerHTML=game.people.slice().sort((a,b)=>totals[b.i]-totals[a.i]).map(p=>
-    '<div class="scores '+(p.i===mySeat?'you':'')+'">'+playerName(p)+'<small>'+(room?(room.players[p.i].auto?'AI 托管':room.players[p.i].away?'托管':p.i===room.host?'房主':''):tags[p.i])+'</small><b>'+totals[p.i]+'</b>'+(room?network.kickButton(p.i):'')+'</div>').join('');
+  setContent($('played'),'已结算 '+game.history.length+' 轮');
+  setContent($('totals'),game.people.slice().sort((a,b)=>totals[b.i]-totals[a.i]).map(p=>
+    '<div class="scores '+(p.i===mySeat?'you':'')+'">'+playerName(p)+'<small>'+(room?(room.players[p.i].auto?'AI 托管':room.players[p.i].away?'托管':p.i===room.host?'房主':''):tags[p.i])+'</small><b>'+totals[p.i]+'</b>'+(room?network.kickButton(p.i):'')+'</div>').join(''));
   const top=game.bestRounds();
-  $('peak').innerHTML='<span>单轮最高</span>'+(top.length?
-    '<b>'+game.names[top[0].seat]+(top.length>1?'等':'')+' · '+top[0].points+' 分</b>':'<small>等待首轮结算</small>');
-  $('log').innerHTML=game.events.slice(-120).reverse().map(e=>{
+  setContent($('peak'),'<span>单轮最高</span>'+(top.length?
+    '<b>'+game.names[top[0].seat]+(top.length>1?'等':'')+' · '+top[0].points+' 分</b>':'<small>等待首轮结算</small>'));
+  renderLog();
+  lastIds=new Set(game.people.flatMap(p=>p.row.map(c=>c.id)));
+  if(dirty.length)fit(dirty);
+}
+let logCount=0,logTail;
+function renderLog(){
+  const log=$('log'),events=game.events,count=game.eventCount??events.length;
+  const delta=count-logCount;
+  // 仅当上一条仍在同一事件序列中时追加。重连、跨局或缺失时用快照重建。
+  const append=!!logTail&&delta>=0&&delta<120&&events.at(-1-delta)===logTail;
+  if(append&&!delta)return;
+  const additions=events.slice(append?-delta:-120).reverse().map(e=>{
     const aid=e.fx?.kind==='aid',mine=aid&&e.fx.targets.includes(mySeat)&&e.seat!==mySeat;
     const badge=aid?'<span class="logAid" style="color:'+signals.color(e.fx.action)+'">'+(mine?'目标是你':e.fx.name)+'</span>':'';
     return '<div class="logline '+(e.seat<0?'notice':'')+'" style="--dot:'+(dots[e.seat]||'#ffce79')+'"><div>'+badge+e.text+'</div></div>';
   }).join('');
-  $('log').scrollTop=0;
-  lastIds=new Set(game.people.flatMap(p=>p.row.map(c=>c.id)));
-  fit();
+  if(append){
+    const anchor=log.scrollTop>0?log.firstElementChild:null;
+    const top=anchor?.getBoundingClientRect().top;
+    log.insertAdjacentHTML('afterbegin',additions);
+    while(log.childElementCount>120)log.lastElementChild.remove();
+    if(anchor)log.scrollTop+=anchor.getBoundingClientRect().top-top;
+  }else{
+    log.innerHTML=additions;
+    log.scrollTop=0;
+  }
+  logCount=count;
+  logTail=events.at(-1);
 }
 function openDialog(title,body,required=false,type='') {
   clearTimeout(timer);
@@ -229,9 +281,10 @@ function roundClock(){
   deadline=performance.now()+(room?room.nextIn:(fast?1400:5000));
   function count(){
     if(current!==game||number!==game.round||game.phase!=='round')return;
-    document.querySelectorAll('.nextIn').forEach(el=>el.textContent=countText());
+    const text=countText();
+    document.querySelectorAll('.nextIn').forEach(el=>{if(el.textContent!==text)el.textContent=text});
     const remaining=deadline-performance.now();
-    if(remaining>0)countTimer=setTimeout(count,Math.min(200,remaining));
+    if(remaining>0)countTimer=setTimeout(count,remaining%1000+1);
     else if(!room){
       if(modal.open&&modal.classList.contains('settlement'))closeDialog();
       game.begin();update();
@@ -391,5 +444,5 @@ $('mixer').addEventListener('beforetoggle',e=>{
   if(e.newState==='open')clearTimeout(timer);
   else schedule();
 });
-window.addEventListener('resize',fit);
+window.addEventListener('resize',()=>fit());
 if(!webMode)newGame();
