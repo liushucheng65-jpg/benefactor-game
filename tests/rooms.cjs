@@ -169,7 +169,9 @@ console.log('六人整局 '+steps+' 步、回房、断线托管、房主转移�
    assert.ok(invite.includes('房间 012345')&&invite.includes('https://enren.gamexliu.top/?room=012345"'));
    assert.ok(!invite.includes('private-placeholder'));
    assert.ok((await fetch(root+'/?room=abc').then(r=>r.text()))===home);
-   if(home.includes('"poster":"data:image/jpeg;base64,')){
+   const asset=home.match(/<script src="(\/media-[a-f0-9]+\.js)"/);
+   const media=asset?await fetch(root+asset[1]).then(r=>r.text()):'';
+   if(media.includes('"poster":"data:image/jpeg;base64,')){
      const image=await fetch(root+'/share-v056.jpg');
      assert.equal(image.headers.get('Content-Type'),'image/jpeg');
      assert.equal(Buffer.from(await image.arrayBuffer()).readUInt16BE(0),0xffd8);

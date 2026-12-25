@@ -2,7 +2,9 @@
 const http=require('node:http');
 const fs=require('node:fs');
 const path=require('node:path');
-const {randomBytes,randomInt}=require('node:crypto');
+const {randomBytes,randomInt,createHash}=require('node:crypto');
+const {gzipSync,gzip}=require('node:zlib');
+const zipInvite=require('node:util').promisify(gzip);
 const {Table,SPIN_MS}=require('../src/table.js');
 const decide=require('../src/bots.js');
 
@@ -229,13 +231,19 @@ function roomsService({clock=Date.now,delay=1,roundPause=5000,grace=45000,lobbyG
 }
 
 function createServer(opts={}) {
-  const media=path.join(__dirname,'../assets/game-media.js');
-  const html=fs.readFileSync(path.join(__dirname,'../恩人来了-三人试玩.html'),'utf8')
-    .replace('<script src="assets/game-media.js"></script>',()=>
-      fs.existsSync(media)?'<script>'+fs.readFileSync(media,'utf8')+'</script>':'');
+  const root=opts.root??path.join(__dirname,'..');
+  const source=fs.readFileSync(path.join(root,'恩人来了-三人试玩.html'),'utf8');
+  const file=path.join(root,'assets/game-media.js');
+  // 开发入口引用本地素材，安装包内嵌相同数据。只在提供 HTTP 服务时拆分。
+  const external='<script src="assets/game-media.js"></script>';
+  const embedded=source.match(/<script>(window\.gameMedia=\{[\s\S]*?\};)<\/script>/);
+  const media=embedded?.[1]??(fs.existsSync(file)?fs.readFileSync(file,'utf8'):'');
+  const assetPath=media?'/media-'+createHash('sha256').update(media).digest('hex').slice(0,20)+'.js':null;
+  const html=source.replace(embedded?.[0]??external,assetPath?'<script src="'+assetPath+'"></script>':'');
   const page=Buffer.from(html);
-  // 安装包已内嵌海报，链接预览爬虫也可通过独立的 HTTPS 路径读取。
-  const encoded=html.match(/"poster":"data:image\/jpeg;base64,([A-Za-z0-9+/=]+)"/);
+  const packed=gzipSync(page),asset=media?Buffer.from(media):null;
+  const packedAsset=asset?gzipSync(asset):null;
+  const encoded=media.match(/"poster":"data:image\/jpeg;base64,([A-Za-z0-9+/=]+)"/);
   const cover=encoded?Buffer.from(encoded[1],'base64'):null;
   function invitation(code){
     // 仅将六位房间码写入邀请元数据，不反射昵称、主机头或额外参数。
@@ -274,7 +282,7 @@ function createServer(opts={}) {
     res.setHeader('Cache-Control','no-store');
     res.setHeader('X-Content-Type-Options','nosniff');
     res.setHeader('Referrer-Policy','no-referrer');
-    res.setHeader('Content-Security-Policy',"default-src 'none'; frame-ancestors 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; frame-src 'self' about:; connect-src 'self'; base-uri 'none'; form-action 'none'");
+    res.setHeader('Content-Security-Policy',"default-src 'none'; frame-ancestors 'self'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; frame-src 'self' about:; connect-src 'self'; base-uri 'none'; form-action 'none'");
     const send=(body,status=200,type='application/json')=>{
       res.writeHead(status,{'Content-Type':type.startsWith('image/')?type:type+'; charset=utf-8'});
       res.end(typeof body==='string'||Buffer.isBuffer(body)?body:JSON.stringify(body));
@@ -282,14 +290,29 @@ function createServer(opts={}) {
     try {
       const route=req.url.split('?')[0];
       const read=req.method==='GET'||req.method==='HEAD';
+      if(read&&(route==='/'||route===assetPath)){
+        const compress=/(?:^|,)\s*gzip\s*(?:,|$)/i.test(req.headers['accept-encoding']||'');
+        res.setHeader('Vary','Accept-Encoding');
+        const script=route===assetPath;
+        let body;
+        if(script){
+          res.setHeader('Cache-Control','public, max-age=31536000, immutable');
+          body=compress?packedAsset:asset;
+        }else{
+          const code=new URLSearchParams(req.url.slice(1)).get('room');
+          if(/^\d{6}$/.test(code)){
+            const invite=Buffer.from(invitation(code));
+            body=compress?await zipInvite(invite,{level:1}):invite;
+          }else body=compress?packed:page;
+        }
+        if(compress)res.setHeader('Content-Encoding','gzip');
+        res.setHeader('Content-Length',body.length);
+        return send(body,200,script?'text/javascript':'text/html');
+      }
       if(read&&(route==='/share-v056.jpg'||route==='/share-v055.jpg')&&cover){
         res.setHeader('Cache-Control','public, max-age=86400');
         res.setHeader('Content-Length',cover.length);
         return send(cover,200,'image/jpeg');
-      }
-      if(read&&route==='/'){
-        const code=new URLSearchParams(req.url.slice(1)).get('room');
-        return send(/^\d{6}$/.test(code)?invitation(code):page,200,'text/html');
       }
       if(req.method==='GET'&&route==='/health')return send({ok:true,app:'enren',version:'0.5.7'});
       check(req.method==='POST'&&route==='/api','找不到页面',404);
