@@ -80,7 +80,34 @@ const use=(g,...targets)=>{
 const flip=g=>{g.play({kind:'single'});g.draw()};
 const pass=g=>g.play({kind:'stop'});
 function finish(g) {while(g.phase==='draw')g.draw()}
-// 乘除只作用于主播分，减到零时羁绊仍保留。五种可同时存在。
+// 只看本局三位不同恩人，算术倍率不影响加分，移牌后按实际持牌结算。
+assert.equal(points(row(10,7,2,'double'),sample),38+6+10);
+assert.equal(points(row(10,7,2),[10,7,3]),19+6);
+assert.equal(points(row(8,1,0),[0,1,8]),9+8+10);
+assert.equal(points(row(12,6,8,0,10,2,9,3),[0,2,3]),50+35+10);
+assert.equal(points(row(7,7,2),sample),16);
+{
+  const h=setup([[10,2],[1],[4]],[7,'steal','freeze']);
+  flip(h);
+  assert.equal(score(h.people[0]),35);
+  assert.deepEqual(h.events.at(-1).fx.ids,['patrons']);
+  assert.deepEqual(h.events.at(-1).fx.patrons,sample);
+  flip(h);use(h,h.people[0].row.at(-1));
+  assert.equal(score(h.people[0]),18);
+  h.receive(h.people[0],card(7));
+  h.receive(h.people[0],card('chance'));
+  h.receive(h.people[0],card(13));
+  assert.equal(score(h.people[0]),35);
+  flip(h);use(h,0);
+  pass(h);pass(h);
+  assert.equal(h.history[0][0],35);
+}
+{
+  const h=setup([[10,7],[2],[5]],[2,1,3,13]);
+  flip(h);assert.deepEqual(h.events.at(-1).fx.ids,['patrons','six']);
+  h.receive(h.people[0],card(13));assert.equal(score(h.people[0]),0);
+}
+// 乘除只作用于主播分，减到零时羁绊仍保留。
 for(const [name,a,b,bonus] of [['师徒',12,6,2],['大狗小狗',8,0,8],['6的',10,2,6],['运瓦技安',9,3,4]]){
   assert.equal(points(row(b,a,'double')),(a+b)*2+bonus);
   assert.equal(points(row(a,b,'half','−10')),bonus);

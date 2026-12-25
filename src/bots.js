@@ -7,7 +7,7 @@ function decide(game,random=Math.random) {
   const self=people[turn];
   const careful=turn===1;
   const stopAt=careful?22:29;
-  const value=cards=>points(cards)+cards.filter(c=>c.kind==='chance').length*11;
+  const value=cards=>points(cards,game.patrons)+cards.filter(c=>c.kind==='chance').length*11;
   function benefit(p,adding,removing) {
     const left=p.row.filter(c=>c!==removing);
     if(adding) {

@@ -156,7 +156,7 @@ const network=(()=>{
       lastIds.clear();
       layout('play');tableSeats(next.players.length);
     }
-    game=Object.assign(Object.create(Table.prototype),next.game);
+    game=Object.assign(Object.create(Table.prototype),next.game).bindPlayers();
     const ended=['over','round'].includes(game.phase);
     if(changed) {
       if(modal.open&&(fresh||modal.dataset.required==='true'||prev?.game?.round!==game.round||ended))closeDialog();

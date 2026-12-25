@@ -1,7 +1,7 @@
 // node build.cjs 生成可离线直接打开的单文件。
 const fs=require('node:fs');
 const path=require('node:path');
-const read=file=>fs.readFileSync(path.join(__dirname,file),'utf8').trimEnd();
+const read=file=>fs.readFileSync(path.join(__dirname,file),'utf8').replace(/\r\n/g,'\n').trimEnd();
 const book=read('docs/恩人来了-炉石主播局规则书.html');
 let page=read('src/page.html');
 for(const [key,value] of Object.entries({

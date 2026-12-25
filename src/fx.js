@@ -23,10 +23,12 @@ const effects=(()=>{
     }
     return '<div class="sparks">'+result+'</div>';
   }
-  function celebrate({ids,values,who},reduced){
+  function celebrate({ids,values,who,patrons},reduced){
     const awards=BONDS.filter(b=>ids.includes(b.id));
-    const [main,...extra]=awards,seven=main.id==='seven';
-    const cards=seven?values:main.pair;
+    const [main,...extra]=awards;
+    if(!main)return 0;
+    const seven=main.id==='seven';
+    const cards=seven?values:main.pair||patrons||values;
     const caption=seven?'七位不同主播':cards.map(v=>CAST[v]).join(' × ');
     const fan=cards.map((v,i)=>{
       const offset=i-(cards.length-1)/2;

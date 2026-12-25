@@ -62,18 +62,22 @@ function clash(row,card,patrons) {
 // 条件只依赖当前持牌。锁分、预览和电脑估值复用同一份羁绊表。
 const BONDS=[
   {id:'seven',name:'炉山聚义',bonus:15,count:7},
+  {id:'patrons',name:'恩人齐聚',bonus:10},
   {id:'mentor',name:'师徒',bonus:2,pair:[12,6]},
   {id:'dogs',name:'大狗小狗',bonus:8,pair:[8,0]},
   {id:'six',name:'6的',bonus:6,pair:[10,2]},
   {id:'luck',name:'运瓦技安',bonus:4,pair:[9,3]}
 ];
-function bonds(row){
+function bonds(row,patrons=[]){
   const held=new Set(actors(row).map(c=>c.value));
-  return BONDS.filter(b=>b.pair?b.pair.every(v=>held.has(v)):held.size>=b.count);
+  return BONDS.filter(b=>{
+    if(b.id==='patrons')return patrons.filter(v=>held.has(v)).length>=3;
+    return b.pair?b.pair.every(v=>held.has(v)):held.size>=b.count;
+  });
 }
 const bonusTotal=list=>list.reduce((sum,b)=>sum+b.bonus,0);
 const bondText=list=>list.map(b=>b.name+' +'+b.bonus).join('、');
-function points(row) {
+function points(row,patrons) {
   let raw=0, delta=0, rate=1;
   for (const c of row) {
     if(c.kind==='cast') raw+=c.value;
@@ -81,10 +85,10 @@ function points(row) {
     if(c.kind==='double') rate*=2;
     if(c.kind==='half') rate/=2;
   }
-  return Math.max(0, Math.floor(raw*rate)+delta)+bonusTotal(bonds(row));
+  return Math.max(0, Math.floor(raw*rate)+delta)+bonusTotal(bonds(row,patrons));
 }
 const live = p => p.state==='live';
-const score = p => p.state==='bust'?0:points(p.row);
+const score = p => p.state==='bust'?0:points(p.row,p.patrons);
 
 class Table {
   constructor(random=Math.random,names=NAMES) {
@@ -100,6 +104,11 @@ class Table {
     this.phase='round';
     this.begin();
   }
+  // 计分读取所属牌桌的当局名单。网络快照只在牌桌上发送一次，避免每个座位重复传输。
+  bindPlayers() {
+    for(const p of this.people)Object.defineProperty(p,'patrons',{configurable:true,get:()=>this.patrons});
+    return this;
+  }
   log(text,seat=-1,fx) {
     this.events.push({text,seat,round:this.round,fx});
   }
@@ -114,6 +123,7 @@ class Table {
     this.pending=null;
     this.last=null;
     this.people=this.names.map((name,i)=>({name,i,row:[],state:'live'}));
+    this.bindPlayers();
     if(this.round===1)this.log('本局恩人：'+this.patrons.map(v=>CAST[v]+'（'+v+'）').join('、')+'。');
     this.log('第 '+this.round+' 轮开局，'+this.names[this.nextSeat]+'先手。',-1,{kind:'start'});
     this.advance();
@@ -194,14 +204,15 @@ class Table {
       }
       return;
     }
-    const before=previous??(c.kind==='cast'?bonds(p.row):[]);
+    const before=previous??(c.kind==='cast'?bonds(p.row,this.patrons):[]);
     p.row.push(c);
     if(c.kind!=='cast')return;
-    const gained=bonds(p.row).filter(b=>!before.includes(b));
+    const gained=bonds(p.row,this.patrons).filter(b=>!before.includes(b));
     if(!gained.length)return;
     const values=[...new Set(actors(p.row).map(x=>x.value))];
+    const patrons=gained.some(b=>b.id==='patrons')?this.patrons.filter(v=>values.includes(v)).slice(0,3):undefined;
     this.log(p.name+'达成「'+bondText(gained)+'」，暂加 '+bonusTotal(gained)+' 分。',p.i,
-      {kind:'bond',ids:gained.map(b=>b.id),values});
+      {kind:'bond',ids:gained.map(b=>b.id),values,patrons});
   }
   applyAid(c,args) {
     const me=this.people[this.turn];
@@ -230,7 +241,7 @@ class Table {
         break;
       case 'swap':{
         // 两人同时交换。换入同名实体牌时，持续有效的羁绊不应再次弹出。
-        const oldA=bonds(a.p.row),oldB=bonds(b.p.row);
+        const oldA=bonds(a.p.row,this.patrons),oldB=bonds(b.p.row,this.patrons);
         log('交换了'+label(a)+'和'+label(b)+'。');
         remove(a);
         remove(b);

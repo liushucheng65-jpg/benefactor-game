@@ -50,7 +50,7 @@ function playerName(p) {
   const icon=p.i===mySeat?'我':room?p.i+1:['我','麦','焰'][p.i];
   return '<span class="name"><span class="badge s'+p.i+'" style="background:'+dots[p.i]+'">'+icon+'</span><span class="nick">'+p.name+'</span>'+(ai?'<small class="ai">AI</small>':'')+'</span>';
 }
-const activeBonds=p=>p.state==='bust'?[]:bonds(p.row);
+const activeBonds=p=>p.state==='bust'?[]:bonds(p.row,game.patrons);
 function seat(p) {
   const current=activeBonds(p);
   const active=live(p)&&moveSeat()===p.i;
@@ -149,7 +149,7 @@ function inspect(i) {
   const p=game.people[i];
   const current=activeBonds(p);
   const checklist=BONDS.map(b=>'<li class="'+(current.includes(b)?'earned':'')+'"><b>'+b.name+'</b><span>'+
-    (b.pair?b.pair.map(v=>CAST[v]+' '+v).join(' ＋ '):'至少 7 位不同主播')+'</span><strong>'+
+    (b.id==='patrons'?'本局恩人 · '+game.patrons.map(v=>CAST[v]).join('、'):b.pair?b.pair.map(v=>CAST[v]+' '+v).join(' ＋ '):'至少 7 位不同主播')+'</span><strong>'+
     (current.includes(b)?'✓ ':'')+'+'+b.bonus+'</strong></li>').join('');
   const summary=actors(p.row).reduce((v,c)=>v+c.value,0);
   openDialog(p.name+'的牌列','<p>不同主播 '+distinct(p.row)+' 位，主播合计 '+summary+' 分，本轮'+(live(p)?'暂计':'记')+' '+score(p)+' 分。</p>'+
@@ -337,15 +337,18 @@ function lesson(step=0) {
   // 大厅教学使用明确标出的示例牌，局内教学直接使用本局名单。
   const roster=game?.patrons||[11,0,6],hit=roster[0];
   const intro=(game?'本局':'示例局')+'的三位恩人是'+roster.map(v=>CAST[v]+'（'+v+'）').join('、')+'。';
+  const seven=[12,11,9,8,6,4,0];
+  const trio=roster.every(v=>seven.includes(v));
+  const total=trio?85:75;
   const examples=[
     [[13],'翻一张，还是停牌？','每局开始，尤格萨隆转盘从异灵术以外的 13 位主播中抽出 3 位恩人，整局不变。轮到你时可以翻牌争分，或停牌保分。','翻一张'],
     [[13,13],'两张 13，得到 26 分','通常同名就会爆炸，本轮归零。异灵术是例外，每张都得 13 分，凑七只算一位。'+intro,'翻到'+CAST[hit]],
-    [[13,13,hit],'恩人相遇，本轮 0 分',CAST[hit]+'是这一局的恩人。异灵术遇到任一恩人，谁先到都会爆。三位恩人之间可以共存。','试试第二次机会'],
+    [[13,13,hit],'恩人相遇，本轮 0 分',CAST[hit]+'是这一局的恩人。异灵术遇到任一恩人，谁先到都会爆。集齐三位恩人并保留到锁分，可得「恩人齐聚」+10。','试试第二次机会'],
     [[8,'chance'],'有机会牌时再翻','假设你已有啦啦啦和第二次机会。再翻到啦啦啦会触发同名爆炸，看看机会牌怎么保护你。','再翻一张 8'],
     [[8],'救场成功，保住 8 分','自动弃掉第二次机会和刚收到的牌，原来的牌还在。恩人相遇也能这样救。再来一次就没有保护了。','再翻一张 8'],
     [[8,8],'同名爆炸，本轮 0 分','没有机会牌，第二张啦啦啦让你退出本轮。其他人继续翻，等大家都离场再结算。','试试凑七'],
-    [[12,11,9,8,6,4,0],'炉山聚义，七位不同主播 +15','谭涛 0 分也算一位，还和啦啦啦组成大狗小狗（+8）。衣锦夜行和墨衣组成师徒（+2）。总分 50 + 15 + 8 + 2 = 75。锁分时保留的羁绊才算。','停牌锁定 75 分'],
-    [[12,11,9,8,6,4,0],'你以 215 分获胜！','假设此前你有 140 分，本轮拿到 75 分，排在第一。全桌结算后有人达到 200 分，最高分获胜，同分并列。新一轮接着抽余牌，抽完再洗弃牌。','完成教程']
+    [seven,'炉山聚义，七位不同主播 +15','谭涛 0 分也算一位，还和啦啦啦组成大狗小狗（+8）。衣锦夜行和墨衣组成师徒（+2）。'+(trio?'还有恩人齐聚（+10）。':'')+'合计 '+total+' 分。锁分时保留的羁绊才算。','停牌锁定 '+total+' 分'],
+    [seven,'你以 '+(140+total)+' 分获胜！','假设此前你有 140 分，本轮拿到 '+total+' 分，排在第一。全桌结算后有人达到 200 分，最高分获胜，同分并列。新一轮接着抽余牌，抽完再洗弃牌。','完成教程']
   ];
   if(step===examples.length){dismiss();return}
   const [cards,headline,copy,button]=examples[step];
@@ -355,7 +358,7 @@ function lesson(step=0) {
     '</p><div class="footer">'+(step?action('lesson:0','重学','minor'):'')+action('lesson:'+(step+1),button)+'</div>',false,'tutorial');
   if(step===2)effects.sample({kind:'meeting',first:13,second:hit});
   if(step===4||step===5)effects.sample({kind:'repeat',first:8,second:8,saved:step===4});
-  if(step===6)effects.sample({kind:'bond',ids:bonds(pack).map(b=>b.id),values:cards});
+  if(step===6)effects.sample({kind:'bond',ids:bonds(pack,roster).map(b=>b.id),values:cards});
   if(step===7)effects.sample({kind:'win'});
 }
 $('learn').onclick=()=>lesson();
