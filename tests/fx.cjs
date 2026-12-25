@@ -21,7 +21,13 @@ await page.goto(pathToFileURL(path.resolve('恩人来了-三人试玩.html')).hr
 await page.evaluate(()=>document.fonts.ready);
 
 const snap=async name=>{if(process.env.PREVIEW)await page.screenshot({path:'tmp/pdfs/'+name+'.png'})};
+// 固定首张为「发现」，从必选弹窗点「查看牌桌」后再打开教程。
+await page.evaluate(()=>{
+  const {deck}=game;
+  deck.push(...deck.splice(deck.findIndex(c=>c.kind==='discover'),1));
+});
 await page.click('[data-action=skipSpin]');
+await page.click('#modal [data-action=pause]');
 await page.click('#learn');
 const original=await page.evaluate(()=>JSON.stringify(game));
 for(let i=1;i<8;i++)await page.click('[data-action="lesson:'+i+'"]');
