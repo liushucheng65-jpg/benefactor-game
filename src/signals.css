@@ -10,9 +10,9 @@
 .signal-freeze .target{background:linear-gradient(135deg,#a5eeff6b,transparent 19% 81%,#e5feff75);box-shadow:inset 0 0 29px #7edaffbc,0 0 14px currentColor}
 .hitFlare,.hitFlare i{position:absolute;display:block;top:50%;left:50%}
 .hitFlare i{height:11px;width:4px;border-radius:2px;background:currentColor;animation:flickerOut .62s .31s both}
-.castNote{position:absolute;transform:translate(-50%,-50%);width:max-content;max-width:min(94vw,460px);background:linear-gradient(109deg,#133d3d,#0c2527 82%);border:1px solid var(--spell);border-radius:15px;padding:13px 21px 13px 15px;display:flex;align-items:center;gap:16px;box-shadow:0 13px 36px #051612ad,inset 0 0 14px #fff1;animation:noteIn .33s both;overflow:hidden}
+.castNote{position:absolute;transform:translate(-50%,-50%);width:max-content;max-width:min(94vw,460px);background:linear-gradient(109deg,var(--panel,#133d3d),var(--well,#0c2527) 82%);border:1px solid var(--spell);border-radius:15px;padding:13px 21px 13px 15px;display:flex;align-items:center;gap:16px;box-shadow:0 13px 36px #051612ad,inset 0 0 14px #fff1;animation:noteIn .33s both;overflow:hidden}
 .castNote:after{position:absolute;content:"";top:0;bottom:0;left:0;background:currentColor;width:4px}
-.castSeal{width:51px;height:51px;flex:none;border-radius:50%;display:grid;place-items:center;border:1px solid;box-shadow:0 0 0 4px #fff1;background:#081f22;animation:sealIn .48s both}
+.castSeal{width:51px;height:51px;flex:none;border-radius:50%;display:grid;place-items:center;border:1px solid;box-shadow:0 0 0 4px #fff1;background:var(--well,#081f22);animation:sealIn .48s both}
 .castText{display:grid;gap:3px;min-width:0;line-height:1.36}
 .castText>div{display:flex;align-items:center;gap:9px}
 .castText b{font-size:14px;letter-spacing:.09em}

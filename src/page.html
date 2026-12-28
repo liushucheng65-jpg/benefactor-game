@@ -22,13 +22,15 @@
 /*EFFECTS*/
 /*SIGNALCSS*/
 /*WHEELCSS*/
-/*SHARECSS*/</style>
+/*SHARECSS*/
+/*SKINCSS*/</style>
 </head>
 <body>
   <header class="nav">
     <div class="brand"><i class="sound"><b></b><b></b><b></b><b></b><b></b></i>恩人来了！<small>炉石主播局</small></div>
     <div id="round"></div>
     <div class="tools">
+      <button id="skin" aria-label="切换皮肤" title="切换皮肤" popovertarget="skins"><i aria-hidden="true"></i><span>皮肤</span></button>
       <button id="shareGame" aria-label="分享" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m8 11 8-5M8 13l8 5"/><circle cx="5" cy="12" r="3"/><circle cx="19" cy="5" r="3"/><circle cx="19" cy="19" r="3"/></svg>分享</button>
       <button id="mix" popovertarget="mixer" aria-expanded="false" aria-label="声音设置"><i class="meters"><b></b><b></b><b></b></i><span>声音</span></button>
       <button id="speed" title="调整电脑与连翻速度">1× 速度</button>
@@ -38,6 +40,14 @@
       <button id="reset">重新开局</button>
     </div>
   </header>
+  <div id="skins" popover role="group" aria-label="牌桌皮肤">
+    <strong>牌桌皮肤</strong>
+    <button data-skin="jade">翡翠酒馆</button>
+    <button data-skin="sea">深海星港</button>
+    <button data-skin="wine">赤焰壁炉</button>
+    <button data-skin="iris">暮色秘境</button>
+  </div>
+  <script>/*SKINS*/</script>
   <div id="mixer" popover aria-label="声音设置">
     <div class="mixHead"><strong>声音设置</strong><button id="audio" class="minor">全部静音</button></div>
     <label for="musicLevel">背景音乐 <output id="musicValue"></output></label>

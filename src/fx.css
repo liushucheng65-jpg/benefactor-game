@@ -49,7 +49,7 @@ dialog .champion:before{content:"♛";font:34px Georgia;display:inline-block;mar
 .meters b:nth-child(2){height:15px}
 .meters b:nth-child(3){height:11px}
 #mix.muted .meters b{height:3px;color:var(--sub)}
-#mixer{position:fixed;inset:auto;margin:0;min-width:min(300px,94vw);width:min(318px,94vw);max-height:85dvh;padding:19px 21px;color:var(--paper);background:#123433;border:1px solid #49736b;border-radius:16px;box-shadow:0 20px 60px #031514ad}
+#mixer{position:fixed;inset:auto;margin:0;min-width:min(300px,94vw);width:min(318px,94vw);max-height:85dvh;padding:19px 21px;color:var(--paper);background:var(--panel,#123433);border:1px solid var(--rim,#49736b);border-radius:16px;box-shadow:0 20px 60px #031514ad}
 .mixHead,#mixer label{justify-content:space-between}
 .mixHead{padding-bottom:12px;border-bottom:1px solid var(--line);font-size:17px}
 #mix[aria-expanded=true]{border-color:var(--green);color:var(--green)}
