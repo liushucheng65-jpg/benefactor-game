@@ -21,7 +21,7 @@ Table.prototype.begin=function(){
     p.on('pageerror',e=>errors.push(e.message));
     p.setDefaultTimeout(6000);
     await p.addInitScript(()=>localStorage.setItem('enren:audio','off'));
-    await p.goto('http://127.0.0.1:'+server.address().port+'/');
+    await p.goto('http://127.0.0.1:'+server.address().port+'/');await require("./dismiss-news.cjs")(p);
     await p.fill('#nickname','小麦');
     await p.click('[data-net=create]');
     for(let n=2;n<=6;n++){

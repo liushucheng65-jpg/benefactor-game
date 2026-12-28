@@ -17,7 +17,7 @@ const {createServer}=require(path.join(app,'online/server.cjs'));
       const later=window.setTimeout;
       window.setTimeout=(callback,ms,...args)=>later(callback,[420,850].includes(ms)?30:ms,...args);
     });
-    await page.goto('http://127.0.0.1:'+server.address().port+'/');
+    await page.goto('http://127.0.0.1:'+server.address().port+'/');await require("./dismiss-news.cjs")(page);
     await page.fill('#nickname','测试房主');
     await page.click('[data-net="create"]');
     await page.click('[data-net="add"]');

@@ -160,9 +160,9 @@ console.log('六人整局 '+steps+' 步、回房、断线托管、房主转移�
  try {
    const root='http://127.0.0.1:'+server.address().port;
    const post=(data,origin=root)=>fetch(root+'/api',{method:'POST',headers:{origin,'Content-Type':'application/json'},body:JSON.stringify(data)});
-   assert.deepEqual(await fetch(root+'/health').then(r=>r.json()),{app:'enren',version:'0.5.7',ok:true});
+   assert.deepEqual(await fetch(root+'/health').then(r=>r.json()),{app:'enren',version:'0.5.8',ok:true});
    const home=await fetch(root+'/').then(r=>r.text());
-   assert.match(home,/name="application-version" content="0\.5\.7"/);
+   assert.match(home,/name="application-version" content="0\.5\.8"/);
    assert.ok(home.includes('异灵术一遇恩人'));
    assert.ok(home.includes('property="og:title" content="恩人来了！'));
    const invite=await fetch(root+'/?room=012345&token=private-placeholder').then(r=>r.text());

@@ -9,7 +9,7 @@ const {createServer}=require('../online/server.cjs'),{pathToFileURL}=require('no
   const errors=[];p.on('pageerror',e=>errors.push(e.message));
   p.on('console',m=>{if(m.text().includes('Content Security Policy'))errors.push(m.text().slice(0,100))});
   const snap=async n=>{if(process.env.PREVIEW)await p.screenshot({path:'tmp/pdfs/'+n+'.png',fullPage:true})};
-  await p.goto('http://127.0.0.1:'+server.address().port+'/');
+  await p.goto('http://127.0.0.1:'+server.address().port+'/');await require("./dismiss-news.cjs")(p);
   await p.waitForSelector('.fan img');
   await p.evaluate(()=>Promise.all([...document.images].map(i=>i.decode())));
   await snap('hall53');
@@ -22,8 +22,8 @@ const {createServer}=require('../online/server.cjs'),{pathToFileURL}=require('no
   await p.click('[data-net=practice]');
   await p.click('[data-action=skipSpin]');
   await p.evaluate(()=>clearTimeout(timer));
-  for(const url of [null,'恩人来了-三人试玩.html','release/enren-v0.5.7.html']){
-    if(url){await p.goto(pathToFileURL(url).href);await p.click('[data-action=skipSpin]')}
+  for(const url of [null,'恩人来了-三人试玩.html','release/enren-v0.5.8.html']){
+    if(url){await p.goto(pathToFileURL(url).href);await require("./dismiss-news.cjs")(p);await p.click('[data-action=skipSpin]')}
     const count=await p.evaluate(async()=>{
       clearTimeout(timer);
       game.patrons=[0,10,7];

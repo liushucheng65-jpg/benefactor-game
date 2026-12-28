@@ -17,12 +17,12 @@ const pages=await Promise.all(Array.from({length:6},async(_,i)=>{
 const [a]=pages;
 const click=(p,id)=>p.locator('[data-net="'+id+'"]').click();
 const snap=async(p,name)=>{if(process.env.PREVIEW)await p.screenshot({path:'tmp/pdfs/'+name+'.png',fullPage:true})};
-await a.goto(url);
+await a.goto(url);await require("./dismiss-news.cjs")(a);
 await snap(a,'home');
 await a.click('#help');await a.frameLocator('iframe').locator('.ranks').waitFor({state:'attached'});
 await a.click('[data-action="close"]');
 const mobile=pages[5];
-await mobile.goto(url);
+await mobile.goto(url);await require("./dismiss-news.cjs")(mobile);
 await snap(mobile,'mobileHome');
 await mobile.click('#learn');
 for(let i=1;i<=8;i++){
@@ -39,7 +39,7 @@ assert.match(code,/^\d{6}$/);
 await click(a,'add');await click(a,'remove');
 await a.waitForFunction(()=>room.players.length===1);
 await Promise.all(pages.slice(1).map(async(p,i)=>{
-  await p.goto(i?url+'?room='+code:url);
+  await p.goto(i?url+'?room='+code:url);await require("./dismiss-news.cjs")(p);
   if(!i)await p.fill('#code',code);
   assert.equal(await p.inputValue('#code'),code);
   await p.fill('#nickname','第'+(i+2)+'号朋友');

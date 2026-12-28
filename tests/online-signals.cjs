@@ -17,7 +17,7 @@ Table.prototype.begin=function(){
    const a=await browser.newPage(),b=await browser.newPage({viewport:{width:375,height:812}});
    for(const page of [a,b]){
      page.setDefaultTimeout(6000);
-     await page.goto('http://127.0.0.1:'+srv.address().port+'/');
+     await page.goto('http://127.0.0.1:'+srv.address().port+'/');await require("./dismiss-news.cjs")(page);
    }
    await a.fill('#nickname','小白');
    await a.click('[data-net=create]');

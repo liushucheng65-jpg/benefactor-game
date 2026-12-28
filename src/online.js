@@ -69,6 +69,16 @@ const network=(()=>{
       '<button id="watchNow" class="primary">开始观战</button></div>');
     $('watchNow').onclick=()=>{closeDialog();send('watch',{code})};
   }
+  const version=document.querySelector('meta[name="application-version"]').content;
+  function updates(){
+    openDialog('酒馆公告 · v'+version,
+      '<section><h3>5.8 · 给牌桌换个颜色</h3><p>点顶栏的双色圆钮，在翡翠酒馆、深海星港、赤焰壁炉和暮色秘境之间切换。只改变你自己的画面。</p></section>'+
+      '<section><h3>5.7 分支 · 随时交给 AI</h3><p>对局中点「AI 托管」保留座位，回来点「自己玩」。手机上的翻牌、停牌和关键信息更醒目，牌桌变化同步更快。</p>'+
+      '<p><b>恩人齐聚 ＋10</b>　锁分时集齐本局三位不同恩人，每人每轮加一次，可叠加其他羁绊。爆牌仍为零分。</p></section>'+
+      '<section><h3>原版 5.7 · 翻牌更快</h3><p>手动翻牌直接返回结果。联机和观战只更新新增记录，重连时自动补齐。</p></section>'+
+      action('close','知道了','primary'),false,'updates');
+    modal.addEventListener('close',()=>store('updates',version),{once:true});
+  }
   function home() {
     layout('home');
     hall.innerHTML='<div class="welcome">'+
@@ -82,7 +92,8 @@ const network=(()=>{
       '<div class="join"><input id="code" aria-label="房间码" inputmode="numeric" placeholder="6 位房间码" maxlength="6" autocomplete="off"><button type="button" data-net="join" class="secondary">加入</button>'+
       '<button type="button" data-net="watch" class="minor" title="已开局的房间可直接观战，无需昵称">观战</button></div>'+
       '<button type="button" class="practice" data-net="practice"><span>一个人玩？</span>人机练习 · 对战两位电脑 →</button></form></div>'+
-      '<footer><a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener">苏ICP备2026094307号-2</a></footer>';
+      '<footer><button id="news">酒馆公告 · v'+version+'</button><a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener">苏ICP备2026094307号-2</a></footer>';
+    $('news').onclick=updates;
     $('nickname').value=store('name')||'';
     if(/^\d{6}$/.test(invite()))$('code').value=invite();
     $('entry').onsubmit=e=>{e.preventDefault();enter($('code').value?'join':'create')};
@@ -332,7 +343,10 @@ const network=(()=>{
       hall.innerHTML='<p>'+(auth.spectating?'正在恢复观战…':'正在找回座位…')+'</p><button class="minor" id="forget">回大厅</button>';
       $('forget').onclick=reset;
       send('sync');
-    } else home();
+    } else {
+      home();
+      if(!invite()&&store('updates')!==version)updates();
+    }
   }
   return {init,send,confirmExit,kickButton,confirmKick,kick,exit:()=>auth?.spectating?leaveWatch():auth?send('leave'):reset()};
 })();

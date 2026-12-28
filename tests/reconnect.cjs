@@ -30,7 +30,7 @@ console.log('同 IP 分座、换网络回座、房主换人及大厅过期通过
     const mobile=await browser.newContext({viewport:{width:390,height:820},isMobile:true,hasTouch:true});
     let b=await mobile.newPage();
     a.setDefaultTimeout(9000);mobile.setDefaultTimeout(9000);
-    await a.goto(root);await a.fill('#nickname','一号');await a.click('[data-net=create]');
+    await a.goto(root);await require("./dismiss-news.cjs")(a);await a.fill('#nickname','一号');await a.click('[data-net=create]');
     const roomCode=await a.innerText('.roomHead strong');
     await b.goto(root+'?room='+roomCode);
     await b.fill('#nickname','手机用户');await b.click('[data-net=join]');
@@ -47,7 +47,7 @@ console.log('同 IP 分座、换网络回座、房主换人及大厅过期通过
     await b.waitForSelector('#toast:not([hidden])');
     await mobile.setOffline(false);await b.waitForSelector('#toast',{state:'hidden'});
     for(const url of [root,root+'?room='+roomCode]){
-      await b.close();b=await mobile.newPage();await b.goto(url);
+      await b.close();b=await mobile.newPage();await b.goto(url);await require("./dismiss-news.cjs")(b);
       await b.waitForSelector('.scores');
       assert.equal(await b.evaluate(()=>room.players[mySeat].id),before);
       assert.equal(await b.evaluate(()=>mySeat),1);

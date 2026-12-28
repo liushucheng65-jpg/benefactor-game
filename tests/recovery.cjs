@@ -40,7 +40,7 @@ console.log('同网身份隔离、拒绝、原页优先、换端凭证轮换通�
   const browser=await chromium.launch({executablePath:process.env.CHROME_PATH||'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true,args:['--disable-background-networking']});
   try{
     const [a,b,c]=await Promise.all([1,2,3].map(()=>browser.newPage({viewport:{width:375,height:812}})));
-    for(const p of [a,b,c]){p.setDefaultTimeout(7500);await p.goto(root)}
+    for(const p of [a,b,c]){p.setDefaultTimeout(7500);await p.goto(root);await require("./dismiss-news.cjs")(p);}
     await a.fill('#nickname','房主');await a.click('[data-net=create]');
     const code=await a.innerText('.roomHead strong');
     const enter=async p=>{await p.fill('#nickname','手机玩家');await p.fill('#code',code);await p.click('[data-net=join]')};

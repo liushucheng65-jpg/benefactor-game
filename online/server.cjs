@@ -314,7 +314,7 @@ function createServer(opts={}) {
         res.setHeader('Content-Length',cover.length);
         return send(cover,200,'image/jpeg');
       }
-      if(req.method==='GET'&&route==='/health')return send({ok:true,app:'enren',version:'0.5.7'});
+      if(req.method==='GET'&&route==='/health')return send({ok:true,app:'enren',version:'0.5.8'});
       check(req.method==='POST'&&route==='/api','找不到页面',404);
       check(req.headers['content-type']?.split(';')[0]==='application/json','请求格式不正确',415);
       if(req.headers.origin)check(['http://','https://'].some(s=>req.headers.origin===s+req.headers.host),'来源无效',403);

@@ -20,11 +20,11 @@ const {createServer}=require(path.resolve(process.argv[2]||'.','online/server.cj
       return p;
     }));
     const snap=async(p,name)=>{if(process.env.PREVIEW)await p.screenshot({path:'tmp/pdfs/watch-'+name+'.png'})};
-    await host.goto(url);
+    await host.goto(url);await require("./dismiss-news.cjs")(host);
     await host.fill('#nickname','桌主');await host.click('[data-net=create]');
     const code=await host.innerText('.roomHead strong');
     const invite=url+'?room='+code;
-    await phone.goto(invite);
+    await phone.goto(invite);await require("./dismiss-news.cjs")(phone);
     assert.equal(await phone.inputValue('#code'),code);
     await snap(phone,'home');
     await phone.click('[data-net=watch]');
@@ -35,7 +35,7 @@ const {createServer}=require(path.resolve(process.argv[2]||'.','online/server.cj
     }
     await host.click('[data-net=start]');
     await host.waitForFunction(()=>game?.people?.length===6);
-    await guest.goto(url);await guest.fill('#nickname','新朋友');await guest.fill('#code',code);
+    await guest.goto(url);await require("./dismiss-news.cjs")(guest);await guest.fill('#nickname','新朋友');await guest.fill('#code',code);
     await guest.click('[data-net=join]');await guest.waitForSelector('#watchNow');
     await snap(guest,'choice');await guest.click('#watchNow');
     await phone.click('[data-net=watch]');

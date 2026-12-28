@@ -90,7 +90,7 @@ const {createServer}=require(path.resolve(process.argv[2]||'.','online/server.cj
     await viewer.waitForFunction(()=>room?.spectating&&game.people.length===2);
     await viewer.close();
     // Git 工作区不含素材，仍核对开发版的离线分享和各屏宽导航。带海报时必须验证独立发布包。
-    const offline=media?'release/enren-v0.5.7.html':'恩人来了-三人试玩.html';
+    const offline=media?'release/enren-v0.5.8.html':'恩人来了-三人试玩.html';
     await p.goto(pathToFileURL(offline).href);await p.click('[data-action=skipSpin]');
     await p.evaluate(()=>{clearTimeout(timer);window.blockNative=true});await checkHeader();await open();
     assert.equal(await p.locator('[data-send=native]').count(),0);

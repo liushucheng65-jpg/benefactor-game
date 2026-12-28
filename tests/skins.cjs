@@ -9,6 +9,15 @@ const {createServer}=require('../online/server.cjs');
     p.on('pageerror',e=>errors.push(e.message));
     p.setDefaultTimeout(3000);
     await p.goto('http://127.0.0.1:'+server.address().port);
+    await p.setViewportSize({width:320,height:568});
+    const news=p.locator('#modal.updates[open]');
+    assert.match(await news.innerText(),/5.8[\s\S]*5.7 分支[\s\S]*原版 5.7/);
+    await p.click('.updates .primary');
+    await p.waitForFunction(()=>localStorage.getItem('enren:updates'));
+    await p.reload();
+    assert.equal(await news.count(),0);
+    await p.click('#news');
+    await p.click('.updates .close');
     const choose=async name=>{
       await p.click('#skin');
       await p.click('#skins [data-skin='+name+']');

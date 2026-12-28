@@ -34,7 +34,7 @@ console.log('权限、本人保护、座位变化、旧凭证、开局前后与�
  const browser=await chromium.launch({executablePath:process.env.CHROME_PATH||'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true,args:['--disable-background-networking']});
  try{
    const [a,b]=await Promise.all([0,1].map(()=>browser.newPage({viewport:{width:375,height:812}})));
-   for(const p of [a,b]){p.setDefaultTimeout(5500);await p.goto(root)}
+   for(const p of [a,b]){p.setDefaultTimeout(5500);await p.goto(root);await require("./dismiss-news.cjs")(p);}
    await a.fill('#nickname','房主');
    await a.click('[data-net=create]');
    const key=await a.innerText('.roomHead strong');

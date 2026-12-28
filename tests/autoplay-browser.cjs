@@ -23,7 +23,7 @@ Table.prototype.begin=function(){
       page.on('pageerror',e=>errors.push(e.message));
       await page.addInitScript(()=>localStorage.setItem('enren:audio','off'));
     }
-    await p.goto(root);
+    await p.goto(root);await require("./dismiss-news.cjs")(p);
     await p.fill('#nickname','房主');await p.tap('[data-net=create]');
     await p.tap('[data-net=add]');await p.tap('[data-net=start]');
     await p.waitForFunction(()=>game&&(human()||mustChoose()));
