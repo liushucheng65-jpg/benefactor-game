@@ -2521,14 +2521,16 @@ const network=(()=>{
     $('watchNow').onclick=()=>{closeDialog();send('watch',{code})};
   }
   const version=document.querySelector('meta[name="application-version"]').content;
+  const newsEdition=version+'-tavern';
   function updates(){
-    openDialog('酒馆公告 · v'+version,
-      '<section><h3>5.8 · 给牌桌换个颜色</h3><p>点顶栏的双色圆钮，在翡翠酒馆、深海星港、赤焰壁炉和暮色秘境之间切换。只改变你自己的画面。</p></section>'+
-      '<section><h3>5.7 分支 · 随时交给 AI</h3><p>对局中点「AI 托管」保留座位，回来点「自己玩」。手机上的翻牌、停牌和关键信息更醒目，牌桌变化同步更快。</p>'+
-      '<p><b>恩人齐聚 ＋10</b>　锁分时集齐本局三位不同恩人，每人每轮加一次，可叠加其他羁绊。爆牌仍为零分。</p></section>'+
-      '<section><h3>原版 5.7 · 翻牌更快</h3><p>手动翻牌直接返回结果。联机和观战只更新新增记录，重连时自动补齐。</p></section>'+
-      action('close','知道了','primary'),false,'updates');
-    modal.addEventListener('close',()=>store('updates',version),{once:true});
+    openDialog('5.8 酒馆公告',
+      '<section><h3>戴神还要翻，吹哥已经收了</h3><p>人机练习来了两位新牌友。激进流戴神：「就一张，真就一张！」稳健流吹哥：「你先翻，我先把分揣兜里。」</p></section>'+
+      '<section><h3>三位恩人坐一桌，额外 ＋10 分！</h3><p>锁分时集齐本局三位不同恩人，触发「恩人齐聚」。每人每轮一次，能叠加其他羁绊。手一抖翻爆了？这轮还是零分。</p></section>'+
+      '<section><h3>外卖到了？这把 AI 接着打</h3><p>联机时点「AI 托管」留座，回来点「自己玩」就能接手。刷新也不丢托管，打完这局自动解除。</p></section>'+
+      '<section><h3>今晚换张桌子，试试手气</h3><p>点顶栏双色圆钮，翡翠酒馆、深海星港、赤焰壁炉、暮色秘境随你挑。只换你的配色，下次来还记得。</p></section>'+
+      '<section><h3>手速跟上了，牌桌也得跟上</h3><p>手机翻牌、停牌按钮更大，分数更醒目。手动翻牌更快，进大厅少等一会儿。联机和观战只同步新记录，断线回来自动补齐。</p></section>'+
+      action('close','懂了，再翻一张！','primary'),false,'updates');
+    modal.addEventListener('close',()=>store('updates',newsEdition),{once:true});
   }
   function home() {
     layout('home');
@@ -2796,7 +2798,7 @@ const network=(()=>{
       send('sync');
     } else {
       home();
-      if(!invite()&&store('updates')!==version)updates();
+      if(!invite()&&store('updates')!==newsEdition)updates();
     }
   }
   return {init,send,confirmExit,kickButton,confirmKick,kick,exit:()=>auth?.spectating?leaveWatch():auth?send('leave'):reset()};
