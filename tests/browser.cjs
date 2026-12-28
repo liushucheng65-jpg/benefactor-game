@@ -85,16 +85,16 @@ await click('close');await click('review');
 assert.match(await page.locator('#modal .nextIn').innerText(),/自动开下一轮/);
 await page.waitForFunction(()=>game.round===2,null,{timeout:6500});
 await setup([[13,12],[13,13,12,11,9,8,4,0,6],[13,13,12]],[],[[90,80,90],[90,21,84]]);
-// 小麦在此判例中已经锁分，否则电脑会继续追赶 205 分。
+// 吹哥在此判例中已经锁分，否则电脑会继续追赶 205 分。
 await page.evaluate(()=>{game.lock(game.people[1],'stop');render()});
 await click('stop');
 assert.equal(await get('game.phase'),'turn');
 await waitChoice();
 assert.equal(await get('game.phase'),'over');
-assert.match(await page.locator('dialog').innerText(),/阿焰获胜/);
+assert.match(await page.locator('dialog').innerText(),/戴神获胜/);
 assert.match(await page.locator('dialog').innerText(),/101 分/);
 await click('close');await click('ledger');
-assert.match(await page.locator('dialog').innerText(),/小麦 · 第 3 轮/);
+assert.match(await page.locator('dialog').innerText(),/吹哥 · 第 3 轮/);
 await click('close');await click('review');await click('new');
 console.log('打破七张限制、奖励与反超验证通过。');
 await click('skipSpin');

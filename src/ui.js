@@ -2,7 +2,7 @@
 const $=id=>document.getElementById(id);
 const modal=$('modal');
 const dots=['#68dabb','#aac6f3','#fab497','#dac2ff','#e9df98','#97ecfa'];
-const tags=['玩家','稳健','冒险'];
+const tags=['玩家','稳健流','激进流'];
 const brief={
   chance:'抵消一次爆炸',freeze:'任一在场玩家立即锁分',triple:'任一在场玩家连翻 3 张',steal:'拿走对手的 1 张牌',
   swap:'交换两人各 1 张牌',drop:'弃掉场上 1 张牌',give:'送对手自己的 1 张牌',discover:'翻开两张，任选一张'

@@ -30,7 +30,7 @@ const snap=async name=>{if(process.env.PREVIEW)await page.screenshot({path:'tmp/
 for(const [key,word] of Object.entries({freeze:'锁定 20 分',triple:'连翻 3 张',give:'异灵术',drop:'啦啦啦',steal:'衣锦夜行',half:'÷2','−8':'−8',swap:'瓦莉拉'})) {
   const before=await sample(key);
   const msg=await page.locator('#signal').innerText();
-  assert.ok(msg.includes('目标是你')&&msg.includes('小麦')&&msg.includes(word),msg);
+  assert.ok(msg.includes('目标是你')&&msg.includes('吹哥')&&msg.includes(word),msg);
   assert.equal(await page.locator('.seatMark.target').count(),key==='swap'?2:1);
   assert.equal(await page.locator('.logAid').first().textContent(),'目标是你');
   assert.equal(await page.evaluate(()=>JSON.stringify(game)),before);

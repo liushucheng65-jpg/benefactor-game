@@ -3,6 +3,19 @@ const decide=require('../src/bots.js');
 const assert=require('node:assert/strict');
 assert.throws(()=>new Table(Math.random,['一']));
 assert.throws(()=>new Table(Math.random,Array(7).fill('二')));
+// 同样持有 23 分，验证练习对手的名字和真实决策一致。
+{
+  const practice=new Table();
+  assert.deepEqual(practice.names,['你','吹哥','戴神']);
+  practice.patrons=[1,2,3];
+  practice.moves=()=>[{kind:'stop'},{kind:'single'}];
+  for(const seat of [1,2]){
+    practice.turn=seat;
+    practice.people[seat].row=[11,12].map(value=>({kind:'cast',value}));
+    assert.equal(score(practice.people[seat]),23);
+    assert.equal(decide(practice,()=>0).kind,seat===1?'stop':'single');
+  }
+}
 const played={};
 let actions=0;
 const games=Number(process.argv[2]||400);
